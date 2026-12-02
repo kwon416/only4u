@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:only4u:christmas:draft:1",
+  "title": "only4u 크리스마스 선물 초안 문서",
+  "description": "초안 저장(PATCH) 본문의 구조 계약. 초안은 빈 문자열·사진 0장을 허용한다. 발행 시 필수값(별명·사진 1장 이상·편지), 사용자 인지 문자 수(x-graphemeMax, NFC 정규화 후), 공백만 입력 금지, 사진 ID 중복 금지, 소유권·사진 처리 완료(ready) 여부는 서버의 발행 검증기가 별도로 강제한다. maxLength는 전송 방어용 code point 상한(인지 문자 상한의 32배)이며 글자 수 제한이 아니다. 표지 제목·장면 순서·만료일은 문서에 저장하지 않고 서비스가 만든다.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "rendererVersion": { "const": "xmas-v1" },
+    "recipientName": {
+      "type": "string",
+      "maxLength": 640,
+      "x-graphemeMax": 20,
+      "description": "받는 사람 별명. 발행 시 1~20자 필수."
+    },
+    "senderName": {
+      "type": "string",
+      "maxLength": 640,
+      "x-graphemeMax": 20,
+      "description": "보내는 사람 별명. 발행 시 1~20자 필수."
+    },
+    "photos": {
+      "type": "array",
+      "maxItems": 6,
+      "items": { "$ref": "#/$defs/photo" },
+      "description": "배열 순서가 표시 순서. 초안은 0장 허용, 발행 시 1~6장 필수이며 모두 ready여야 한다."
+    },
+    "letter": {
+      "type": "string",
+      "maxLength": 64000,
+      "x-graphemeMax": 2000,
+      "description": "편지 본문. 일반 텍스트, 줄바꿈 유지. 발행 시 1~2,000자 필수."
+    },
+    "giftHint": {
+      "type": "string",
+      "maxLength": 6400,
+      "x-graphemeMax": 200,
+      "description": "실물 선물 힌트. 선택, 최대 200자. 빈 문자열이면 힌트 장면을 생략한다."
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "rendererVersion",
+    "recipientName",
+    "senderName",
+    "photos",
+    "letter",
+    "giftHint"
+  ],
+  "$defs": {
+    "photo": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "문서 안에서 사진 항목을 식별하는 ID. 순서 이동·삭제에 사용."
+        },
+        "assetId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "업로드 자산 ID. 제작자 소유 여부와 처리 상태는 서버가 확인한다."
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 2560,
+          "x-graphemeMax": 80,
+          "description": "사진 설명. 선택, 최대 80자. 대체 텍스트에도 사용한다."
+        }
+      },
+      "required": ["id", "assetId", "caption"]
+    }
+  }
+}

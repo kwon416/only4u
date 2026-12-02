@@ -1,0 +1,107 @@
+.main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: max(32px, env(safe-area-inset-top)) 20px max(40px, env(safe-area-inset-bottom));
+}
+
+.title {
+  font-size: 1.75rem;
+  margin: 0 0 24px;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #eadfd6;
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.cardTitle {
+  font-size: 1.15rem;
+  margin: 0 0 8px;
+}
+
+.notes {
+  padding-left: 1.2em;
+  margin: 8px 0 16px;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.notice {
+  background: #fff6e8;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 12px 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.primaryButton,
+.secondaryButton,
+.dangerButton,
+.textButton {
+  min-height: 48px;
+  min-width: 44px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.primaryButton {
+  width: 100%;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+}
+
+.secondaryButton {
+  width: 100%;
+  background: #fff;
+  color: var(--fg);
+  border: 1.5px solid var(--fg);
+}
+
+.dangerButton {
+  background: #7a1a14;
+  color: #fff;
+  border: none;
+}
+
+.textButton {
+  background: none;
+  border: none;
+  color: var(--muted);
+  text-decoration: underline;
+  padding-left: 0;
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled,
+.dangerButton:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.error {
+  color: #a1160f;
+  margin: 8px 0 0;
+}
+
+.footer {
+  margin-top: 24px;
+}

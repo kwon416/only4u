@@ -1,0 +1,33 @@
+// 편집기 미리보기와 수신 페이지가 함께 쓰는 렌더러의 입력 계약.
+// 이 파일은 Claude(통합 담당)가 관리한다. 바꿔야 하면 먼저 합의한다.
+
+export type RenderPhoto = {
+  /** 초안 문서의 사진 항목 id */
+  id: string;
+  /** 표시용 이미지 주소. 서버 프록시 경로이며 렌더러는 형식을 가정하지 않는다. */
+  src: string;
+  /** 원본 비율 유지에 쓰는 처리 후 크기(px) */
+  width: number;
+  height: number;
+  /** 사진 설명(빈 문자열 가능, 최대 80자) */
+  caption: string;
+};
+
+export type RenderGift = {
+  recipientName: string;
+  senderName: string;
+  /** 1~6장, 표시 순서대로 */
+  photos: RenderPhoto[];
+  /** 일반 텍스트, 줄바꿈 유지. HTML로 해석하지 않는다. */
+  letter: string;
+  /** 빈 문자열이면 힌트 장면을 생략한다. */
+  giftHint: string;
+};
+
+export type GiftRendererProps = {
+  gift: RenderGift;
+  /** preview: 편집기 미리보기(“미리보기” 표시), recipient: 실제 수신 화면 */
+  mode: "preview" | "recipient";
+  /** 수신 화면 하단 “신고·노출 중지 요청” 링크. recipient 모드에서만 표시한다. */
+  reportHref?: string;
+};
