@@ -1,0 +1,77 @@
+.home, .guide {
+  --pine: #174b3b;
+  --paper: #fffdf7;
+  --rule: #c6d1c3;
+  width: min(100%, 68rem);
+  margin-inline: auto;
+  padding: max(1.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+
+.home {
+  display: grid;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.hero { padding-block: 0.75rem 1rem; }
+.wordmark, .hero h1, .guide h1 {
+  color: var(--pine);
+  font-family: "Batang", "AppleMyungjo", Georgia, serif;
+}
+.wordmark { font-size: 1.5rem; font-weight: 700; }
+.hero h1, .guide h1 {
+  margin-block: 0.75rem;
+  font-size: clamp(2rem, 5.25vw, 4rem);
+  line-height: 1.27;
+}
+.hero p, .sample > p { margin-block: 0.5rem 1.25rem; }
+.cta {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 48px;
+  padding: 0.65rem 1.25rem;
+  border-radius: 0.35rem;
+  background: var(--pine);
+  color: var(--paper);
+  font-weight: 700;
+  text-decoration: none;
+}
+.cta:hover, .cta:active { background: #245d4a; }
+.retention { padding-block: 1.25rem; border-block: 1px solid var(--rule); }
+.retention h2, .sample > h2 { margin-block: 0; font-size: 1.25rem; }
+.retention p { margin-block: 0.5rem 0; }
+.steps { margin-block: 0.5rem 0; padding-inline-start: 1.5rem; }
+.steps li + li { margin-block-start: 0.4rem; }
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  color: var(--pine);
+}
+.footer a, .back {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  text-underline-offset: 0.22em;
+}
+
+.guide { max-width: 44rem; }
+.guide h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.guide section {
+  margin-block: 1.75rem;
+  padding-block-start: 0.9rem;
+  border-block-start: 1px solid var(--rule);
+}
+.guide h2 { margin-block: 0.2rem 0.5rem; font-size: 1.25rem; }
+.guide p { margin-block: 0.5rem; }
+.guide ul, .guide ol { padding-inline-start: 1.35rem; }
+.guide li + li { margin-block-start: 0.4rem; }
+.contact { color: var(--pine); }
+
+@media (min-width: 50rem) {
+  .home { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+  .hero { padding-block-start: 2.75rem; }
+  .retention, .footer { grid-column: 1 / -1; }
+}
