@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseCleanupPorts } from "@/lib/cleanup/adapter";
 import { runCleanup } from "@/lib/cleanup/run";
 
-// 하루 1회 정리 작업(vercel.json의 crons). Vercel은 CRON_SECRET이 설정돼 있으면 Authorization: Bearer <값>을 보낸다.
+// 정리 작업: 매일 03:00·15:00 KST 두 번(vercel.json의 crons, Hobby는 작업당 하루 1회라 두 개로 나눔. 실행 시각이 그 시간대 안에서 흔들려도 24시간 안에 정리). Vercel은 CRON_SECRET이 설정돼 있으면 Authorization: Bearer <값>을 보낸다.
 // 삭제·만료의 즉시 차단은 요청마다 DB가 하므로, 여기서는 남은 행·파일을 지운다. 결과에는 개수만 남긴다.
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";

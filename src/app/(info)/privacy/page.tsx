@@ -53,8 +53,11 @@ export default function PrivacyPage() {
       </section>
       <section aria-labelledby="contact">
         <h2 id="contact">문의와 삭제 요청</h2>
-        <p className={styles.contact}>{"{{운영 연락처 미정}}"}</p>
-        <p>시행일 {"{{시행일 미정}}"}</p>
+        <p className={styles.contact}>
+          이메일 <a href="mailto:bbbggg111@naver.com">bbbggg111@naver.com</a>
+        </p>
+        <p>로그인 없이 만든 선물을 관리할 수 없게 됐다면 선물 링크와 함께 삭제를 요청해 주세요.</p>
+        <p>시행일 2026년 12월 7일</p>
       </section>
       <footer className={styles.footer}><Link href="/report">신고·노출 중지 요청</Link></footer>
     </main>

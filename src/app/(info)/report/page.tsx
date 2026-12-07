@@ -22,8 +22,10 @@ export default function ReportPage() {
       </section>
       <section aria-labelledby="contact">
         <h2 id="contact">운영 연락처</h2>
-        <p className={styles.contact}>{"{{운영 연락처 미정}}"}</p>
-        <p>연락처가 확정되면 이 페이지에 표시돼요.</p>
+        <p className={styles.contact}>
+          이메일 <a href="mailto:bbbggg111@naver.com">bbbggg111@naver.com</a>
+        </p>
+        <p>메일 제목에 ‘노출 중지 요청’이라고 적어 주세요.</p>
       </section>
       <footer className={styles.footer}><Link href="/privacy">개인정보 안내</Link></footer>
     </main>
