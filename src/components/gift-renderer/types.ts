@@ -31,3 +31,27 @@ export type GiftRendererProps = {
   /** 수신 화면 하단 “신고·노출 중지 요청” 링크. recipient 모드에서만 표시한다. */
   reportHref?: string;
 };
+
+// ---------------------------------------------------------------------------
+// 수신 화면(W6)용: 표지는 별명만으로 그리고, 사진·편지·힌트는 “선물 열기”를 누른 뒤에 받아 온다.
+// ---------------------------------------------------------------------------
+
+/** 표지에 보여 줄 수 있는 정보. 사진·편지·힌트는 넣지 않는다. */
+export type RenderCover = {
+  recipientName: string;
+  senderName: string;
+};
+
+/** loadGift 결과. 실패 message는 그대로 화면에 보여 줄 한국어 안내다(내부 세부 없음). */
+export type LoadGiftResult =
+  | { ok: true; gift: RenderGift }
+  | { ok: false; message: string; retryable: boolean };
+
+export type LazyGiftRendererProps = {
+  mode: "recipient";
+  cover: RenderCover;
+  /** “선물 열기”를 누를 때 처음 호출한다. 성공하기 전에는 다시 누를 때만 다시 호출한다. */
+  loadGift: () => Promise<LoadGiftResult>;
+  /** 수신 화면 하단 “신고·노출 중지 요청” 링크 */
+  reportHref?: string;
+};
