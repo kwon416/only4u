@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { GiftRenderer } from "@/components/gift-renderer/GiftRenderer";
 import { longLetterGift, noHintGift, sixPhotoGift } from "./fixtures";
 import { PreviewExample } from "./PreviewExample";
+import { LazyExample } from "./LazyExample";
 import styles from "./page.module.css";
 
 export default function RendererDevPage() {
@@ -32,6 +33,11 @@ export default function RendererDevPage() {
         <h2 id="no-hint">힌트 없음 · 수신 화면</h2>
         <p>편지가 마지막 장면이에요. 태그처럼 생긴 문장도 일반 글자로 표시돼요.</p>
         <GiftRenderer gift={noHintGift} mode="recipient" />
+      </section>
+      <section className={styles.example} aria-labelledby="lazy-gift">
+        <h2 id="lazy-gift">개봉 후 내용 받기 · 수신 화면</h2>
+        <p>열기 시나리오를 선택하고 요청 횟수와 안내 문구를 확인하세요.</p>
+        <LazyExample />
       </section>
       <section id="report-example" className={styles.intro} tabIndex={-1}>
         <h2>신고 링크 연결 확인</h2>
