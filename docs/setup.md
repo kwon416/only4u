@@ -30,9 +30,15 @@
 
 ## 3. Vercel
 
-1. 저장소를 GitHub에 올린 뒤 Vercel에서 Import한다. 프로젝트 이름이 `*.vercel.app` 주소가 된다.
-2. Settings → Functions → Region을 **Seoul (icn1)** 으로 바꾼다.
-3. Settings → Environment Variables에 `.env.example`의 세 값을 넣는다. `SUPABASE_SECRET_KEY`는 Sensitive로 표시한다.
+1. Vercel → Add New → Project → GitHub 저장소 `only4u`를 Import한다. 프로젝트 이름이 `<이름>.vercel.app` 주소가 된다(Framework: Next.js, 빌드 설정은 기본값). Production Branch는 `main`.
+2. 함수 리전은 `vercel.json`의 `regions: ["icn1"]`(서울)로 고정한다. 배포 후 Settings → Functions에서 Seoul (icn1)인지 확인한다.
+3. Settings → Environment Variables(Production·Preview 모두)에 `.env.example`의 네 값을 넣는다.
+   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   - `SUPABASE_SECRET_KEY`, `CRON_SECRET`은 **Sensitive**로 표시한다. `CRON_SECRET`은 32자 이상 새 무작위 값(로컬 값 재사용 금지)
+   - 환경변수를 바꾼 뒤에는 Redeploy해야 반영된다.
+4. 정리 작업: `vercel.json`의 cron이 매일 03:00 KST에 `/api/cron/cleanup`을 부른다. Settings → Cron Jobs에서 등록을 확인하고, 필요하면 Run으로 한 번 실행해 로그에 개수만 찍히는지 본다.
+5. 운영 주소가 정해지면 Supabase Authentication → URL Configuration의 Site URL·Redirect URLs, Google OAuth의 승인된 JavaScript 원본에 `https://<이름>.vercel.app`를 추가한다(1·2절).
+6. 배포 확인: `node scripts/smoke/run.mjs --base-url https://<이름>.vercel.app`(docs/qa/smoke.md). Secure 수신 쿠키와 og:image 절대 주소까지 확인한다.
 
 ## 4. 로컬 실행
 
