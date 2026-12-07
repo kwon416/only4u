@@ -1,0 +1,233 @@
+.main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: max(32px, env(safe-area-inset-top)) 20px max(40px, env(safe-area-inset-bottom));
+}
+
+.title {
+  font-size: 1.75rem;
+  margin: 0 0 20px;
+}
+
+.subtitle {
+  font-size: 1.1rem;
+  margin: 0 0 8px;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+}
+
+.giftLink {
+  display: grid;
+  gap: 2px;
+  padding: 16px;
+  margin-bottom: 10px;
+  background: #fff;
+  border: 1px solid #eadfd6;
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+
+.giftName {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.cta {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.notice {
+  background: #fff6e8;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.primaryButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primaryButton:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.error {
+  color: #a1160f;
+}
+
+.footer {
+  margin-top: 24px;
+}
+
+.card {
+  padding: 16px;
+  margin-bottom: 12px;
+  background: #fff;
+  border: 1px solid #eadfd6;
+  border-radius: var(--radius);
+}
+
+.cardHead {
+  display: grid;
+  gap: 4px;
+}
+
+.badge {
+  justify-self: start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: #f1ece6;
+  color: var(--muted);
+}
+
+.badgeLive {
+  background: #e7f2ea;
+  color: #1d5b33;
+}
+
+.badgeBad {
+  background: #fbe4e1;
+  color: #8f1710;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.action,
+.danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.action {
+  border: 1.5px solid #bfb2a6;
+  color: var(--fg);
+}
+
+.danger {
+  border: 1.5px solid #e2a59d;
+  color: #8f1710;
+}
+
+.dangerFilled {
+  composes: danger;
+  background: #a1160f;
+  border-color: #a1160f;
+  color: #fff;
+}
+
+.action:disabled,
+.danger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.confirm {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fbe4e1;
+  border: 1px solid #efb7b0;
+}
+
+.confirm p {
+  margin: 4px 0;
+}
+
+.status {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #e7f2ea;
+  color: #1d5b33;
+  font-weight: 600;
+}
+
+.status:focus {
+  outline: 2px solid #1d5b33;
+  outline-offset: 2px;
+}
+
+.linkBox {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border: 1.5px solid #cfc3b8;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--fg);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.secondaryButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  margin: 10px 0;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--fg);
+  border: 1.5px solid var(--fg);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primaryButton + .primaryButton,
+.stack > * + * {
+  margin-top: 10px;
+}
+
+.help {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.cardHead h2,
+.cardHead p {
+  margin: 0;
+}

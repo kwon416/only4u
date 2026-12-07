@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GiftRenderer } from "@/components/gift-renderer/GiftRenderer";
 import { LIMITS } from "@/lib/draft/limits";
@@ -10,7 +11,7 @@ import { validateForPublish } from "@/lib/draft/validate";
 import { photoFailure } from "@/lib/upload/messages";
 import { precheckPhoto } from "@/lib/upload/precheck";
 import { ownerImageUrl, uploadPhoto } from "@/lib/upload/client";
-import { loadDraft, saveDraft, type SaveExtra } from "./api";
+import { loadDraft, publishGift, saveDraft, type SaveExtra } from "./api";
 import { AutosaveController, type AutosaveState } from "./autosave";
 import {
   draftFromFields,
@@ -25,6 +26,7 @@ import {
   type PhotoUpload,
 } from "./model";
 import { PhotoList } from "./PhotoList";
+import { PublishPanel } from "./PublishPanel";
 import { TextField } from "./TextField";
 import styles from "./editor.module.css";
 
@@ -91,6 +93,11 @@ export function Editor({ initial, isAnonymous }: Props) {
   const [copyResult, setCopyResult] = useState<string | null>(null);
   const [reloadMessage, setReloadMessage] = useState<string | null>(null);
   const [rendererKey, setRendererKey] = useState(0);
+  const [publishing, setPublishing] = useState(false);
+  const [publishError, setPublishError] = useState<string | null>(null);
+  const router = useRouter();
+  // 같은 revision의 발행 재시도(응답 유실 등)는 같은 키로 보내 중복 발행을 막는다.
+  const publishKey = useRef<{ key: string; revision: number } | null>(null);
 
   const fieldsRef = useRef(fields);
   useEffect(() => {
@@ -276,13 +283,51 @@ export function Editor({ initial, isAnonymous }: Props) {
   const publishIssues = useMemo(() => validateForPublish(draftFromFields(fields)), [fields]);
   const pendingPhotos = fields.photos.filter((p) => p.upload || p.missing).length;
 
+  const publishBlockers = [
+    ...publishIssues.map((i) => i.message),
+    ...(pendingPhotos > 0 ? [`처리 중이거나 다시 선택해야 하는 사진이 ${pendingPhotos}장 있어요. 처리가 끝난 사진만 미리보기에 보여요.`] : []),
+    ...(saveState.status === "conflict" ? ["다른 곳에서 먼저 저장한 내용이 있어요. 위의 안내에 따라 서버 버전을 불러와 주세요."] : []),
+    ...(saveState.status === "error" ? ["저장하지 못한 내용이 있어요. 위의 ‘다시 저장’을 눌러 저장한 뒤 발행해 주세요."] : []),
+  ];
+
+  // 상태 갱신은 다음 렌더에 반영되므로, 연속 클릭은 ref로 막는다.
+  const publishingRef = useRef(false);
+  const publish = async () => {
+    if (publishingRef.current) return;
+    publishingRef.current = true;
+    setPublishing(true);
+    setPublishError(null);
+    // 자동 저장 대기 중인 내용을 먼저 저장하고, 저장된 revision으로 발행한다.
+    const saved = await controller.flush();
+    if (!saved) {
+      setPublishError("저장하지 못한 내용이 있어 발행하지 않았어요. 저장 상태를 확인한 뒤 다시 발행해 주세요.");
+      publishingRef.current = false;
+      setPublishing(false);
+      return;
+    }
+    const revision = controller.getState().revision;
+    if (!publishKey.current || publishKey.current.revision !== revision) {
+      publishKey.current = { key: crypto.randomUUID(), revision };
+    }
+    const result = await publishGift(giftId, revision, publishKey.current.key);
+    if (result.ok) {
+      // 공유 화면으로 이동하는 동안 버튼은 계속 막아 둔다.
+      router.push(`/share/${giftId}?published=1`);
+      return;
+    }
+    const detail = result.issues?.length ? ` (${result.issues.map((i) => i.message).join(" ")})` : "";
+    setPublishError(`${result.message}${detail}`);
+    publishingRef.current = false;
+    setPublishing(false);
+  };
+
   if (saveState.status === "gone") {
     return (
       <div className={styles.page}>
         <div className={styles.alert} role="alert">
           <p>{saveState.message}</p>
           <p>
-            <Link href="/create">선물 목록으로 가기</Link>
+            <Link href="/my">내 선물로 가기</Link>
           </p>
         </div>
       </div>
@@ -292,7 +337,7 @@ export function Editor({ initial, isAnonymous }: Props) {
   return (
     <div className={styles.page}>
       <header className={styles.top}>
-        <Link href="/create" className={styles.back}>
+        <Link href="/my" className={styles.back}>
           ← 내 선물
         </Link>
         <SaveStatus
@@ -347,6 +392,11 @@ export function Editor({ initial, isAnonymous }: Props) {
           <div className={styles.notice}>
             {/* 서버(Node)와 브라우저의 날짜 표기가 미세하게 달라도 경고하지 않는다 */}
             <p suppressHydrationWarning>{expiresText}</p>
+            {initial.firstPublishedAt && (
+              <p>
+                <Link href={`/share/${giftId}`}>보낸 링크 다시 보기</Link>
+              </p>
+            )}
             {isAnonymous && (
               <p>
                 로그인 없이 만드는 중이에요. 이 브라우저에서만 고치거나 지울 수 있어요. 브라우저 기록을 지우면 관리할 수 없어요.{" "}
@@ -397,25 +447,22 @@ export function Editor({ initial, isAnonymous }: Props) {
           </section>
 
           <button type="button" className={styles.primaryButton} onClick={() => { setRendererKey((k) => k + 1); setView("preview"); }}>
-            미리보기로 확인하기
+            미리보기 보고 발행하기
           </button>
         </form>
       ) : (
         <section className={styles.previewArea} aria-label="미리보기">
-          {(publishIssues.length > 0 || pendingPhotos > 0) && (
-            <div className={styles.notice}>
-              <p>
-                <strong>보내기 전에 확인할 것</strong>
-              </p>
-              <ul>
-                {pendingPhotos > 0 && <li>처리 중이거나 다시 선택해야 하는 사진이 {pendingPhotos}장 있어요. 처리가 끝난 사진만 미리보기에 보여요.</li>}
-                {publishIssues.map((issue) => (
-                  <li key={issue.path + issue.message}>{issue.message}</li>
-                ))}
-              </ul>
-            </div>
-          )}
           <GiftRenderer key={rendererKey} gift={previewGift} mode="preview" />
+          <PublishPanel
+            giftId={giftId}
+            isAnonymous={isAnonymous}
+            expiresAt={initial.firstPublishedAt ? initial.expiresAt : null}
+            blockers={publishBlockers}
+            upToDate={initial.publishedRevision === saveState.revision && saveState.status === "saved"}
+            publishing={publishing}
+            error={publishError}
+            onPublish={publish}
+          />
           <button type="button" className={styles.secondaryButton} onClick={() => setView("edit")}>
             작성으로 돌아가기
           </button>

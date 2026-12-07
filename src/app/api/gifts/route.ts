@@ -22,6 +22,7 @@ export async function GET() {
       firstPublishedAt: g.first_published_at,
       expiresAt: g.expires_at,
       isExpired: g.is_expired,
+      publishedRevision: g.published_revision,
     })),
   });
 }

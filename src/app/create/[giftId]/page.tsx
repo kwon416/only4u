@@ -29,7 +29,7 @@ export default async function EditGiftPage({ params }: PageProps<"/create/[giftI
             : "운영 정책에 따라 이 선물은 지금 수정할 수 없어요."}
         </p>
         <p>
-          <Link href="/create">내 선물로 돌아가기</Link>
+          <Link href="/my">내 선물로 돌아가기</Link>
         </p>
       </main>
     );

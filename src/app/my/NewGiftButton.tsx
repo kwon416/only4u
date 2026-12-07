@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import styles from "./create.module.css";
+import styles from "./my.module.css";
 
 export function NewGiftButton() {
   const router = useRouter();

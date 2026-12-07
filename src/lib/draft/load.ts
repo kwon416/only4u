@@ -16,6 +16,8 @@ export type LoadedDraft = {
   firstPublishedAt: string | null;
   expiresAt: string | null;
   isExpired: boolean;
+  /** 현재 공개본이 만들어진 초안 revision. 발행 전이면 null. revision과 다르면 발행 뒤 고친 내용이 있다. */
+  publishedRevision: number | null;
   /** assetId → 처리 상태·크기. 초안에 있지만 찾을 수 없는 사진은 빠진다. */
   assets: Record<string, DraftAssetInfo>;
 };
@@ -50,6 +52,7 @@ export async function loadOwnerDraft(ownerId: string, giftId: string): Promise<{
       firstPublishedAt: row.first_published_at,
       expiresAt: row.expires_at,
       isExpired: row.is_expired,
+      publishedRevision: row.published_revision ?? null,
       assets,
     },
     error: null,

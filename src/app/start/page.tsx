@@ -22,7 +22,7 @@ export default async function StartPage() {
 
       {user && (
         <p>
-          <Link className={styles.primaryButton} href="/create">
+          <Link className={styles.primaryButton} href="/my">
             선물 만들러 가기
           </Link>
         </p>

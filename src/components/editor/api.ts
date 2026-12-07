@@ -50,3 +50,29 @@ export async function loadDraft(giftId: string): Promise<{ ok: true; draft: Load
     return { ok: false, message: NETWORK_MESSAGE };
   }
 }
+
+export type PublishResult =
+  | { ok: true; expiresAt: string }
+  | { ok: false; kind: "network" | "conflict" | "gone" | "invalid" | "server"; message: string; issues?: Array<{ path: string; message: string }> };
+
+// 발행. 같은 시도의 재요청에는 같은 idempotencyKey를 보낸다.
+export async function publishGift(giftId: string, revision: number, idempotencyKey: string): Promise<PublishResult> {
+  let response: Response;
+  try {
+    response = await fetch(`/api/gifts/${giftId}/publish`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ revision, idempotencyKey }),
+    });
+  } catch {
+    return { ok: false, kind: "network", message: "인터넷 연결을 확인한 뒤 다시 발행해 주세요. 아직 발행되지 않았을 수 있어요." };
+  }
+  const body = await response.json().catch(() => null);
+  if (response.ok && typeof body?.expiresAt === "string") return { ok: true, expiresAt: body.expiresAt };
+  const message = typeof body?.message === "string" ? body.message : "발행하지 못했어요. 잠시 후 다시 시도해 주세요.";
+  const issues = Array.isArray(body?.issues) ? body.issues : undefined;
+  if (response.status === 409) return { ok: false, kind: "conflict", message };
+  if ([401, 403, 404, 410].includes(response.status)) return { ok: false, kind: "gone", message };
+  if ([400, 413, 422, 428].includes(response.status)) return { ok: false, kind: "invalid", message, issues };
+  return { ok: false, kind: "server", message };
+}
