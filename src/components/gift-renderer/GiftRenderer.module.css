@@ -43,6 +43,9 @@
 @media (hover: hover) { .primaryButton:hover { background: #24644e; } .secondaryButton:hover { background: #e9efe5; } }
 .renderer button:active { box-shadow: inset 0 0 0 2px currentColor; }
 .renderer button[aria-disabled="true"] { cursor: wait; }
+.renderer button:disabled { background: #53675e; cursor: wait; }
+.openError { max-width: 34ch; margin: 0 0 1rem; color: var(--berry); }
+.openError:focus { outline: 3px solid var(--berry); outline-offset: 4px; }
 .scene { padding-block: .75rem 1.5rem; }
 .photo { margin: 0; }
 .photoFrame { display: grid; place-items: center; width: 100%; min-height: 12rem; background: #eef1e9; border: 1px solid #d7ded2; }

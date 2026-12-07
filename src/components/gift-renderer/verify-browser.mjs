@@ -107,12 +107,12 @@ try {
   await send("Network.enable");
   await send("Fetch.enable", { patterns: [{ urlPattern: "*/dev/intentionally-missing.svg" }] });
   await send("Page.navigate", { url: `${base}/dev/renderer` });
-  await until(() => evaluate("document.querySelectorAll('section[aria-labelledby] > section[aria-labelledby]').length === 4"), "개발 사례 네 개");
+  await until(() => evaluate("document.querySelectorAll('section[aria-labelledby] > section[aria-labelledby]').length === 5"), "개발 사례 다섯 개");
   await until(() => evaluate("document.readyState === 'complete'"), "스크립트 로드 완료");
   await delay(500);
   assert.equal(await evaluate("document.querySelectorAll('img').length"), 0, "개봉 전 사진 요소 없음");
   assert.equal(requests.some((url) => url.endsWith(".svg")), false, "개봉 전 이미지 요청 없음");
-  assert.equal(await evaluate("document.querySelectorAll('[aria-live=polite]').length"), 4, "렌더러별 진행 알림 한 곳");
+  assert.equal(await evaluate("document.querySelectorAll('[aria-live=polite]').length"), 5, "렌더러별 진행 알림 한 곳");
   assert.equal(await evaluate(`${renderer(0)}.textContent.includes('미리보기 — 아직 보내지 않았어요')`), true);
   assert.equal(await evaluate(`${renderer(0)}.querySelectorAll('a').length`), 0);
   assert.equal(await evaluate(`${renderer(1)}.querySelector('a').textContent`), "신고·노출 중지 요청");
@@ -208,12 +208,97 @@ try {
   await evaluate("document.querySelector('input[type=checkbox]').click()");
   await delay(80);
   assert.equal(await evaluate(`${renderer(0)}.querySelector('[aria-live]').textContent`), "전체 3장면 중 2번째 장면", "사진 삭제 뒤 현재 진행 총수 반영");
+
+  const lazy = renderer(4);
+  const lazyCalls = () => evaluate("Number(document.getElementById('lazy-call-count').textContent)");
+  async function selectScenario(scenario) {
+    await evaluate(`(() => {
+      const control = document.getElementById('lazy-scenario');
+      control.focus();
+      control.value = ${JSON.stringify(scenario)};
+      control.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    await until(async () => await lazyCalls() === 0, "시나리오 교체");
+  }
+  async function expectLazyCover() {
+    assert.equal(await evaluate(`${lazy}.querySelector('header').textContent.endsWith('표지')`), true);
+    assert.equal(await evaluate(`${lazy}.querySelector('[aria-live]').textContent`), "");
+    assert.equal(await evaluate(`${lazy}.querySelector('img') === null`), true);
+    assert.equal(await evaluate(`${lazy}.querySelector('footer a').getAttribute('href')`), "#report-example");
+  }
+  async function startDeferred() {
+    await evaluate(`${lazy}.querySelector('button').focus()`);
+    await key("Enter", "Enter", 13);
+    await until(() => evaluate(`${lazy}.querySelector('button[aria-busy=true]:disabled')?.textContent.trim() === '여는 중…'`), "열기 대기");
+  }
+  async function expectAlert(message) {
+    await until(() => evaluate(`${lazy}.querySelector('[role=alert]')?.textContent === ${JSON.stringify(message)}`), "표지 실패 알림");
+    await expectLazyCover();
+  }
+
+  assert.equal(await lazyCalls(), 0, "마운트에서 본문 요청 없음");
+  await expectLazyCover();
+  await layout(360, 800);
+  await evaluate(`${lazy}.querySelector('button').click(); ${lazy}.querySelector('button').click(); ${lazy}.querySelector('button').click()`);
+  await until(() => evaluate(`Boolean(${lazy}.querySelector('button[aria-busy=true]:disabled'))`), "연타 뒤 대기 상태");
+  await expectLazyCover();
+  assert.equal(await lazyCalls(), 1);
+  await heading(4, "사진 1/1");
+  await click(4, "이전");
+  await click(4, "선물 열기");
+  await heading(4, "사진 1/1");
+  assert.equal(await lazyCalls(), 1, "이미 받은 선물은 다시 요청하지 않음");
+
+  await selectScenario("retry");
+  await startDeferred();
+  await expectAlert("잠시 선물을 열 수 없어요. 다시 시도해 주세요.");
+  assert.equal(await lazyCalls(), 1);
+  assert.equal(await evaluate(`document.activeElement === ${lazy}.querySelector('button')`), true);
+  await key(" ", "Space", 32);
+  await heading(4, "사진 1/1");
+  assert.equal(await lazyCalls(), 2);
+  await click(4, "다음");
+  await heading(4, "솔방울의 편지");
+  await click(4, "다음");
+  await heading(4, "선물 힌트");
+
+  await selectScenario("blocked");
+  await startDeferred();
+  await expectAlert("더 이상 열 수 없는 선물이에요.");
+  assert.equal(await lazyCalls(), 1);
+  assert.equal(await evaluate(`${lazy}.querySelector('button') === null`), true);
+  assert.equal(await evaluate(`document.activeElement === ${lazy}.querySelector('[role=alert]')`), true);
+  await key("Tab", "Tab", 9);
+  assert.equal(await evaluate(`document.activeElement === ${lazy}.querySelector('footer a')`), true);
+
+  await selectScenario("exception");
+  await startDeferred();
+  await expectAlert("선물을 열지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.");
+  assert.equal(await lazyCalls(), 1);
+  assert.equal(await evaluate(`document.activeElement === ${lazy}.querySelector('button')`), true);
+  await evaluate("document.documentElement.style.zoom = '2'");
+  await layout(720, 800);
+  await evaluate("document.documentElement.style.zoom = ''");
+  assert.equal(await evaluate(`Array.from(${lazy}.querySelectorAll('*')).every(e => getComputedStyle(e).animationName === 'none')`), true);
+
+  await selectScenario("success");
+  await startDeferred();
+  await selectScenario("blocked");
+  await delay(1050);
+  await expectLazyCover();
+  assert.equal(await lazyCalls(), 0, "언마운트된 요청은 새 표지에 반영되지 않음");
+  assert.equal(await evaluate("document.activeElement.id"), "lazy-scenario");
+  await startDeferred();
+  await evaluate(`${lazy}.querySelector('footer a').focus()`);
+  await expectAlert("더 이상 열 수 없는 선물이에요.");
+  assert.equal(await lazyCalls(), 1);
+  assert.equal(await evaluate(`document.activeElement === ${lazy}.querySelector('footer a')`), true, "요청 중 이동한 신고 링크 포커스 유지");
+  console.log("지연 수신 확인: 성공 1회(사진 제목), 재시도 2회(실패 후 버튼, 성공 후 제목), 열 수 없음 1회(알림 뒤 신고 링크), 예외 1회(다시 시도 버튼)");
   assert.equal(requests.some((url) => /^https?:/.test(url) && !url.startsWith(base)), false, "외부 리소스 요청 없음");
   assert.deepEqual(exceptions, [], "브라우저 런타임 오류 없음");
   console.log(`통과: ${version.Browser} — 장면·키보드·포커스·재시도·긴 편지·360px·가로 화면·200% 글자 확대·동작 줄이기`);
 } catch (error) {
-  console.error(await evaluate("JSON.stringify({ heading: document.querySelectorAll('section[aria-labelledby] > section[aria-labelledby]')[0]?.querySelector('h2')?.textContent, active: document.activeElement?.outerHTML, ready: document.readyState, focused: document.hasFocus() })").catch(() => "브라우저 상태 확인 실패"));
-  console.error(exceptions);
+  console.error(await evaluate("JSON.stringify({ activeTag: document.activeElement?.tagName, ready: document.readyState, focused: document.hasFocus() })").catch(() => "브라우저 상태 확인 실패"));
   throw error;
 } finally {
   if (socket?.readyState === WebSocket.OPEN) {
