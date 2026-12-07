@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "only4u",
   description: "크리스마스 선물이 도착했어요.",
   robots: { index: false, follow: false, nocache: true },
-  openGraph: { title: "only4u", description: "크리스마스 선물이 도착했어요.", type: "website", locale: "ko_KR" },
+  // openGraph를 여기서 다시 정의하면 공통 미리보기 이미지(src/app/opengraph-image.png)가 빠진다. 레이아웃의 공통 값을 그대로 쓴다.
 };
 
 export default function RecipientPage() {
