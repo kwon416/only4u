@@ -7,5 +7,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // 정적 파일과 수신 페이지(/g)·수신 API(/api/view)는 제외한다. 수신자는 로그인하지 않으므로 인증 쿠키를 다루지 않는다.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|g$|g/|api/view/|robots.txt|.*\\.(?:svg|png|jpg|jpeg|webp|ico)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|g$|g/|api/view/|api/cron/|robots.txt|.*\\.(?:svg|png|jpg|jpeg|webp|ico)$).*)"],
 };
