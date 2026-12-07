@@ -10,7 +10,7 @@ const baseSecurityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
-// 수신 페이지(/g/...)는 검색에서 제외하고 공용 캐시에 저장하지 않는다.
+// 수신 페이지(/g)는 검색에서 제외하고 공용 캐시에 저장하지 않는다.
 const recipientHeaders = [
   { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
   { key: "Cache-Control", value: "private, no-store" },
@@ -21,6 +21,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: baseSecurityHeaders },
+      { source: "/g", headers: recipientHeaders },
       { source: "/g/:path*", headers: recipientHeaders },
       // API 응답(초안·개인 데이터)은 어디에도 캐시하지 않는다.
       { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
