@@ -1,0 +1,426 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { GiftRenderer } from "@/components/gift-renderer/GiftRenderer";
+import { LIMITS } from "@/lib/draft/limits";
+import type { GiftDraft } from "@/lib/draft/types";
+import type { LoadedDraft } from "@/lib/draft/load";
+import { validateForPublish } from "@/lib/draft/validate";
+import { photoFailure } from "@/lib/upload/messages";
+import { precheckPhoto } from "@/lib/upload/precheck";
+import { ownerImageUrl, uploadPhoto } from "@/lib/upload/client";
+import { loadDraft, saveDraft, type SaveExtra } from "./api";
+import { AutosaveController, type AutosaveState } from "./autosave";
+import {
+  draftFromFields,
+  fieldsFromDraft,
+  movePhoto,
+  remainingPhotoSlots,
+  renderGiftFromFields,
+  sessionBytes,
+  textForCopy,
+  type EditorFields,
+  type PhotoItem,
+  type PhotoUpload,
+} from "./model";
+import { PhotoList } from "./PhotoList";
+import { TextField } from "./TextField";
+import styles from "./editor.module.css";
+
+type Props = { initial: LoadedDraft; isAnonymous: boolean };
+
+const dateFormat = new Intl.DateTimeFormat("ko-KR", {
+  timeZone: "Asia/Seoul",
+  month: "long",
+  day: "numeric",
+  weekday: "short",
+  hour: "2-digit", hourCycle: "h23",
+  minute: "2-digit",
+});
+
+function formatDate(iso: string | null | undefined): string {
+  return iso ? dateFormat.format(new Date(iso)) : "";
+}
+
+function SaveStatus({ state, uploading, onRetry }: { state: AutosaveState<SaveExtra>; uploading: number; onRetry: () => void }) {
+  // 올리는 중인 사진은 아직 초안에 들어가지 않았으므로 "저장됨"으로 보이지 않게 한다.
+  const busyUpload = state.status === "saved" && uploading > 0;
+  const text =
+    busyUpload
+      ? "사진 올리는 중…"
+      : state.status === "saved"
+      ? "저장됨"
+      : state.status === "pending" || state.status === "saving"
+        ? "저장 중…"
+        : state.status === "error"
+          ? "저장 실패"
+          : state.status === "conflict"
+            ? "저장 멈춤"
+            : "저장할 수 없음";
+  const tone = busyUpload ? styles.statusBusy : state.status === "saved" ? styles.statusOk : state.status === "error" || state.status === "conflict" || state.status === "gone" ? styles.statusBad : styles.statusBusy;
+  return (
+    <div className={styles.statusBar}>
+      <p className={`${styles.status} ${tone}`} role="status" aria-live="polite">
+        {text}
+      </p>
+      {state.status === "error" && (
+        <>
+          <p className={styles.statusMessage}>{state.message}</p>
+          <button type="button" className={styles.smallButton} onClick={onRetry}>
+            다시 저장
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+export function Editor({ initial, isAnonymous }: Props) {
+  const giftId = initial.giftId;
+  const [fields, setFields] = useState<EditorFields>(() => fieldsFromDraft(initial.document, initial.assets));
+  const [saveState, setSaveState] = useState<AutosaveState<SaveExtra>>({
+    status: "saved",
+    revision: initial.revision,
+    message: null,
+    extra: { draftExpiresAt: initial.draftExpiresAt },
+  });
+  const [view, setView] = useState<"edit" | "preview">("edit");
+  const [selectMessages, setSelectMessages] = useState<string[]>([]);
+  const [copyText, setCopyText] = useState<string | null>(null);
+  const [copyResult, setCopyResult] = useState<string | null>(null);
+  const [reloadMessage, setReloadMessage] = useState<string | null>(null);
+  const [rendererKey, setRendererKey] = useState(0);
+
+  const fieldsRef = useRef(fields);
+  useEffect(() => {
+    fieldsRef.current = fields;
+  }, [fields]);
+  const lastDocJson = useRef(JSON.stringify(draftFromFields(fields)));
+  const uploadChain = useRef<Promise<void>>(Promise.resolve());
+  const removedIds = useRef(new Set<string>());
+  const conflictRef = useRef<HTMLDivElement>(null);
+
+  // 충돌 안내는 화면 위쪽에 있으므로, 생기면 한 번 보이는 곳으로 옮긴다(입력 포커스는 그대로 둔다).
+  useEffect(() => {
+    if (saveState.status === "conflict") conflictRef.current?.scrollIntoView({ block: "start" });
+  }, [saveState.status]);
+
+  const controller = useMemo(
+    () =>
+      new AutosaveController<GiftDraft, SaveExtra>({
+        revision: initial.revision,
+        extra: { draftExpiresAt: initial.draftExpiresAt },
+        delayMs: 800,
+        send: (doc, revision) => saveDraft(giftId, doc, revision),
+        onState: setSaveState,
+      }),
+    // 선물이 바뀌면 상위에서 key로 새로 만든다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+  useEffect(() => {
+    controller.resume();
+    return () => controller.dispose();
+  }, [controller]);
+
+  // 초안 문서가 실제로 바뀐 경우에만 자동 저장한다(업로드 진행률 변화는 저장하지 않음).
+  useEffect(() => {
+    const json = JSON.stringify(draftFromFields(fields));
+    if (json === lastDocJson.current) return;
+    lastDocJson.current = json;
+    controller.update(JSON.parse(json) as GiftDraft);
+  }, [fields, controller]);
+
+  // 저장되지 않은 내용이나 올리는 중인 사진이 있으면 페이지를 떠나기 전에 확인한다.
+  useEffect(() => {
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      const uploading = fieldsRef.current.photos.some((p) => p.upload && p.upload.stage !== "failed");
+      if (controller.hasUnsavedChanges() || uploading) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    const onOnline = () => controller.retry();
+    window.addEventListener("beforeunload", onBeforeUnload);
+    window.addEventListener("online", onOnline);
+    return () => {
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      window.removeEventListener("online", onOnline);
+    };
+  }, [controller]);
+
+  const setField = (key: "recipientName" | "senderName" | "letter" | "giftHint") => (value: string) =>
+    setFields((f) => ({ ...f, [key]: value }));
+
+  const patchItem = useCallback((id: string, patch: Partial<PhotoItem>) => {
+    setFields((f) => ({ ...f, photos: f.photos.map((p) => (p.id === id ? { ...p, ...patch } : p)) }));
+  }, []);
+
+  const patchUpload = useCallback((id: string, patch: Partial<PhotoUpload>) => {
+    setFields((f) => ({
+      ...f,
+      photos: f.photos.map((p) => (p.id === id && p.upload ? { ...p, upload: { ...p.upload, ...patch } } : p)),
+    }));
+  }, []);
+
+  // 사진은 한 장씩 차례로 올린다(휴대폰 데이터·메모리 부담을 줄임).
+  const startUpload = useCallback(
+    (id: string, file: File) => {
+      patchItem(id, { upload: { stage: "uploading", progress: 0, file, failure: null } });
+      uploadChain.current = uploadChain.current.then(async () => {
+        if (removedIds.current.has(id)) return; // 기다리는 사이 뺀 사진
+        const result = await uploadPhoto(giftId, file, {
+          otherBytes: sessionBytes(fieldsRef.current.photos, id),
+          onStage: (stage) => patchUpload(id, { stage }),
+          onProgress: (progress) => patchUpload(id, { progress }),
+        });
+        if (result.ok) {
+          patchItem(id, { assetId: result.assetId, width: result.width, height: result.height, bytes: file.size, upload: null, missing: false });
+        } else if ("failure" in result) {
+          patchUpload(id, { stage: "failed", failure: result.failure });
+        } else if ("apiError" in result) {
+          patchUpload(id, { stage: "failed", failure: { code: "server_error", message: result.apiError.message, next: "retry" } });
+        } else {
+          patchUpload(id, { stage: "failed", failure: photoFailure("upload_failed") });
+        }
+      });
+    },
+    [giftId, patchItem, patchUpload],
+  );
+
+  const addFiles = (files: File[]) => {
+    const messages: string[] = [];
+    const current = fieldsRef.current.photos;
+    let slots = remainingPhotoSlots(current);
+    let bytes = sessionBytes(current);
+    const added: Array<{ item: PhotoItem; file: File }> = [];
+    for (const file of files) {
+      if (slots <= 0) {
+        messages.push(`사진은 ${LIMITS.photos.max}장까지 넣을 수 있어요. 나머지 사진은 넣지 않았어요.`);
+        break;
+      }
+      const checked = precheckPhoto(file, bytes);
+      if (!checked.ok) {
+        messages.push(`${file.name}: ${photoFailure(checked.code).message}`);
+        continue;
+      }
+      slots -= 1;
+      bytes += file.size;
+      added.push({
+        file,
+        item: { id: crypto.randomUUID(), assetId: null, width: null, height: null, caption: "", bytes: file.size, upload: null, missing: false },
+      });
+    }
+    setSelectMessages(messages);
+    if (added.length) {
+      // 상태 갱신은 호출 순서대로 적용되므로, 항목을 넣은 뒤 업로드 상태를 붙인다.
+      setFields((f) => ({ ...f, photos: [...f.photos, ...added.map((a) => a.item)] }));
+      added.forEach((a) => startUpload(a.item.id, a.file));
+    }
+  };
+
+  const replacePhoto = (id: string, file: File) => {
+    const checked = precheckPhoto(file, sessionBytes(fieldsRef.current.photos, id));
+    if (!checked.ok) {
+      setSelectMessages([`${file.name}: ${photoFailure(checked.code).message}`]);
+      return;
+    }
+    setSelectMessages([]);
+    patchItem(id, { bytes: file.size });
+    startUpload(id, file);
+  };
+
+  const retryPhoto = (id: string) => {
+    const file = fieldsRef.current.photos.find((p) => p.id === id)?.upload?.file;
+    if (file) startUpload(id, file);
+  };
+
+  const removePhoto = (id: string) => {
+    removedIds.current.add(id);
+    setFields((f) => ({ ...f, photos: f.photos.filter((p) => p.id !== id) }));
+  };
+
+  const loadServerVersion = async () => {
+    setReloadMessage(null);
+    const result = await loadDraft(giftId);
+    if (!result.ok) {
+      setReloadMessage(result.message);
+      return;
+    }
+    const next = fieldsFromDraft(result.draft.document, result.draft.assets);
+    lastDocJson.current = JSON.stringify(draftFromFields(next));
+    controller.reset(result.draft.revision);
+    setFields(next);
+    setCopyText(null);
+    setCopyResult(null);
+    setRendererKey((k) => k + 1);
+  };
+
+  const copyMine = async () => {
+    const text = textForCopy(fieldsRef.current);
+    setCopyText(text);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyResult("내 글을 복사했어요. 서버 버전을 불러온 뒤 필요한 부분을 붙여 넣어 주세요.");
+    } catch {
+      setCopyResult("자동 복사가 되지 않았어요. 아래 글을 길게 눌러 직접 복사해 주세요.");
+    }
+  };
+
+  const expiresText = initial.firstPublishedAt
+    ? `발행한 선물은 ${formatDate(initial.expiresAt)}까지 열려요. 고친 내용은 다시 발행해야 받는 사람에게 보여요.`
+    : `이 초안은 ${formatDate(saveState.extra?.draftExpiresAt)}까지 보관돼요. 마지막으로 고친 때부터 ${isAnonymous ? "7" : "30"}일 동안 보관해요.`;
+
+  const previewGift = useMemo(() => renderGiftFromFields(fields, ownerImageUrl), [fields]);
+  const publishIssues = useMemo(() => validateForPublish(draftFromFields(fields)), [fields]);
+  const pendingPhotos = fields.photos.filter((p) => p.upload || p.missing).length;
+
+  if (saveState.status === "gone") {
+    return (
+      <div className={styles.page}>
+        <div className={styles.alert} role="alert">
+          <p>{saveState.message}</p>
+          <p>
+            <Link href="/create">선물 목록으로 가기</Link>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.top}>
+        <Link href="/create" className={styles.back}>
+          ← 내 선물
+        </Link>
+        <SaveStatus
+          state={saveState}
+          uploading={fields.photos.filter((p) => p.upload && p.upload.stage !== "failed").length}
+          onRetry={() => controller.retry()}
+        />
+      </header>
+
+      {saveState.status === "conflict" && (
+        <div className={styles.alert} role="alert" ref={conflictRef}>
+          <p>
+            <strong>다른 탭이나 기기에서 먼저 저장한 내용이 있어요.</strong> 덮어쓰지 않도록 자동 저장을 멈췄어요.
+          </p>
+          <div className={styles.row}>
+            <button type="button" className={styles.smallButton} onClick={copyMine}>
+              내 글 복사하기
+            </button>
+            <button type="button" className={styles.smallButton} onClick={loadServerVersion}>
+              서버 버전 불러오기
+            </button>
+          </div>
+          <p className={styles.help}>서버 버전을 불러오면 이 화면에서 고친 내용은 사라져요. 먼저 내 글을 복사해 두세요.</p>
+          {copyResult && <p>{copyResult}</p>}
+          {copyText !== null && (
+            <textarea className={styles.input} readOnly rows={6} value={copyText} aria-label="복사할 내 글" onFocus={(e) => e.currentTarget.select()} />
+          )}
+          {reloadMessage && <p className={styles.fieldError}>{reloadMessage}</p>}
+        </div>
+      )}
+
+      <div className={styles.tabs} role="group" aria-label="화면 전환">
+        <button type="button" className={view === "edit" ? styles.tabActive : styles.tab} aria-pressed={view === "edit"} onClick={() => setView("edit")}>
+          작성
+        </button>
+        <button
+          type="button"
+          className={view === "preview" ? styles.tabActive : styles.tab}
+          aria-pressed={view === "preview"}
+          onClick={() => {
+            setRendererKey((k) => k + 1);
+            setView("preview");
+          }}
+        >
+          미리보기
+        </button>
+      </div>
+
+      {view === "edit" ? (
+        <form className={styles.form} onSubmit={(e) => e.preventDefault()} noValidate>
+          <h1 className={styles.title}>크리스마스 선물 만들기</h1>
+          <div className={styles.notice}>
+            {/* 서버(Node)와 브라우저의 날짜 표기가 미세하게 달라도 경고하지 않는다 */}
+            <p suppressHydrationWarning>{expiresText}</p>
+            {isAnonymous && (
+              <p>
+                로그인 없이 만드는 중이에요. 이 브라우저에서만 고치거나 지울 수 있어요. 브라우저 기록을 지우면 관리할 수 없어요.{" "}
+                <Link href="/start">구글 계정 연결하기</Link>
+              </p>
+            )}
+          </div>
+
+          <section className={styles.section} aria-labelledby="names-title">
+            <h2 id="names-title" className={styles.sectionTitle}>
+              누구에게 보내나요?
+            </h2>
+            <TextField label="받는 사람 별명" value={fields.recipientName} onChange={setField("recipientName")} max={LIMITS.name.max} required placeholder="예: 눈사람" />
+            <TextField label="보내는 사람 별명" value={fields.senderName} onChange={setField("senderName")} max={LIMITS.name.max} required placeholder="예: 루돌프" />
+          </section>
+
+          <PhotoList
+            photos={fields.photos}
+            selectMessages={selectMessages}
+            onAddFiles={addFiles}
+            onReplace={replacePhoto}
+            onRetry={retryPhoto}
+            onRemove={removePhoto}
+            onMove={(i, d) => setFields((f) => ({ ...f, photos: movePhoto(f.photos, i, d) }))}
+            onCaption={(id, caption) => patchItem(id, { caption })}
+          />
+
+          <section className={styles.section} aria-labelledby="letter-title">
+            <h2 id="letter-title" className={styles.sectionTitle}>
+              편지
+            </h2>
+            <TextField label="편지" value={fields.letter} onChange={setField("letter")} max={LIMITS.letter.max} required multiline rows={10} />
+          </section>
+
+          <section className={styles.section} aria-labelledby="hint-title">
+            <h2 id="hint-title" className={styles.sectionTitle}>
+              실물 선물 힌트
+            </h2>
+            <TextField
+              label="선물 힌트"
+              value={fields.giftHint}
+              onChange={setField("giftHint")}
+              max={LIMITS.giftHint.max}
+              multiline
+              rows={3}
+              help="비워 두면 힌트 장면 없이 편지에서 끝나요. 집 주소·출입 비밀번호·예약 번호 같은 정보는 적지 마세요."
+            />
+          </section>
+
+          <button type="button" className={styles.primaryButton} onClick={() => { setRendererKey((k) => k + 1); setView("preview"); }}>
+            미리보기로 확인하기
+          </button>
+        </form>
+      ) : (
+        <section className={styles.previewArea} aria-label="미리보기">
+          {(publishIssues.length > 0 || pendingPhotos > 0) && (
+            <div className={styles.notice}>
+              <p>
+                <strong>보내기 전에 확인할 것</strong>
+              </p>
+              <ul>
+                {pendingPhotos > 0 && <li>처리 중이거나 다시 선택해야 하는 사진이 {pendingPhotos}장 있어요. 처리가 끝난 사진만 미리보기에 보여요.</li>}
+                {publishIssues.map((issue) => (
+                  <li key={issue.path + issue.message}>{issue.message}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <GiftRenderer key={rendererKey} gift={previewGift} mode="preview" />
+          <button type="button" className={styles.secondaryButton} onClick={() => setView("edit")}>
+            작성으로 돌아가기
+          </button>
+        </section>
+      )}
+    </div>
+  );
+}

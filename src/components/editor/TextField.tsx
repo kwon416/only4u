@@ -1,0 +1,74 @@
+"use client";
+
+import { useId } from "react";
+import { graphemeLength } from "@/lib/draft/text";
+import styles from "./editor.module.css";
+
+type Props = {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  max: number;
+  required?: boolean;
+  multiline?: boolean;
+  rows?: number;
+  placeholder?: string;
+  help?: string;
+};
+
+// 글자 수는 사용자 인지 문자 기준. 한글 조합 중 입력이 잘리지 않도록 maxLength로 자르지 않고,
+// 넘으면 안내만 한다(발행 때 서버가 다시 검사한다).
+export function TextField({ label, value, onChange, max, required, multiline, rows = 4, placeholder, help }: Props) {
+  const id = useId();
+  const count = graphemeLength(value);
+  const over = count > max;
+  const describedBy = [`${id}-count`, help ? `${id}-help` : null, over ? `${id}-over` : null].filter(Boolean).join(" ");
+
+  return (
+    <div className={styles.field}>
+      <div className={styles.labelRow}>
+        <label htmlFor={id} className={styles.label}>
+          {label}
+          {required ? <span className={styles.required}> (필수)</span> : <span className={styles.optional}> (선택)</span>}
+        </label>
+        <span id={`${id}-count`} className={over ? styles.countOver : styles.count}>
+          <span className={styles.srOnly}>글자 수 </span>
+          {count}/{max}
+        </span>
+      </div>
+      {help && (
+        <p id={`${id}-help`} className={styles.help}>
+          {help}
+        </p>
+      )}
+      {multiline ? (
+        <textarea
+          id={id}
+          className={styles.input}
+          value={value}
+          rows={rows}
+          placeholder={placeholder}
+          aria-invalid={over || undefined}
+          aria-describedby={describedBy}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      ) : (
+        <input
+          id={id}
+          className={styles.input}
+          value={value}
+          placeholder={placeholder}
+          aria-invalid={over || undefined}
+          aria-describedby={describedBy}
+          autoComplete="off"
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
+      {over && (
+        <p id={`${id}-over`} className={styles.fieldError}>
+          {max}자까지 쓸 수 있어요. {count - max}자를 줄여 주세요.
+        </p>
+      )}
+    </div>
+  );
+}

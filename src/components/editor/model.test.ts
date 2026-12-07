@@ -1,0 +1,98 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  draftFromFields,
+  fieldsFromDraft,
+  movePhoto,
+  remainingPhotoSlots,
+  renderGiftFromFields,
+  textForCopy,
+  type EditorFields,
+  type PhotoItem,
+} from "./model.ts";
+
+const A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+
+function item(id: string, assetId: string | null, extra: Partial<PhotoItem> = {}): PhotoItem {
+  return { id, assetId, width: 800, height: 600, caption: "", bytes: 0, upload: null, missing: false, ...extra };
+}
+
+test("초안 → 화면: 처리 완료 사진은 크기, 찾을 수 없는 사진은 missing", () => {
+  const f = fieldsFromDraft(
+    {
+      schemaVersion: 1,
+      rendererVersion: "xmas-v1",
+      recipientName: "눈사람",
+      senderName: "루돌프",
+      letter: "편지",
+      giftHint: "",
+      photos: [
+        { id: "p1", assetId: A, caption: "트리 🎄" },
+        { id: "p2", assetId: B, caption: "" },
+      ],
+    },
+    { [A]: { state: "ready", width: 1600, height: 1067 } },
+  );
+  assert.equal(f.photos[0].width, 1600);
+  assert.equal(f.photos[0].missing, false);
+  assert.equal(f.photos[1].missing, true);
+});
+
+test("화면 → 초안: 업로드 중인 새 사진은 빼고, 교체 중인 사진은 기존 사진으로 유지", () => {
+  const fields: EditorFields = {
+    recipientName: "눈사람",
+    senderName: "루돌프",
+    letter: "줄1\n줄2",
+    giftHint: "",
+    photos: [
+      item("p1", A, { caption: "설명" }),
+      item("p2", null, { upload: { stage: "uploading", progress: 0.5, file: null, failure: null } }),
+      item("p3", B, { upload: { stage: "processing", progress: 1, file: null, failure: null } }),
+    ],
+  };
+  const doc = draftFromFields(fields);
+  assert.deepEqual(doc.photos, [
+    { id: "p1", assetId: A, caption: "설명" },
+    { id: "p3", assetId: B, caption: "" },
+  ]);
+  assert.equal(doc.letter, "줄1\n줄2");
+  assert.equal(doc.rendererVersion, "xmas-v1");
+});
+
+test("미리보기는 크기를 아는 처리 완료 사진만, 제작자 전용 주소로", () => {
+  const g = renderGiftFromFields(
+    {
+      recipientName: "a",
+      senderName: "b",
+      letter: "c",
+      giftHint: "d",
+      photos: [item("p1", A), item("p2", B, { missing: true }), item("p3", null)],
+    },
+    (id) => `/api/assets/${id}/image`,
+  );
+  assert.deepEqual(g.photos.map((p) => p.src), [`/api/assets/${A}/image`]);
+});
+
+test("사진 순서 위·아래 이동과 경계", () => {
+  const ps = [item("1", A), item("2", B), item("3", null)];
+  assert.deepEqual(movePhoto(ps, 0, 1).map((p) => p.id), ["2", "1", "3"]);
+  assert.deepEqual(movePhoto(ps, 2, -1).map((p) => p.id), ["1", "3", "2"]);
+  assert.equal(movePhoto(ps, 0, -1), ps);
+  assert.equal(movePhoto(ps, 2, 1), ps);
+  assert.equal(remainingPhotoSlots(ps), 3);
+});
+
+test("충돌 시 복사할 글에 별명·설명·편지·힌트가 들어간다", () => {
+  const t = textForCopy({
+    recipientName: "눈사람",
+    senderName: "루돌프",
+    letter: "메리 크리스마스",
+    giftHint: "신발장",
+    photos: [item("1", A, { caption: "트리" })],
+  });
+  assert.match(t, /받는 사람: 눈사람/);
+  assert.match(t, /사진 1 설명: 트리/);
+  assert.match(t, /메리 크리스마스/);
+  assert.match(t, /선물 힌트: 신발장/);
+});

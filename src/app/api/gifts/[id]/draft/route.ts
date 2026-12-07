@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { dbErrorResponse, errorResponse, ERRORS, isSameOrigin, isUuid, readJson } from "@/lib/http/api";
 import { parseDraftDocument } from "@/lib/draft/parse";
+import { loadOwnerDraft } from "@/lib/draft/load";
 
 const MAX_BODY_BYTES = 512 * 1024;
 
@@ -13,24 +14,11 @@ export async function GET(_request: NextRequest, ctx: RouteContext<"/api/gifts/[
   const user = await getCurrentUser();
   if (!user) return errorResponse(ERRORS.unauthenticated);
 
-  const { data, error } = await createAdminClient().rpc("get_draft", { p_owner: user.id, p_gift_id: id.toLowerCase() });
+  const { draft, error } = await loadOwnerDraft(user.id, id.toLowerCase());
   if (error) return dbErrorResponse("get_draft", error);
-  const row = Array.isArray(data) ? data[0] : null;
-  if (!row) return errorResponse(ERRORS.notFound);
+  if (!draft) return errorResponse(ERRORS.notFound);
 
-  return NextResponse.json(
-    {
-      giftId: row.gift_id,
-      status: row.status,
-      revision: row.revision,
-      document: row.document,
-      draftExpiresAt: row.draft_expires_at,
-      firstPublishedAt: row.first_published_at,
-      expiresAt: row.expires_at,
-      isExpired: row.is_expired,
-    },
-    { headers: { ETag: `"${row.revision}"` } },
-  );
+  return NextResponse.json(draft, { headers: { ETag: `"${draft.revision}"` } });
 }
 
 // 초안 저장. If-Match에 마지막으로 받은 revision을 넣는다. 다르면 409와 서버 revision을 돌려준다.

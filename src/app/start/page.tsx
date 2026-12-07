@@ -20,6 +20,14 @@ export default async function StartPage() {
     <main className={styles.main}>
       <h1 className={styles.title}>선물 만들기 시작</h1>
 
+      {user && (
+        <p>
+          <Link className={styles.primaryButton} href="/create">
+            선물 만들러 가기
+          </Link>
+        </p>
+      )}
+
       {user && !user.isAnonymous && (
         <section className={styles.card} aria-labelledby="status-google">
           <h2 id="status-google" className={styles.cardTitle}>구글 계정으로 로그인되어 있어요</h2>
