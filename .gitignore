@@ -49,3 +49,6 @@ next-env.d.ts
 # 기존 PRD(경쟁 서비스 조사 포함)는 로컬 참고 자료로만 둔다
 /docs/interactive-gift-prd*
 /docs/archive/
+
+# supabase cli
+/supabase/.temp/
