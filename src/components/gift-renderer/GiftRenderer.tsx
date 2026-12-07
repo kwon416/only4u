@@ -1,0 +1,161 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import type { GiftRendererProps, RenderPhoto } from "./types";
+import { getPhotoAlt, getScenes } from "./scenes";
+import styles from "./GiftRenderer.module.css";
+
+function Photo({ photo, index, total }: { photo: RenderPhoto; index: number; total: number }) {
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
+  const focusImageAfterRetry = useRef(false);
+  const [retrying, setRetrying] = useState(false);
+
+  useEffect(() => {
+    if (!failed && focusImageAfterRetry.current) {
+      imageRef.current?.focus();
+      focusImageAfterRetry.current = false;
+    }
+  }, [failed]);
+
+  return (
+    <figure className={styles.photo}>
+      <div className={styles.photoFrame}>
+        {/* 쿠키 기반 서버 프록시 주소를 그대로 요청한다. Next 이미지 캐시를 거치지 않는다. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          ref={imageRef}
+          key={attempt}
+          src={photo.src}
+          width={photo.width}
+          height={photo.height}
+          alt={getPhotoAlt(photo, index, total)}
+          hidden={failed}
+          referrerPolicy="no-referrer"
+          onError={() => { setFailed(true); setRetrying(false); }}
+          tabIndex={-1}
+          onLoad={() => {
+            focusImageAfterRetry.current = document.activeElement === retryRef.current;
+            setFailed(false);
+            setRetrying(false);
+          }}
+        />
+        {failed && (
+          <div className={styles.photoError}>
+            <p>사진을 불러오지 못했어요. 글은 계속 볼 수 있어요.</p>
+            <button
+              ref={retryRef}
+              type="button"
+              className={styles.secondaryButton}
+              aria-disabled={retrying}
+              onClick={() => {
+                if (retrying) return;
+                // 실패 안내와 버튼을 유지해 재시도 도중 키보드 포커스가 사라지지 않는다.
+                setRetrying(true);
+                setAttempt((value) => value + 1);
+              }}
+            >{retrying ? "다시 불러오는 중…" : "다시 시도"}</button>
+            <p className={styles.smallText}>아래의 다음 버튼으로 계속 읽을 수 있어요.</p>
+          </div>
+        )}
+      </div>
+      {photo.caption && <figcaption className={styles.caption}>{photo.caption}</figcaption>}
+    </figure>
+  );
+}
+
+function Hint({ text }: { text: string }) {
+  const [revealed, setRevealed] = useState(false);
+  const hintId = useId();
+  const contentRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (revealed) contentRef.current?.focus();
+  }, [revealed]);
+
+  return (
+    <div className={styles.hint}>
+      <div className={styles.parcel} aria-hidden="true"><span /></div>
+      <p>마지막으로 남겨 둔 작은 힌트가 있어요.</p>
+      <button type="button" className={styles.primaryButton} aria-expanded={revealed} aria-controls={hintId}
+        onClick={() => setRevealed(true)}>선물 힌트 보기</button>
+      <p id={hintId} ref={contentRef} tabIndex={-1} hidden={!revealed} className={styles.hintText}>
+        {revealed ? text : ""}
+      </p>
+    </div>
+  );
+}
+
+/** 같은 선물의 편집 미리보기와 수신 화면에서 사용한다. 다른 선물로 바꿀 때는 상위에서 key를 바꾼다. */
+export function GiftRenderer({ gift, mode, reportHref }: GiftRendererProps) {
+  const scenes = getScenes(gift);
+  const [sceneKey, setSceneKey] = useState("cover");
+  const currentIndex = Math.max(0, scenes.findIndex((scene) => scene.key === sceneKey));
+  const scene = scenes[currentIndex];
+  // 편집 중 선택한 사진/힌트가 사라지면 표지로 확정한다. 같은 항목을 복원해도 자동 개봉하지 않는다.
+  if (sceneKey !== scene.key) setSceneKey(scene.key);
+  const [hasNavigated, setHasNavigated] = useState(false);
+  const announcement = hasNavigated ? `전체 ${scenes.length}장면 중 ${currentIndex + 1}번째 장면` : "";
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const focusRequested = useRef(false);
+  const titleId = useId();
+
+  useEffect(() => {
+    // 외부 편집에 따른 장면 변경은 편집기의 입력 포커스를 빼앗지 않는다.
+    if (focusRequested.current) {
+      titleRef.current?.focus();
+      focusRequested.current = false;
+    }
+  }, [scene.key]);
+
+  function goTo(index: number) {
+    const nextScene = scenes[index];
+    if (!nextScene || nextScene.key === scene.key) return;
+    focusRequested.current = true;
+    setSceneKey(nextScene.key);
+    // 제목은 포커스로 읽으므로 라이브 영역에는 진행 번호만 한 번 알린다.
+    setHasNavigated(true);
+  }
+
+  const title = scene.kind === "cover" ? `${gift.recipientName}에게 온 크리스마스 선물`
+    : scene.kind === "photo" ? `사진 ${scene.index + 1}/${gift.photos.length}`
+      : scene.kind === "letter" ? `${gift.senderName}의 편지` : "선물 힌트";
+
+  return (
+    <section className={styles.renderer} aria-labelledby={titleId}>
+      {mode === "preview" && <p className={styles.preview}>미리보기 — 아직 보내지 않았어요</p>}
+      <div className={styles.paper}>
+        <div className={styles.lights} aria-hidden="true" />
+        <header className={styles.header}>
+          <span className={styles.brand}>only4u</span>
+          <span className={styles.progress} aria-hidden="true">{currentIndex + 1} / {scenes.length} 장면</span>
+        </header>
+        <div className={scene.kind === "cover" ? styles.cover : styles.scene}>
+          {scene.kind === "cover" && <div className={styles.coverOrnament} aria-hidden="true"><span /></div>}
+          <h2 id={titleId} ref={titleRef} tabIndex={-1} className={styles.title}>{title}</h2>
+          {scene.kind === "cover" && <>
+            <p className={styles.sender}>보내는 사람: {gift.senderName}</p>
+            <button type="button" className={styles.primaryButton} onClick={() => goTo(1)}>선물 열기</button>
+          </>}
+          {scene.kind === "photo" && <Photo key={`${scene.photo.id}:${scene.photo.src}`} photo={scene.photo} index={scene.index} total={gift.photos.length} />}
+          {scene.kind === "letter" && <p className={styles.letter}>{gift.letter}</p>}
+          {scene.kind === "hint" && <Hint text={gift.giftHint} />}
+        </div>
+        {scene.kind !== "cover" && <nav className={styles.navigation} aria-label="선물 장면 이동">
+          <button type="button" className={styles.secondaryButton} onClick={() => goTo(currentIndex - 1)}>이전</button>
+          {currentIndex < scenes.length - 1
+            ? <button type="button" className={styles.primaryButton} onClick={() => goTo(currentIndex + 1)}>다음</button>
+            : <p className={styles.endNote}>마음을 담은 선물, 여기까지예요.</p>}
+        </nav>}
+        <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{announcement}</p>
+      </div>
+      {mode === "recipient" && reportHref && <footer className={styles.footer}>
+        <a href={reportHref} referrerPolicy="no-referrer">신고·노출 중지 요청</a>
+      </footer>}
+    </section>
+  );
+}
+
+export default GiftRenderer;

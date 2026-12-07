@@ -1,0 +1,9 @@
+.page { padding: 2rem max(1rem, env(safe-area-inset-right)) 4rem max(1rem, env(safe-area-inset-left)); }
+.intro, .example { width: 100%; max-width: 44rem; margin-inline: auto; }
+.intro { margin-block-end: 3rem; }
+.example { margin-block-end: 4rem; }
+.example > h2 { font-size: 1.25rem; margin-block-end: 1rem; }
+.example > p { margin-block-end: 1.5rem; }
+.controls { min-width: 0; margin-top: 1rem; padding: 1rem; border: 1px solid #bdcbbb; }
+.controls label { display: flex; align-items: center; gap: .75rem; min-height: 44px; }
+.controls textarea { width: 100%; min-height: 6rem; padding: .75rem; font: inherit; }
