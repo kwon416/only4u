@@ -63,7 +63,7 @@ function SaveStatus({ state, uploading, onRetry }: { state: AutosaveState<SaveEx
   const tone = busyUpload ? styles.statusBusy : state.status === "saved" ? styles.statusOk : state.status === "error" || state.status === "conflict" || state.status === "gone" ? styles.statusBad : styles.statusBusy;
   return (
     <div className={styles.statusBar}>
-      <p className={`${styles.status} ${tone}`} role="status" aria-live="polite">
+      <p className={`${styles.status} ${tone}`} role="status" aria-live="polite" aria-atomic="true">
         {text}
       </p>
       {state.status === "error" && (
@@ -323,7 +323,7 @@ export function Editor({ initial, isAnonymous }: Props) {
 
   if (saveState.status === "gone") {
     return (
-      <div className={styles.page}>
+      <div className={styles.page} role="main">
         <div className={styles.alert} role="alert">
           <p>{saveState.message}</p>
           <p>
@@ -335,7 +335,7 @@ export function Editor({ initial, isAnonymous }: Props) {
   }
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} role="main">
       <header className={styles.top}>
         <Link href="/my" className={styles.back}>
           ← 내 선물

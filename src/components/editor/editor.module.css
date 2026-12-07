@@ -5,9 +5,6 @@
 }
 
 .top {
-  position: sticky;
-  top: 0;
-  z-index: 10;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -16,6 +13,24 @@
   padding: 8px 0;
   background: var(--bg);
   border-bottom: 1px solid #eadfd6;
+}
+
+.page :where(a, button, input, textarea, [tabindex]) {
+  scroll-margin-block: 0.75rem;
+}
+
+/* 좁거나 낮은 화면에서는 저장 막대가 입력란이나 포커스를 덮지 않도록 스크롤에 포함한다. */
+@media (min-width: 26rem) and (min-height: 30rem) {
+  .top:not(:has(.statusMessage)) {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .page:not(:has(.statusMessage)) :where(.tabs, .form, .previewArea, .alert) :where(a, button, input, textarea, [tabindex]),
+  .page:not(:has(.statusMessage)) .alert {
+    scroll-margin-block-start: 5rem;
+  }
 }
 
 .back {
@@ -214,8 +229,7 @@ textarea.input {
   border-radius: 10px;
   padding: 12px 14px;
   margin: 12px 0;
-  /* 위에 붙어 있는 저장 상태 막대에 가리지 않게 */
-  scroll-margin-top: 72px;
+  scroll-margin-block-start: 0.75rem;
 }
 
 .alert p {
