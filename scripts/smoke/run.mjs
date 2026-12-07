@@ -49,6 +49,9 @@ const json = async (response) => {
   try { return await response.json(); } catch { throw new SmokeFailure("JSON 응답을 읽지 못했어요."); }
 };
 const noStore = (response) => /(?:^|,\s*)no-store(?:,|$)/i.test(response.headers.get("cache-control") ?? "");
+// Vercel은 압축 응답의 ETag를 약한 형식(W/"n")으로 바꾼다. 앱은 본문의 revision을 쓴다.
+const etagMatches = (response, revision) =>
+  (response.headers.get("etag") ?? "").replace(/^W\//, "") === `"${revision}"`;
 const identity = (value) => value?.recipientName === cover.recipientName && value?.senderName === cover.senderName;
 
 async function webp(response, dimensions) {
@@ -150,7 +153,7 @@ async function createAndPublish(run, owner, config, state, created) {
   const old = await run.step("초안 기준 revision 조회", async ({ expect }) => {
     const response = await expect(owner(draftPath), 200);
     const { revision } = await json(response);
-    check(Number.isSafeInteger(revision) && revision >= 1 && response.headers.get("etag") === `"${revision}"`,
+    check(Number.isSafeInteger(revision) && revision >= 1 && etagMatches(response, revision),
       "초안 revision과 ETag가 일치해야 해요.");
     return { value: revision };
   });
@@ -158,7 +161,7 @@ async function createAndPublish(run, owner, config, state, created) {
   const revision = await run.step("초안 저장", async ({ expect }) => {
     const response = await expect(owner(draftPath, save), 200);
     const { revision } = await json(response);
-    check(revision === old + 1 && response.headers.get("etag") === `"${revision}"`, "저장 후 새 revision을 확인해 주세요.");
+    check(revision === old + 1 && etagMatches(response, revision), "저장 후 새 revision을 확인해 주세요.");
     return { value: revision };
   });
   await run.step("초안 재조회와 복원", async ({ expect }) => {

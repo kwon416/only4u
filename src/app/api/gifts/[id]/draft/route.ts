@@ -29,7 +29,8 @@ export async function PATCH(request: NextRequest, ctx: RouteContext<"/api/gifts/
   const user = await getCurrentUser();
   if (!user) return errorResponse(ERRORS.unauthenticated);
 
-  const ifMatch = /^"?(\d+)"?$/.exec(request.headers.get("if-match") ?? "");
+  // 프록시가 약한 형식(W/"n")으로 바꿔 돌려준 값도 받는다.
+  const ifMatch = /^(?:W\/)?"?(\d+)"?$/.exec(request.headers.get("if-match") ?? "");
   if (!ifMatch) return errorResponse(ERRORS.preconditionRequired);
   const expectedRevision = Number(ifMatch[1]);
 

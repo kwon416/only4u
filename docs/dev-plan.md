@@ -107,6 +107,15 @@
   - 스모크가 지운 선물은 정리 작업 재실행으로 영구 삭제(1건, 파일 0). 실행마다 익명 사용자 최대 2명이 남고 7일 뒤 정리 작업이 지운다
   - 병합 후 단위 테스트 86개·프로토콜 테스트 4개·DB 157개·lint·tsc·build 통과
   - W8에서: 운영 https 주소로 다시 실행해 Secure 쿠키까지 확인
+- **W8 배포** (12/7, 운영 주소 https://only4u-nine.vercel.app, `main` = `21db024` 이후)
+  - GitHub `kwon416/only4u`(공개 저장소)에 푸시 전 커밋 이력에서 실제 키·프로젝트 주소·개인정보 없음 확인, 기존 PRD 문서는 이력에 없음
+  - `vercel.json`에 `regions: ["icn1"]`. 응답 `X-Vercel-Id: icn1::icn1::…`로 서울 함수 실행 확인
+  - 운영 헤더: HSTS(preload)·Referrer-Policy no-referrer·X-Frame-Options DENY·CSP frame-ancestors, `/g`는 noindex·private no-store, robots.txt 개인 경로 제외
+  - `og:image`·`twitter:image`가 `https://only4u-nine.vercel.app/opengraph-image.png…` 절대 주소(metadataBase 지정 불필요), 이미지 200
+  - 정리 작업 엔드포인트 인증 없이 401
+  - 운영 스모크 첫 실행 실패: Vercel이 brotli 압축 응답의 ETag를 약한 형식 `W/"n"`으로 바꿔 스모크의 엄격한 비교가 실패(앱은 본문의 revision을 써서 영향 없음). 스모크가 약한 ETag를 받도록, 서버 If-Match도 `W/` 접두사를 받도록 수정
+  - 수정 후 운영 스모크 50단계 모두 통과(exit 0) — https에서 수신 쿠키 Secure 속성 포함
+  - 남음: 구글 로그인 운영 확인(Supabase Redirect URLs·Google 원본 등록 후), Cron Jobs 등록·첫 실행 로그 확인, 운영 스모크가 남긴 익명 사용자(실행당 최대 2명, 7일 뒤 정리)
 - 확인 중 실수: 수신 화면 점검 스크립트가 `document.cookie`를 출력해 시험용 익명 세션의 인증 쿠키가 작업 기록에 남음(외부 전송 없음). 이후 쿠키 값은 출력하지 않는다
 - Supabase Auth 요청 제한(12/7 확인, 기본값): 익명 로그인 IP당 시간 30회, 토큰 갱신 5분 30회, 로그인·가입 5분 30회.
   국내 이동통신망은 여러 사용자가 같은 공인 IP를 나눠 쓰므로(CGNAT), 오픈 후 익명 시작 429가 관찰되면 값을 올린다.
