@@ -1,13 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, useSyncExternalStore, type ComponentType } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { GiftRenderer } from "@/components/gift-renderer/GiftRenderer";
-import type { LazyGiftRendererProps, LoadGiftResult, RenderCover, RenderGift } from "@/components/gift-renderer/types";
+import type { LoadGiftResult, RenderCover, RenderGift } from "@/components/gift-renderer/types";
 import styles from "./g.module.css";
 
-// TODO(X4): Codex X4가 병합되면 GiftRenderer가 LazyGiftRendererProps를 직접 받는다. 그때 이 변환을 지운다.
-const LazyRenderer = GiftRenderer as unknown as ComponentType<LazyGiftRendererProps>;
 
 type State =
   | { kind: "loading" }
@@ -96,7 +94,7 @@ export function Recipient() {
   if (view.kind === "cover") {
     return (
       <main className={styles.main}>
-        <LazyRenderer key={view.token} mode="recipient" cover={view.cover} loadGift={loadGift} reportHref="/report" />
+        <GiftRenderer key={view.token} mode="recipient" cover={view.cover} loadGift={loadGift} reportHref="/report" />
       </main>
     );
   }
