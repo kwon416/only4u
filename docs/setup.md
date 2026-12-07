@@ -15,7 +15,8 @@
    - Redirect URLs: `http://localhost:3000/auth/callback`, `https://<운영 주소>/auth/callback`
 5. Project Settings → API Keys의 **Secret key**를 `.env.local`의 `SUPABASE_SECRET_KEY`에 넣는다. 서버 전용이며 브라우저 코드·채팅·커밋에 넣지 않는다.
 6. SQL Editor에서 `supabase/migrations/` 파일을 이름 순서대로 실행한다(테이블·함수·비공개 `photos` 버킷 생성).
-7. 무료 플랜은 7일 동안 요청이 없으면 일시 중지된다. 개발 중 오래 쉬었다면 대시보드에서 다시 켠다.
+7. Authentication → Rate Limits에서 **익명 로그인(anonymous sign-ins)의 IP당 시간 제한**을 확인한다(비로그인 세션 생성 남용 방지). 사진 업로드의 IP 제한은 서버(`hit_request_limit`)가 건다.
+8. 무료 플랜은 7일 동안 요청이 없으면 일시 중지된다. 개발 중 오래 쉬었다면 대시보드에서 다시 켠다.
 
 ## 2. Google OAuth 클라이언트
 

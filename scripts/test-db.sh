@@ -10,7 +10,8 @@ sleep 1
 psql_run() { docker exec -i "$NAME" psql -U postgres -v ON_ERROR_STOP=1 -q "$@"; }
 psql_run < supabase/tests/00_supabase_stub.sql
 for f in supabase/migrations/*.sql; do psql_run < "$f" 2>/dev/null; done
-OUT=$(psql_run < supabase/tests/10_scenarios.sql 2>&1 || true)
+# 시나리오 파일(10_, 20_, …)을 한 세션에서 순서대로 실행한다. 중간에 실패하면 끝 표시가 출력되지 않는다.
+OUT=$( { cat supabase/tests/[1-9][0-9]_*.sql; printf '\n\\echo ALL_TESTS_PASSED\n'; } | psql_run 2>&1 || true)
 echo "$OUT" | grep -oE "(PASS|FAIL) .*" || true
 if echo "$OUT" | grep -q "ALL_TESTS_PASSED"; then
   echo "통과: $(echo "$OUT" | grep -c 'PASS ')개"

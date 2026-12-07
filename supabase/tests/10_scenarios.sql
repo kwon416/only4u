@@ -179,4 +179,3 @@ set role authenticated;
 select t.expect_error($q$select * from public.list_gifts(gen_random_uuid())$q$, '42501', 'authenticated는 list_gifts 실행 불가');
 select t.expect_error($q$select * from public.get_draft(gen_random_uuid(), gen_random_uuid())$q$, '42501', 'authenticated는 get_draft 실행 불가');
 reset role;
-\echo ALL_TESTS_PASSED
