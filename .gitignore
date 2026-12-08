@@ -52,3 +52,17 @@ next-env.d.ts
 
 # supabase cli
 /supabase/.temp/
+/.omx/
+.omx-state-locks/
+.omx-state-locks.identity.json
+.codex/*
+!.codex/agents/
+!.codex/agents/**
+!.codex/skills/
+!.codex/skills/**
+.codex/skills/.system/**
+!.codex/prompts/
+!.codex/prompts/**
+
+# oh-my-claudecode 상태
+/.omc/
