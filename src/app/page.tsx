@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getCurrentUser } from "@/lib/auth/current-user";
 import { GiftRenderer } from "@/components/gift-renderer/GiftRenderer";
 import type { RenderGift } from "@/components/gift-renderer/types";
 import styles from "./(info)/info.module.css";
@@ -23,14 +24,15 @@ const sampleGift: RenderGift = {
   giftHint: "별이 그려진 종이봉투 안을 열어 봐.",
 };
 
-export default function Home() {
+export default async function Home() {
+  const user = await getCurrentUser();
   return (
     <main className={styles.home}>
       <div className={styles.hero}>
         <span className={styles.wordmark}>only4u</span>
         <h1>크리스마스 마음을<br /> 한 사람에게</h1>
         <p>{description}</p>
-        <Link className={styles.cta} href="/start" prefetch={false}>선물 만들기</Link>
+        <Link className={styles.cta} href={user ? "/my" : "/start"} prefetch={false}>선물 만들기</Link>
       </div>
       <section className={styles.sample} aria-labelledby="sample-heading">
         <h2 id="sample-heading">샘플 선물 열어보기</h2>

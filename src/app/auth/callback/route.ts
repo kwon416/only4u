@@ -6,16 +6,22 @@ import { safeNextPath } from "@/lib/safe-redirect";
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get("code");
-  const next = safeNextPath(searchParams.get("next"), "/start");
+  const linking = request.cookies.get("only4u-google-link")?.value === "1";
+  const next = safeNextPath(searchParams.get("next"), linking ? "/start" : "/my");
+  const redirect = (path: string) => {
+    const response = NextResponse.redirect(new URL(path, origin));
+    if (linking) response.cookies.delete({ name: "only4u-google-link", path: "/auth/callback" });
+    return response;
+  };
 
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      return NextResponse.redirect(new URL(next, origin));
+      return redirect(next);
     }
   }
 
   // 코드·오류 내용은 로그나 주소에 남기지 않는다.
-  return NextResponse.redirect(new URL("/login-error", origin));
+  return redirect("/login-error");
 }

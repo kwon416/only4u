@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { NewGiftButton } from "./NewGiftButton";
 import styles from "./my.module.css";
 
 export type MyGift = {
   giftId: string;
   status: "draft" | "published" | "expired" | "suspended";
   recipientName: string | null;
+  isExpired: boolean;
   updatedAt: string;
   draftExpiresAt: string;
   expiresAt: string | null;
@@ -139,6 +141,8 @@ export function MyGiftList({ gifts, isAnonymous }: { gifts: MyGift[]; isAnonymou
   const [message, setMessage] = useState<string | null>(null);
   const statusRef = useRef<HTMLParagraphElement>(null);
   const visible = gifts.filter((g) => !removed.has(g.giftId));
+  // 서버의 만료 판정을 사용하고, 삭제가 확인된 선물은 즉시 한도에서 뺀다.
+  const canCreate = !isAnonymous || visible.every((gift) => gift.isExpired);
 
   useEffect(() => {
     if (message) statusRef.current?.focus();
@@ -153,6 +157,12 @@ export function MyGiftList({ gifts, isAnonymous }: { gifts: MyGift[]; isAnonymou
 
   return (
     <section aria-label="선물 목록">
+      {canCreate ? <NewGiftButton /> : (
+        <p className={styles.notice}>
+          로그인 없이는 선물을 하나만 만들 수 있어요. 만든 선물을 이어서 쓰거나, <Link href="/start">구글 계정을 연결</Link>하면 더 만들 수
+          있어요.
+        </p>
+      )}
       {message && (
         <p ref={statusRef} className={styles.status} role="status" tabIndex={-1}>
           {message}

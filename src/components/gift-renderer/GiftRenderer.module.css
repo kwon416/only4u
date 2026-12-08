@@ -48,11 +48,35 @@
 .openError:focus { outline: 3px solid var(--berry); outline-offset: 4px; }
 .scene { padding-block: .75rem 1.5rem; }
 .photo { margin: 0; }
-.photoFrame { display: grid; place-items: center; width: 100%; min-height: 12rem; background: #eef1e9; border: 1px solid #d7ded2; }
-.photoFrame img { display: block; width: 100%; height: clamp(12rem, 52svh, 28rem); object-fit: contain; }
+.photoPaper {
+  --photo-height: clamp(6rem, calc(100svh - 20rem), 55svh);
+  padding-block: .75rem;
+  scroll-margin-block-start: var(--save-bar-clearance, 0px);
+}
+/* 미리보기에서는 편집기 막대와 여러 줄 사진 설명을 위한 공간을 더 남긴다. */
+.preview + .photoPaper { --photo-height: clamp(6rem, calc(100svh - 25rem), 55svh); }
+.photoPaper .header { padding-block-end: .375rem; }
+.photoPaper .scene { padding-block: .25rem .625rem; }
+.photoPaper .title { margin-block: .25rem .5rem; }
+.photoPaper .navigation { padding-block-start: .625rem; }
+.photoFrame {
+  display: grid;
+  place-items: center;
+  inline-size: min(100%, calc(var(--photo-height) * var(--photo-ratio)));
+  aspect-ratio: var(--photo-ratio);
+  margin-inline: auto;
+  background: #eef1e9;
+  outline: 1px solid #d7ded2;
+}
+.photoFrame img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .photoFrame img[hidden] { display: none; }
+.failedFrame { inline-size: 100%; aspect-ratio: auto; }
 .photoError { padding: 1.5rem; text-align: center; }
-.caption { padding: 1rem .25rem 0; white-space: pre-wrap; }
+.caption { padding: .5rem .25rem 0; line-height: 1.45; white-space: pre-wrap; }
+@media (max-height: 37rem) {
+  .photoPaper { --photo-height: clamp(6rem, calc(100svh - 23rem), 55svh); }
+  .preview + .photoPaper { --photo-height: clamp(6rem, calc(100svh - 28rem), 55svh); }
+}
 .letter { margin: 0; padding-block: .5rem 1rem; font-size: 1.0625rem; line-height: 2; white-space: pre-wrap; }
 .navigation { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-block-start: 1.25rem; border-top: 1px solid #d7ded2; }
 .endNote { flex: 1 1 10rem; margin: 0; text-align: end; }

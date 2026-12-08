@@ -8,6 +8,7 @@ import { LIMITS } from "@/lib/draft/limits";
 import type { GiftDraft } from "@/lib/draft/types";
 import type { LoadedDraft } from "@/lib/draft/load";
 import { validateForPublish } from "@/lib/draft/validate";
+import { isBlank } from "@/lib/draft/text";
 import { photoFailure } from "@/lib/upload/messages";
 import { precheckPhoto } from "@/lib/upload/precheck";
 import { ownerImageUrl, uploadPhoto } from "@/lib/upload/client";
@@ -69,7 +70,7 @@ function SaveStatus({ state, uploading, onRetry }: { state: AutosaveState<SaveEx
       {state.status === "error" && (
         <>
           <p className={styles.statusMessage}>{state.message}</p>
-          <button type="button" className={styles.smallButton} onClick={onRetry}>
+          <button type="button" className={styles.smallButton} id="retry-draft-save" onClick={onRetry}>
             다시 저장
           </button>
         </>
@@ -88,6 +89,8 @@ export function Editor({ initial, isAnonymous }: Props) {
     extra: { draftExpiresAt: initial.draftExpiresAt },
   });
   const [view, setView] = useState<"edit" | "preview">("edit");
+  const [showMissing, setShowMissing] = useState(false);
+  const [focusRequest, setFocusRequest] = useState<{ id: string; showSummary?: boolean } | null>(null);
   const [selectMessages, setSelectMessages] = useState<string[]>([]);
   const [copyText, setCopyText] = useState<string | null>(null);
   const [copyResult, setCopyResult] = useState<string | null>(null);
@@ -109,6 +112,35 @@ export function Editor({ initial, isAnonymous }: Props) {
   const conflictRef = useRef<HTMLDivElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLElement>(null);
+  const previewRef = useRef<HTMLElement>(null);
+  const missingSummaryRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (view === "preview") {
+      previewRef.current?.querySelector("h2")?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    } else if (focusRequest) {
+      const target = document.getElementById(focusRequest.id);
+      target?.focus({ preventScroll: true });
+      const summary = focusRequest.showSummary ? missingSummaryRef.current : null;
+      (summary ?? target)?.scrollIntoView({ block: "start" });
+      if (summary && target && target.getBoundingClientRect().bottom > window.innerHeight) {
+        target.scrollIntoView({ block: "start" });
+      }
+    }
+  }, [view, focusRequest]);
+
+  const focusInput = (id: string) => {
+    setFocusRequest({ id });
+    setView("edit");
+  };
+
+  const openPreview = () => {
+    if (view === "preview") window.scrollTo(0, 0);
+    setFocusRequest(null);
+    setRendererKey((key) => key + 1);
+    setView("preview");
+  };
 
   // 충돌 안내는 화면 위쪽에 있으므로, 생기면 한 번 보이는 곳으로 옮긴다(입력 포커스는 그대로 둔다).
   useEffect(() => {
@@ -309,14 +341,40 @@ export function Editor({ initial, isAnonymous }: Props) {
     : `이 초안은 ${formatDate(saveState.extra?.draftExpiresAt)}까지 보관돼요. 마지막으로 고친 때부터 ${isAnonymous ? "7" : "30"}일 동안 보관해요.`;
 
   const previewGift = useMemo(() => renderGiftFromFields(fields, ownerImageUrl), [fields]);
-  const publishIssues = useMemo(() => validateForPublish(draftFromFields(fields)), [fields]);
+  const draft = useMemo(() => draftFromFields(fields), [fields]);
+  const publishIssues = useMemo(() => validateForPublish(draft), [draft]);
   const pendingPhotos = fields.photos.filter((p) => p.upload || p.missing).length;
 
+  const issueTarget = (path: string) => {
+    if (path === "photos") return fields.photos.length < LIMITS.photos.max ? "add-photos" : "photos-title";
+    if (path.startsWith("photos.")) {
+      const photo = draft.photos[Number(path.split(".")[1])];
+      if (!photo) return "photos-title";
+      return path.endsWith(".caption") ? `photo-caption-${photo.id}` : `remove-photo-${photo.id}`;
+    }
+    return `draft-${path}`;
+  };
+  const missingPaths = {
+    recipientName: isBlank(draft.recipientName),
+    senderName: isBlank(draft.senderName),
+    photos: fields.photos.length === 0,
+    letter: isBlank(draft.letter),
+  };
+  const missingIssues = publishIssues.filter(({ path }) => missingPaths[path as keyof typeof missingPaths]);
+  const previewForPublish = () => {
+    if (missingIssues.length) {
+      setShowMissing(true);
+      setFocusRequest({ id: issueTarget(missingIssues[0].path), showSummary: true });
+      return;
+    }
+    setShowMissing(false);
+    openPreview();
+  };
   const publishBlockers = [
-    ...publishIssues.map((i) => i.message),
-    ...(pendingPhotos > 0 ? [`처리 중이거나 다시 선택해야 하는 사진이 ${pendingPhotos}장 있어요. 처리가 끝난 사진만 미리보기에 보여요.`] : []),
-    ...(saveState.status === "conflict" ? ["다른 곳에서 먼저 저장한 내용이 있어요. 위의 안내에 따라 서버 버전을 불러와 주세요."] : []),
-    ...(saveState.status === "error" ? ["저장하지 못한 내용이 있어요. 위의 ‘다시 저장’을 눌러 저장한 뒤 발행해 주세요."] : []),
+    ...publishIssues.map(({ path, message }) => ({ message, target: issueTarget(path) })),
+    ...(pendingPhotos > 0 ? [{ message: `처리 중이거나 다시 선택해야 하는 사진이 ${pendingPhotos}장 있어요. 처리가 끝난 사진만 미리보기에 보여요.`, target: "photos-title" }] : []),
+    ...(saveState.status === "conflict" ? [{ message: "다른 곳에서 먼저 저장한 내용이 있어요. 서버 버전을 불러와 주세요.", target: "load-server-version" }] : []),
+    ...(saveState.status === "error" ? [{ message: "저장하지 못한 내용이 있어요. ‘다시 저장’을 눌러 저장한 뒤 발행해 주세요.", target: "retry-draft-save" }] : []),
   ];
 
   // 상태 갱신은 다음 렌더에 반영되므로, 연속 클릭은 ref로 막는다.
@@ -385,7 +443,7 @@ export function Editor({ initial, isAnonymous }: Props) {
             <button type="button" className={styles.smallButton} onClick={copyMine}>
               내 글 복사하기
             </button>
-            <button type="button" className={styles.smallButton} onClick={loadServerVersion}>
+            <button type="button" className={styles.smallButton} id="load-server-version" onClick={loadServerVersion}>
               서버 버전 불러오기
             </button>
           </div>
@@ -406,10 +464,7 @@ export function Editor({ initial, isAnonymous }: Props) {
           type="button"
           className={view === "preview" ? styles.tabActive : styles.tab}
           aria-pressed={view === "preview"}
-          onClick={() => {
-            setRendererKey((k) => k + 1);
-            setView("preview");
-          }}
+          onClick={openPreview}
         >
           미리보기
         </button>
@@ -434,12 +489,19 @@ export function Editor({ initial, isAnonymous }: Props) {
             )}
           </div>
 
+          {showMissing && missingIssues.length > 0 && (
+            <div ref={missingSummaryRef} className={styles.alert} role="alert">
+              <p><strong>미리보기 전에 필수 항목을 채워 주세요.</strong></p>
+              <ul>{missingIssues.map(({ path, message }) => <li key={path}>{message}</li>)}</ul>
+            </div>
+          )}
+
           <section className={styles.section} aria-labelledby="names-title">
             <h2 id="names-title" className={styles.sectionTitle}>
               누구에게 보내나요?
             </h2>
-            <TextField label="받는 사람 별명" value={fields.recipientName} onChange={setField("recipientName")} max={LIMITS.name.max} required placeholder="예: 눈사람" />
-            <TextField label="보내는 사람 별명" value={fields.senderName} onChange={setField("senderName")} max={LIMITS.name.max} required placeholder="예: 루돌프" />
+            <TextField id="draft-recipientName" label="받는 사람 별명" value={fields.recipientName} onChange={setField("recipientName")} max={LIMITS.name.max} required placeholder="예: 눈사람" />
+            <TextField id="draft-senderName" label="보내는 사람 별명" value={fields.senderName} onChange={setField("senderName")} max={LIMITS.name.max} required placeholder="예: 루돌프" />
           </section>
 
           <PhotoList
@@ -457,7 +519,7 @@ export function Editor({ initial, isAnonymous }: Props) {
             <h2 id="letter-title" className={styles.sectionTitle}>
               편지
             </h2>
-            <TextField label="편지" value={fields.letter} onChange={setField("letter")} max={LIMITS.letter.max} required multiline rows={10} />
+            <TextField id="draft-letter" label="편지" value={fields.letter} onChange={setField("letter")} max={LIMITS.letter.max} required multiline rows={10} />
           </section>
 
           <section className={styles.section} aria-labelledby="hint-title">
@@ -465,6 +527,7 @@ export function Editor({ initial, isAnonymous }: Props) {
               실물 선물 힌트
             </h2>
             <TextField
+              id="draft-giftHint"
               label="선물 힌트"
               value={fields.giftHint}
               onChange={setField("giftHint")}
@@ -475,18 +538,19 @@ export function Editor({ initial, isAnonymous }: Props) {
             />
           </section>
 
-          <button type="button" className={styles.primaryButton} onClick={() => { setRendererKey((k) => k + 1); setView("preview"); }}>
+          <button type="button" className={styles.primaryButton} onClick={previewForPublish}>
             미리보기 보고 발행하기
           </button>
         </form>
       ) : (
-        <section className={styles.previewArea} aria-label="미리보기">
+        <section ref={previewRef} className={styles.previewArea} aria-label="미리보기">
           <GiftRenderer key={rendererKey} gift={previewGift} mode="preview" />
           <PublishPanel
             giftId={giftId}
             isAnonymous={isAnonymous}
             expiresAt={initial.firstPublishedAt ? initial.expiresAt : null}
             blockers={publishBlockers}
+            onResolve={focusInput}
             upToDate={initial.publishedRevision === saveState.revision && saveState.status === "saved"}
             publishing={publishing}
             error={publishError}

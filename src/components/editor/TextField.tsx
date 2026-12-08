@@ -5,6 +5,7 @@ import { graphemeLength } from "@/lib/draft/text";
 import styles from "./editor.module.css";
 
 type Props = {
+  id?: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -18,8 +19,9 @@ type Props = {
 
 // 글자 수는 사용자 인지 문자 기준. 한글 조합 중 입력이 잘리지 않도록 maxLength로 자르지 않고,
 // 넘으면 안내만 한다(발행 때 서버가 다시 검사한다).
-export function TextField({ label, value, onChange, max, required, multiline, rows = 4, placeholder, help }: Props) {
-  const id = useId();
+export function TextField({ id: fieldId, label, value, onChange, max, required, multiline, rows = 4, placeholder, help }: Props) {
+  const generatedId = useId();
+  const id = fieldId ?? generatedId;
   const count = graphemeLength(value);
   const over = count > max;
   const describedBy = [`${id}-count`, help ? `${id}-help` : null, over ? `${id}-over` : null].filter(Boolean).join(" ");
