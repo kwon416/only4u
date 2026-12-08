@@ -52,7 +52,7 @@ function PhotoRow(props: { item: PhotoItem; index: number; total: number } & Omi
         <div className={styles.thumb}>
           {item.assetId && !item.missing ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={ownerImageUrl(item.assetId)} alt={`${label} 미리 보기`} width={item.width ?? undefined} height={item.height ?? undefined} />
+            <img src={ownerImageUrl(item.assetId)} alt={`${label} 미리 보기`} aria-label={`${label}/${total}${item.caption ? `: ${item.caption}` : ""}`} width={item.width ?? undefined} height={item.height ?? undefined} />
           ) : (
             <span className={styles.thumbEmpty} aria-hidden="true">🎁</span>
           )}

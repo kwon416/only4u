@@ -63,7 +63,7 @@ function SaveStatus({ state, uploading, onRetry }: { state: AutosaveState<SaveEx
   const tone = busyUpload ? styles.statusBusy : state.status === "saved" ? styles.statusOk : state.status === "error" || state.status === "conflict" || state.status === "gone" ? styles.statusBad : styles.statusBusy;
   return (
     <div className={styles.statusBar}>
-      <p className={`${styles.status} ${tone}`} role="status" aria-live="polite">
+      <p className={`${styles.status} ${tone}`} role="status" aria-live="polite" aria-atomic="true">
         {text}
       </p>
       {state.status === "error" && (
@@ -107,10 +107,39 @@ export function Editor({ initial, isAnonymous }: Props) {
   const uploadChain = useRef<Promise<void>>(Promise.resolve());
   const removedIds = useRef(new Set<string>());
   const conflictRef = useRef<HTMLDivElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
+  const topRef = useRef<HTMLElement>(null);
 
   // 충돌 안내는 화면 위쪽에 있으므로, 생기면 한 번 보이는 곳으로 옮긴다(입력 포커스는 그대로 둔다).
   useEffect(() => {
     if (saveState.status === "conflict") conflictRef.current?.scrollIntoView({ block: "start" });
+  }, [saveState.status]);
+
+  // 오류로 막대가 커지거나 다시 고정될 때, 이미 입력 중인 요소도 가리지 않는다.
+  // scroll-margin은 새 스크롤의 여백만 정하므로 현재 포커스는 별도로 확인한다.
+  useEffect(() => {
+    const page = pageRef.current;
+    const top = topRef.current;
+    if (!page || !top) return;
+    const keepFocusVisible = () => {
+      const focused = document.activeElement;
+      if (!(focused instanceof HTMLElement) || !page.contains(focused) || top.contains(focused)) return;
+      const bar = top.getBoundingClientRect();
+      const field = focused.getBoundingClientRect();
+      const coveredByBar = bar.top >= 0 && field.top < bar.bottom + 8;
+      const belowViewport = field.bottom > window.innerHeight - 8;
+      if (field.bottom > 0 && (coveredByBar || belowViewport)) {
+        focused.scrollIntoView({ block: "start" });
+      }
+    };
+    // 충돌 시에는 기존의 충돌 안내 스크롤을 우선한다.
+    if (saveState.status !== "conflict") keepFocusVisible();
+    page.addEventListener("focusin", keepFocusVisible);
+    window.addEventListener("resize", keepFocusVisible);
+    return () => {
+      page.removeEventListener("focusin", keepFocusVisible);
+      window.removeEventListener("resize", keepFocusVisible);
+    };
   }, [saveState.status]);
 
   const controller = useMemo(
@@ -323,7 +352,7 @@ export function Editor({ initial, isAnonymous }: Props) {
 
   if (saveState.status === "gone") {
     return (
-      <div className={styles.page}>
+      <div className={styles.page} role="main">
         <div className={styles.alert} role="alert">
           <p>{saveState.message}</p>
           <p>
@@ -335,8 +364,8 @@ export function Editor({ initial, isAnonymous }: Props) {
   }
 
   return (
-    <div className={styles.page}>
-      <header className={styles.top}>
+    <div className={styles.page} role="main" ref={pageRef}>
+      <header className={styles.top} ref={topRef}>
         <Link href="/my" className={styles.back}>
           ← 내 선물
         </Link>

@@ -1,4 +1,5 @@
 .page {
+  --save-bar-clearance: 5rem;
   max-width: 640px;
   margin: 0 auto;
   padding: max(12px, env(safe-area-inset-top)) 16px max(48px, env(safe-area-inset-bottom));
@@ -8,14 +9,49 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 8px 0;
+  gap: 4px;
+  padding: 4px 0;
   background: var(--bg);
   border-bottom: 1px solid #eadfd6;
+}
+
+.page :where(a, button, input, textarea, [tabindex]) {
+  scroll-margin-block: var(--save-bar-clearance) 0.75rem;
+}
+
+.page:has(.statusMessage) {
+  --save-bar-clearance: 10rem;
+}
+
+/* 낮은 화면에서는 입력 공간을 확보하되 실패·충돌 상태는 계속 보인다. */
+@media (max-height: 30rem) {
+  .top:not(:has(.statusBad)) {
+    position: static;
+  }
+
+  .page:not(:has(.statusBad)) {
+    --save-bar-clearance: 0.75rem;
+  }
+}
+
+.top .back {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.top .smallButton {
+  grid-column: 3;
+  grid-row: 1;
+  padding: 4px;
+  font-size: 0.8rem;
+  line-height: 1.4;
 }
 
 .back {
@@ -27,19 +63,24 @@
 }
 
 .statusBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px 10px;
+  display: contents;
 }
 
 .status {
+  grid-column: 2 / 4;
+  grid-row: 1;
+  justify-self: end;
   margin: 0;
-  padding: 4px 10px;
+  padding: 4px 6px;
   border-radius: 999px;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
   font-weight: 600;
+}
+
+.top:has(.statusMessage) .status {
+  grid-column: 2;
+  justify-self: center;
 }
 
 .statusOk {
@@ -58,8 +99,11 @@
 }
 
 .statusMessage {
+  grid-column: 1 / -1;
+  grid-row: 2;
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
   color: #8f1710;
 }
 
@@ -178,6 +222,8 @@
 }
 
 textarea.input {
+  /* 큰 글자나 키보드 높이에서도 입력 전체와 포커스 테두리를 막대 아래에 둔다. */
+  max-block-size: max(4rem, calc(100dvh - var(--save-bar-clearance) - 3rem));
   resize: vertical;
   white-space: pre-wrap;
 }
@@ -214,8 +260,7 @@ textarea.input {
   border-radius: 10px;
   padding: 12px 14px;
   margin: 12px 0;
-  /* 위에 붙어 있는 저장 상태 막대에 가리지 않게 */
-  scroll-margin-top: 72px;
+  scroll-margin-block-start: var(--save-bar-clearance);
 }
 
 .alert p {
