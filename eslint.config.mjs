@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // 에이전트 도구 폴더(OMX·OMC)는 앱 코드가 아니다.
+    ".codex/**",
+    ".omc/**",
   ]),
 ]);
 
