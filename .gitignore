@@ -66,3 +66,6 @@ next-env.d.ts
 
 # oh-my-claudecode 상태
 /.omc/
+
+# Hallmark 점검 기록(로컬)
+/.hallmark/
