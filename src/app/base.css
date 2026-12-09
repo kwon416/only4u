@@ -1,6 +1,7 @@
 /* 모든 화면에 공통인 기본 규칙. 화면 배치·글자 크기는 각 화면 CSS가 정한다(restyle: 배치 유지). */
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; overflow-x: clip; }
+html { scrollbar-color: var(--color-muted) var(--color-paper); }
 body {
   min-height: 100dvh;
   background: var(--color-paper);

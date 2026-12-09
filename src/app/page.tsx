@@ -20,7 +20,7 @@ const sampleGift: RenderGift = {
     { id: "sample-village", src: "/sample/snowy-window.svg", width: 960, height: 640, caption: "종이로 오려 만든 듯한 눈 내리는 마을" },
     { id: "sample-tree", src: "/sample/window-tree.svg", width: 720, height: 900, caption: "별과 종이 장식을 매단 창가의 크리스마스트리" },
   ],
-  letter: "종이별에게\n\n창가에 작은 별을 걸어 뒀어. 어두워지면 마을의 불빛과 함께 빛날 거야.\n오늘 네 하루에도 작은 불빛 하나가 켜지길 바라.\n\n겨울새가",
+  letter: "창가에 작은 별을 걸어 뒀어. 어두워지면 마을의 불빛과 함께 빛날 거야.\n오늘 네 하루에도 작은 불빛 하나가 켜지길 바라.",
   giftHint: "별이 그려진 종이봉투 안을 열어 봐.",
 };
 

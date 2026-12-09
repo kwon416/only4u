@@ -1,8 +1,9 @@
+/* Hallmark · theme: brand · redesign: restyle · system in design.md, stamp in src/app/globals.css */
 .main {
-  max-width: 640px;
+  max-width: var(--container);
   min-height: 100dvh;
   margin: 0 auto;
-  padding: max(16px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
+  padding: max(var(--space-md), env(safe-area-inset-top)) var(--space-md) max(var(--space-xl), env(safe-area-inset-bottom));
 }
 
 .srOnly {
@@ -17,48 +18,58 @@
 }
 
 .panel {
-  margin: 15vh 0 24px;
-  padding: 24px 20px;
-  background: #fff;
-  border: 1px solid #eadfd6;
-  border-radius: var(--radius);
+  margin: 15vh 0 var(--space-lg);
+  padding: var(--space-lg) var(--space-lg);
+  background: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  border-top: 5px solid var(--color-accent);
+  border-radius: var(--radius-card);
   text-align: center;
 }
 
 .title {
-  font-size: 1.4rem;
-  margin: 0 0 12px;
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  margin: 0 0 var(--space-sm);
 }
 
 .muted {
-  color: var(--muted);
-  font-size: 0.95rem;
+  color: var(--color-muted-2);
+  font-size: var(--text-sm);
 }
 
 .button {
-  min-height: 48px;
+  min-height: var(--control-height);
   min-width: 44px;
-  margin-top: 12px;
-  padding: 10px 20px;
+  margin-top: var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
   border: none;
-  border-radius: 12px;
-  background: var(--primary);
-  color: #fff;
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
+@media (hover: hover) {
+  .button:hover { background: var(--color-accent-hover); }
+}
+
+.button:active { background: var(--color-accent-hover); }
+.button:disabled { background: var(--color-muted-2); cursor: wait; }
+
 .footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 4px 20px;
+  gap: var(--space-2xs) var(--space-lg);
 }
 
 .footer a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--muted);
+  color: var(--color-muted-2);
 }

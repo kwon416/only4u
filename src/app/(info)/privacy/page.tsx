@@ -46,9 +46,9 @@ export default function PrivacyPage() {
       <section aria-labelledby="providers">
         <h2 id="providers">처리 위탁과 저장 위치</h2>
         <ul>
-          <li>Supabase – 데이터베이스와 사진 저장(서울 리전)</li>
-          <li>Vercel – 웹 서비스 운영</li>
-          <li>Google – 구글 계정 로그인</li>
+          <li>Supabase: 데이터베이스와 사진 저장(서울 리전)</li>
+          <li>Vercel: 웹 서비스 운영</li>
+          <li>Google: 구글 계정 로그인</li>
         </ul>
       </section>
       <section aria-labelledby="contact">

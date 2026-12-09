@@ -24,7 +24,7 @@
   --color-success: #1d5b33; --color-success-soft: #e7f2ea;
   --color-notice-soft: #fff6e8;
   /* 장식(선물 화면 전용): 열매, 금색, 불빛 */
-  --color-berry: #9d303c; --color-gold: #d8af57; --color-gold-2: #e3be70; --color-glow: #e6bd6b66;
+  --color-berry: #9d303c; --color-ornament: #a77a37; --color-gold: #d8af57; --color-gold-2: #e3be70; --color-glow: #e6bd6b66;
 
   /* 글꼴: 제목은 명조, 본문은 시스템 고딕, 로고는 세리프 */
   --font-display: "Batang", "AppleMyungjo", Georgia, ui-serif, serif;

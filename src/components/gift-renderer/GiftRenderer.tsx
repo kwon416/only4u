@@ -225,7 +225,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
 
   return (
     <section className={styles.renderer} aria-labelledby={titleId}>
-      {mode === "preview" && <p className={styles.preview}>미리보기 — 아직 보내지 않았어요</p>}
+      {mode === "preview" && <p className={styles.preview}>미리보기: 아직 보내지 않았어요</p>}
       <div ref={scene.kind === "photo" ? photoPaperRef : undefined} className={scene.kind === "photo" ? `${styles.paper} ${styles.photoPaper}` : styles.paper}>
         <div ref={lightsRef} className={styles.lights} aria-hidden="true" />
         <header className={styles.header}>
@@ -250,7 +250,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
             <div className={styles.letter}>
               <p className={styles.salutation}>{recipient}에게</p>
               <p className={styles.letterBody}>{gift.letter}</p>
-              <p className={styles.signature}>— {sender}</p>
+              <p className={styles.signature}>from. {sender}</p>
             </div>
           )}
           {gift && scene.kind === "hint" && <Hint text={gift.giftHint} />}

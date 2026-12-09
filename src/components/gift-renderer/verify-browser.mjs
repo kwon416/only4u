@@ -113,7 +113,7 @@ try {
   assert.equal(await evaluate("document.querySelectorAll('img').length"), 0, "개봉 전 사진 요소 없음");
   assert.equal(requests.some((url) => url.endsWith(".svg")), false, "개봉 전 이미지 요청 없음");
   assert.equal(await evaluate("document.querySelectorAll('[aria-live=polite]').length"), 5, "렌더러별 진행 알림 한 곳");
-  assert.equal(await evaluate(`${renderer(0)}.textContent.includes('미리보기 — 아직 보내지 않았어요')`), true);
+  assert.equal(await evaluate(`${renderer(0)}.textContent.includes('미리보기: 아직 보내지 않았어요')`), true);
   assert.equal(await evaluate(`${renderer(0)}.querySelectorAll('a').length`), 0);
   assert.equal(await evaluate(`${renderer(1)}.querySelector('a').textContent`), "신고·노출 중지 요청");
 

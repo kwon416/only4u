@@ -1,53 +1,53 @@
+/* Hallmark · theme: brand · redesign: restyle · system in design.md, stamp in src/app/globals.css */
 .home, .guide {
-  --pine: var(--primary);
-  --paper: #fffdf7;
-  --rule: #c6d1c3;
   width: min(100%, 68rem);
   margin-inline: auto;
-  padding: max(1.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  padding: max(var(--space-lg), env(safe-area-inset-top)) max(var(--space-md), env(safe-area-inset-right)) max(var(--space-xl), env(safe-area-inset-bottom)) max(var(--space-md), env(safe-area-inset-left));
 }
 
 .home {
   display: grid;
-  gap: 2.5rem;
+  gap: var(--space-xl);
   align-items: start;
 }
 
-.hero { padding-block: 0.75rem 1rem; }
+.hero { padding-block: var(--space-sm) var(--space-md); }
 .wordmark, .hero h1, .guide h1 {
-  color: var(--pine);
-  font-family: "Batang", "AppleMyungjo", Georgia, serif;
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  text-wrap: balance;
 }
-.wordmark { font-size: 1.5rem; font-weight: 700; }
+.wordmark { font-family: var(--font-brand); font-size: var(--text-xl); font-weight: 700; }
 .hero h1, .guide h1 {
-  margin-block: 0.75rem;
+  margin-block: var(--space-sm);
   font-size: clamp(2rem, 5.25vw, 4rem);
   line-height: 1.27;
 }
-.hero p, .sample > p { margin-block: 0.5rem 1.25rem; }
+.hero p, .sample > p { margin-block: var(--space-xs) var(--space-lg); }
 .cta {
   display: inline-flex;
   align-items: center;
   min-width: 44px;
-  min-height: 48px;
-  padding: 0.65rem 1.25rem;
-  border-radius: 0.35rem;
-  background: var(--pine);
-  color: var(--paper);
+  min-height: var(--control-height);
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
   font-weight: 700;
   text-decoration: none;
 }
-.cta:hover, .cta:active { background: #245d4a; }
-.retention { padding-block: 1.25rem; border-block: 1px solid var(--rule); }
-.retention h2, .sample > h2 { margin-block: 0; font-size: 1.25rem; }
-.retention p { margin-block: 0.5rem 0; }
-.steps { margin-block: 0.5rem 0; padding-inline-start: 1.5rem; }
-.steps li + li { margin-block-start: 0.4rem; }
+@media (hover: hover) { .cta:hover { background: var(--color-accent-hover); } }
+.cta:active { background: var(--color-accent-hover); }
+.retention { padding-block: var(--space-lg); border-block: var(--rule-hair) solid var(--color-rule-2); }
+.retention h2, .sample > h2 { margin-block: 0; font-family: var(--font-display); font-size: var(--text-section); }
+.retention p { margin-block: var(--space-xs) 0; }
+.steps { margin-block: var(--space-xs) 0; padding-inline-start: var(--space-lg); }
+.steps li + li { margin-block-start: var(--space-xs); }
 .footer {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  color: var(--pine);
+  gap: var(--space-2xs) var(--space-lg);
+  color: var(--color-accent);
 }
 .footer a, .back {
   display: inline-flex;
@@ -60,18 +60,18 @@
 .guide { max-width: 44rem; }
 .guide h1 { font-size: clamp(2rem, 5vw, 3rem); }
 .guide section {
-  margin-block: 1.75rem;
-  padding-block-start: 0.9rem;
-  border-block-start: 1px solid var(--rule);
+  margin-block: var(--space-lg);
+  padding-block-start: var(--space-md);
+  border-block-start: var(--rule-hair) solid var(--color-rule-2);
 }
-.guide h2 { margin-block: 0.2rem 0.5rem; font-size: 1.25rem; }
-.guide p { margin-block: 0.5rem; }
-.guide ul, .guide ol { padding-inline-start: 1.35rem; }
-.guide li + li { margin-block-start: 0.4rem; }
-.contact { color: var(--pine); }
+.guide h2 { margin-block: var(--space-2xs) var(--space-xs); font-family: var(--font-display); font-size: var(--text-section); }
+.guide p { margin-block: var(--space-xs); }
+.guide ul, .guide ol { padding-inline-start: var(--space-lg); }
+.guide li + li { margin-block-start: var(--space-xs); }
+.contact { color: var(--color-accent); }
 
 @media (min-width: 50rem) {
   .home { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
-  .hero { padding-block-start: 2.75rem; }
+  .hero { padding-block-start: var(--space-2xl); }
   .retention, .footer { grid-column: 1 / -1; }
 }

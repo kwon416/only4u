@@ -1,36 +1,40 @@
+/* Hallmark · theme: brand · redesign: restyle · system in design.md, stamp in src/app/globals.css */
 .page {
   max-width: 40rem;
   margin-inline: auto;
-  padding: clamp(2rem, 10vw, 5rem) max(1rem, env(safe-area-inset-right)) 3rem max(1rem, env(safe-area-inset-left));
+  padding: clamp(var(--space-xl), 10vw, var(--space-3xl)) max(var(--space-md), env(safe-area-inset-right)) var(--space-2xl) max(var(--space-md), env(safe-area-inset-left));
 }
 
 .page h1 {
   margin: 0;
-  padding-block-start: 1rem;
-  border-block-start: 3px solid var(--primary);
-  color: var(--primary);
+  padding-block-start: var(--space-md);
+  border-block-start: 3px solid var(--color-accent);
+  color: var(--color-accent);
+  font-family: var(--font-display);
   font-size: clamp(1.65rem, 5vw, 2.5rem);
   line-height: 1.35;
 }
 
 .page p {
-  margin-block: 1rem 1.5rem;
+  margin-block: var(--space-md) var(--space-lg);
 }
 
 .homeLink {
   display: inline-flex;
   align-items: center;
   min-width: 44px;
-  min-height: 44px;
+  min-height: var(--control-height);
   max-width: 100%;
-  padding: 0.625rem 1rem;
-  border-radius: 0.375rem;
-  background: var(--primary);
-  color: #fffdf7;
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
   font-weight: 700;
   text-decoration: none;
 }
 
-.homeLink:hover {
-  background: #245d4a;
+@media (hover: hover) {
+  .homeLink:hover { background: var(--color-accent-hover); }
 }
+
+.homeLink:active { background: var(--color-accent-hover); }
