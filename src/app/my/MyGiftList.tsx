@@ -157,19 +157,22 @@ export function MyGiftList({ gifts, isAnonymous }: { gifts: MyGift[]; isAnonymou
 
   return (
     <section aria-label="선물 목록">
-      {canCreate ? <NewGiftButton /> : (
+      {visible.length > 0 && (canCreate ? <NewGiftButton /> : (
         <p className={styles.notice}>
           로그인 없이는 선물을 하나만 만들 수 있어요. 만든 선물을 이어서 쓰거나, <Link href="/start">구글 계정을 연결</Link>하면 더 만들 수
           있어요.
         </p>
-      )}
+      ))}
       {message && (
         <p ref={statusRef} className={styles.status} role="status" tabIndex={-1}>
           {message}
         </p>
       )}
       {visible.length === 0 ? (
-        <p className={styles.muted}>아직 만든 선물이 없어요.</p>
+        <div className={styles.emptyList}>
+          <p>아직 만든 선물이 없어요.</p>
+          {canCreate && <NewGiftButton />}
+        </div>
       ) : (
         <ul className={styles.list}>
           {visible.map((g) => (

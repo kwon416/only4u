@@ -9,6 +9,25 @@
   margin: 0 0 20px;
 }
 
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--primary);
+  font-family: Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.emptyList {
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #eadfd6;
+  border-radius: var(--radius);
+}
+
+.emptyList p { margin: 0 0 12px; }
+
 .subtitle {
   font-size: 1.1rem;
   margin: 0 0 8px;
@@ -37,7 +56,7 @@
 }
 
 .cta {
-  color: var(--accent);
+  color: var(--primary);
   font-weight: 600;
 }
 
@@ -61,7 +80,7 @@
   padding: 12px 18px;
   border: none;
   border-radius: 12px;
-  background: var(--accent);
+  background: var(--primary);
   color: #fff;
   font: inherit;
   font-weight: 700;
@@ -74,7 +93,7 @@
 }
 
 .error {
-  color: #a1160f;
+  color: var(--danger);
 }
 
 .footer {
@@ -111,7 +130,7 @@
 
 .badgeBad {
   background: #fbe4e1;
-  color: #8f1710;
+  color: var(--danger);
 }
 
 .actions {
@@ -145,13 +164,13 @@
 
 .danger {
   border: 1.5px solid #e2a59d;
-  color: #8f1710;
+  color: var(--danger);
 }
 
 .dangerFilled {
   composes: danger;
-  background: #a1160f;
-  border-color: #a1160f;
+  background: var(--danger);
+  border-color: var(--danger);
   color: #fff;
 }
 
