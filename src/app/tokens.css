@@ -1,0 +1,44 @@
+/* only4u 디자인 토큰. 색·글꼴·간격·모서리는 여기서만 정한다(design.md). 컴포넌트 CSS에는 값 대신 var(--…)를 쓴다. */
+:root {
+  /* 간격(4px 단위) */
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+
+  /* 글자 크기 */
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.125rem; --text-xl: 1.375rem; --text-2xl: 1.75rem; --text-3xl: 2.25rem;
+  --text-display: clamp(1.75rem, 6vw, 2.65rem); --text-section: 1.25rem; --text-title: 1.0625rem;
+
+  /* 움직임 */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 300ms;
+
+  /* 종이: 바탕, 카드·종이면, 옅은 채움 */
+  --color-paper: #fbf7f2; --color-paper-2: #fffdf7; --color-paper-3: #f1ece6;
+  /* 글자: 본문, 소나무 잉크(선물 화면), 흐린 글자(앱·선물 화면) */
+  --color-ink: #2a2522; --color-ink-2: #203e34; --color-muted: #6b625c; --color-muted-2: #53675e;
+  /* 선: 앱 화면, 선물 화면 */
+  --color-rule: #eadfd6; --color-rule-2: #d7ded2;
+  /* 주 색(소나무 초록)과 그 위 글자, 눌림·hover, 포커스 */
+  --color-accent: #174b3b; --color-accent-ink: #fffdf7; --color-accent-hover: #24644e; --color-accent-soft: #e9efe5; --color-focus: #174b3b;
+  /* 상태: 오류·삭제·저장 실패에만 빨강 */
+  --color-error: #a1160f; --color-error-soft: #fbe4e1; --color-error-rule: #efb7b0;
+  --color-success: #1d5b33; --color-success-soft: #e7f2ea;
+  --color-notice-soft: #fff6e8;
+  /* 장식(선물 화면 전용): 열매, 금색, 불빛 */
+  --color-berry: #9d303c; --color-gold: #d8af57; --color-gold-2: #e3be70; --color-glow: #e6bd6b66;
+
+  /* 글꼴: 제목은 명조, 본문은 시스템 고딕, 로고는 세리프 */
+  --font-display: "Batang", "AppleMyungjo", Georgia, ui-serif, serif;
+  --font-body: system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", ui-sans-serif, sans-serif;
+  --font-brand: Georgia, ui-serif, serif;
+  --font-outlier: var(--font-body);
+
+  /* 모양 */
+  --radius-card: 12px; --radius-control: 8px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
+  --control-height: 48px; --control-height-main: 52px;
+  --tracking-display: -0.02em;
+
+  /* 레이아웃(모바일 중심) */
+  --container: 44rem; --gutter: 16px;
+
+  --z-base: 1; --z-raised: 10; --z-sticky: 200; --z-modal: 400; --z-toast: 500;
+}

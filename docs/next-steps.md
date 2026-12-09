@@ -33,7 +33,7 @@
 | 3 | Codex | **X8** — UX P1 흐름·버그 7개 (아래 지시서 2) | 완료(`f36cd89`) |
 | 4 | Claude | X8 검토·병합·운영 확인 | 완료(12/9) |
 | 5 | Codex | **X9** — UX P2 시각·읽기 경험 11개(`docs/qa/ux-review.md` 8~18). 아래 지시서 3 | 완료(`bc20f45`, 12/9 병합) |
-| 6 | Claude·Codex | **디자인 시스템 통일(Hallmark restyle)** — X9 병합 뒤 시작. 아래 '디자인 restyle 분업 계획' | 대기(사용자 신호 후) |
+| 6 | Claude·Codex | **디자인 시스템 통일(Hallmark restyle)** — R0 완료(12/9, 토큰·`design.md`). R1 = 아래 지시서 4(X10, Codex), R2 = Claude, R3 = 마감 | 진행 중 |
 | — | 사용자 | 아이폰에서 써 보며 불편한 점 메모(X9에 반영) | 수시 |
 | — | 사용자 | 카카오톡 확인: 미리보기 카드 → 경고 없이 열기 → 사진·편지·힌트 → 삭제 후 같은 링크 차단. iOS·카카오톡 버전 기록. Android Chrome도 한 번 | 남음 |
 | — | 사용자 | Google OAuth 동의 화면 프로덕션 전환(지원 이메일 = 운영 이메일) | 남음 |
@@ -252,4 +252,46 @@ push·병합하지 않는다.
 - R1과 R2는 파일이 겹치지 않아 동시에 진행할 수 있다. R1은 R0(토큰 이름)이 먼저 푸시된 뒤 시작한다
 - R1 지시서는 R0을 끝낸 뒤 토큰 이름을 확정해서 쓴다(지금 쓰지 않음)
 - 범위 밖: 새 테마·화면 배치 변경·새 섹션·문구 추가·새 글꼴 파일·새 의존성
+
+## 지시서 4: X10 (restyle R1, 12/9)
+
+```text
+X10. 작성·시작·내 선물·공유 화면을 디자인 토큰으로 옮기기(restyle R1)
+
+기준: claude/project-setup-local-b1f3db 최신 커밋(R0 토큰 커밋 이후, origin/main과 같음)에서 codex/x10-restyle-app 브랜치를 만든다.
+먼저 CLAUDE.md, AGENTS.md(7번: 이 지시서가 OMX 자율 실행 지침보다 우선), design.md, src/app/tokens.css, docs/next-steps.md의 '디자인 restyle 분업 계획'을 읽는다.
+이번 작업은 restyle이다. 화면 배치·문구·순서·기능·id·aria·핸들러는 그대로 두고, 색·글꼴·간격·모서리·버튼 상태만 design.md 시스템으로 바꾼다.
+
+할 일
+1. 아래 파일의 CSS에서 색·글꼴 값을 직접 쓰지 않는다. 모두 tokens.css의 var(--color-*), var(--font-*)로.
+   - 순수 흰색 #fff는 없앤다: 카드·입력·보조 버튼 바탕은 --color-paper-2, 주 버튼 글자는 --color-accent-ink
+   - 테두리 #eadfd6·#cfc3b8·#bfb2a6·#d9cdc3 계열은 --color-rule(진한 테두리가 꼭 필요하면 --color-muted를 섞지 말고 design.md에 이유를 남겨 Claude에게 보고)
+   - 안내 바탕 #fff6e8 → --color-notice-soft, 오류 #a1160f·#fbe4e1·#efb7b0·#e2a59d → --color-error·--color-error-soft·--color-error-rule, 성공 #1d5b33·#e7f2ea → --color-success·--color-success-soft
+   - 이전 변수 --bg·--fg·--muted·--primary·--danger·--radius는 새 토큰 이름으로 바꾼다(globals.css의 별칭은 Claude가 R3에서 지운다)
+2. 간격·여백은 --space-*(4px 단위)만. 12px 14px처럼 단위 밖 값은 가까운 단계로.
+3. 모서리: 카드·패널 --radius-card, 버튼·입력·탭 --radius-control. 버튼 높이 --control-height, 화면의 주 동작(새 선물 만들기, 미리보기 보고 발행하기, 발행하기 등)은 --control-height-main.
+4. 버튼 모양을 design.md Controls 한 가지로 통일(주·보조·위험). 각 버튼에 hover(@media (hover: hover) 안), active, focus-visible, disabled 상태가 있어야 한다. transition: all 금지, 움직임은 transform·opacity만.
+5. 제목: 화면 제목 h1과 섹션 제목 h2는 --font-display(명조), 굵기는 한 가지. 라벨·버튼·본문은 --font-body. 로고 only4u는 --font-brand.
+6. 사진 목록의 빈 썸네일 이모지 🎁(PhotoList.tsx)를 장식용 인라인 SVG(aria-hidden, 색은 currentColor 또는 토큰)로 바꾼다. 새 의존성·외부 이미지 금지.
+
+수정 가능한 파일
+- src/components/editor/editor.module.css, src/components/editor/PhotoList.tsx(🎁 교체만)
+- src/app/start/start.module.css, src/app/my/my.module.css(내 선물·공유 화면 공용), src/app/create/create.module.css
+- 마크업은 클래스명 추가·교체만 허용(문구·순서·id·aria·핸들러 변경 금지)
+
+수정 금지: src/app/tokens.css, src/app/base.css, src/app/globals.css, design.md(바꿔야 할 토큰이 있으면 보고서에 제안), 렌더러(src/components/gift-renderer/**), src/app/(info)/**, src/app/g/**, not-found·login-error, src/app/api/**, src/lib/**, supabase/**, scripts/**, autosave.ts, AGENTS.md, .codex/**, 새 의존성·글꼴 파일
+
+검증
+- npm run lint, npx tsc --noEmit, npm test, npm run build, npm run test:db 통과
+- node scripts/smoke/run.mjs --base-url http://localhost:3000 종료 코드 0
+- 수정한 CSS 파일에서 색 값(#…, rgb(…), 이름 색) 직접 사용 0건을 grep으로 확인해 보고(tokens.css 제외)
+- 402×874, 375×667, 320×568에서 시작 → 내 선물 → 작성(사진 업로드 중·실패·충돌 안내 포함) → 미리보기 → 발행 → 공유 화면, 배치가 전과 같고 가로 넘침이 없는지
+- 버튼 상태(hover·active·focus-visible·disabled)와 대비(글자 4.5:1 이상, 포커스 3:1 이상) 수치
+- 쿠키·토큰·공유 링크 값을 보고서·출력·스크린샷에 남기지 않는다. 합성 사진·문구만 쓴다
+- OMX의 autopilot·ralph·team·ultragoal 같은 반복 자율 모드는 쓰지 않는다
+
+작업 보고
+바꾼 파일, 항목별 처리, 남은 직접 색 값(0이 아니면 이유), 대비 수치, 실행한 검증과 결과, 확인하지 못한 것. 최종 커밋 해시와 기준 커밋.
+push·병합하지 않는다.
+```
 
