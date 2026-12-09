@@ -34,12 +34,13 @@
 | 4 | Claude | X8 검토·병합·운영 확인 | 완료(12/9) |
 | 5 | Codex | **X9** — UX P2 시각·읽기 경험 11개(`docs/qa/ux-review.md` 8~18). 아래 지시서 3 | 완료(`bc20f45`, 12/9 병합) |
 | 6 | Claude·Codex | **디자인 시스템 통일(Hallmark restyle)** — R0~R3 완료(12/9, X10 `f3323a5` 병합). Hallmark 전체 0 FAIL | 완료 |
+| 7 | Codex | **X11** — 운영자 노출 중지 명령 + 사진 저장 공간 한도(출시 차단). 아래 지시서 5 | 진행 중 |
 | — | 사용자 | 아이폰에서 써 보며 불편한 점 메모(X9에 반영) | 수시 |
 | — | 사용자 | 카카오톡 확인: 미리보기 카드 → 경고 없이 열기 → 사진·편지·힌트 → 삭제 후 같은 링크 차단. iOS·카카오톡 버전 기록. Android Chrome도 한 번 | 남음 |
 | — | 사용자 | Google OAuth 동의 화면 프로덕션 전환(지원 이메일 = 운영 이메일) | 남음 |
 | — | 사용자 | Vercel → Settings → Cron Jobs에 항목 2개인지 확인 | 남음 |
 
-출시 차단 항목: 실기기 확인(카카오톡·Android), Google OAuth 프로덕션 전환.
+출시 차단 항목: 실기기 확인(카카오톡·Android), Google OAuth 프로덕션 전환, 운영자 중지 명령(X11), 신고 연락처 확정.
 
 ## 작업 원칙(요약)
 
@@ -295,3 +296,72 @@ X10. 작성·시작·내 선물·공유 화면을 디자인 토큰으로 옮기�
 push·병합하지 않는다.
 ```
 
+
+---
+
+## 지시서 5: X11 (운영자 노출 중지 명령 + 저장 공간 한도, 12/9)
+
+```text
+X11. 운영자 노출 중지 명령과 사진 저장 공간 한도 안내
+
+기준: claude/project-setup-local-b1f3db 최신 커밋(origin/main과 같음, R3 4d85e71 이후)에서 codex/x11-ops-guard 브랜치를 만든다.
+먼저 CLAUDE.md('신고와 운영자 중지', '인프라와 수익화'의 무료 요금제 제약, '개인정보와 최소 보안'), AGENTS.md(7번: 이 지시서가 OMX 자율 실행 지침보다 우선), supabase/migrations 전체(특히 init.sql의 moderate_gift·moderation_log·create_asset, cleanup.sql), src/app/api/assets/route.ts, src/lib/upload/messages.ts, src/lib/db/errors.ts, scripts/test-db.sh, docs/setup.md를 읽는다.
+
+배경
+- DB에는 moderate_gift(suspend·unsuspend·delete)와 감사 기록 moderation_log가 이미 있다. 운영자가 실행할 명령이 없다(출시 차단 항목).
+- Supabase Free 저장소는 1GB다. 사용량을 볼 방법과, 한도에 가까우면 새 업로드를 막고 한국어로 안내하는 장치가 없다.
+
+할 일 A. 운영자 명령 scripts/ops/moderate.mjs (새 의존성 없이 @supabase/supabase-js만)
+1. 실행 형태
+   node scripts/ops/moderate.mjs suspend|unsuspend|delete --reason "<사유>" --actor "<처리자>"
+   node scripts/ops/moderate.mjs status
+   - 대상 선물은 신고로 받은 공유 링크로 찾는다. 링크는 명령줄 인자로 받지 않는다(셸 기록에 남음). 표준 입력으로 한 줄 받는다(echo나 붙여넣기). 링크 전체 또는 토큰만 받아도 되게 한다.
+   - --gift-id <uuid>로 직접 지정하는 경로도 둔다(관리 권한을 잃은 제작자의 삭제 요청 등).
+   - 환경 변수는 .env.local과 같은 이름(NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)을 읽는다. 없으면 한국어로 안내하고 종료 코드 2.
+2. 새 마이그레이션 supabase/migrations/20261211000000_ops.sql
+   - operator_find_gift(p_token text) → gift_id, status, is_published, expires_at만 돌려준다. 별명·편지·사진·토큰은 돌려주지 않는다.
+   - photo_storage_usage() → bigint(바이트). 아래 B의 계산.
+   - 두 함수 모두 set search_path = '', revoke execute ... from public, anon, authenticated, grant to service_role.
+   - moderate_gift는 바꾸지 않는다. 바꿔야 할 이유가 있으면 보고서에 적는다.
+3. 출력과 기록
+   - 출력에는 선물 id 앞 8자리, 처리 전후 상태, 감사 기록 시각만 남긴다. 공유 링크·토큰·서비스 키·별명·편지는 출력·오류 메시지·파일 어디에도 남기지 않는다(오류 객체를 통째로 출력하지 않는다).
+   - --reason(1~500자), --actor(1~100자)가 없거나 길이를 벗어나면 DB 호출 전에 막는다.
+   - 실행 전 대상(id 앞 8자리, 현재 상태)과 동작을 보여 주고 y 입력을 받아야 진행한다. 자동화용 --yes 플래그를 둔다.
+   - 이미 그 상태면(not_found_or_unchanged) 그렇다고 알리고 종료 코드 1.
+4. 결과 확인: suspend 후 같은 링크의 수신 페이지와 미디어 요청이 개인 내용 없는 안내 화면·차단 응답이 되는지, unsuspend 후 다시 열리는지 확인한다(코드 경로가 이미 status = 'active'를 확인하는지 읽고, 빠진 곳이 있으면 고친다).
+5. status 명령: 사진 저장 사용량(MB와 한도 대비 %), 활성 선물 수, 최근 7일 moderation_log 건수(사유 원문은 출력하지 않는다)를 보여 준다.
+
+할 일 B. 사진 저장 공간 한도
+1. 사용량 계산(photo_storage_usage): 아직 지우지 않은 원본(declared_bytes, original_deleted_at is null)과 표시용 사진(display_bytes, 아직 정리되지 않은 것)의 합. 정리 작업(cleanup.sql)이 어떤 열로 '지웠음'을 표시하는지 읽고 그 기준을 따른다. 실제 Storage 크기와 다를 수 있는 추정치임을 함수 주석과 보고서에 적는다.
+2. 업로드 차단: POST /api/assets에서 create_asset 호출 전에 사용량을 확인한다. 한도는 환경 변수 PHOTO_STORAGE_LIMIT_BYTES(기본 900MB = 1GB의 90%, 여유분). 넘으면 새 사진 코드 storage_full로 503을 돌려준다.
+   - 문구(messages.ts): "지금은 새 사진을 올릴 수 없어요. 서비스 저장 공간이 가득 찼어요. 작성한 글과 이미 올린 사진은 그대로 있어요." 다음 행동은 재시도가 아닌 안내(next 값은 기존 종류 중 맞는 것, 없으면 보고서에 제안).
+   - 이미 올린 사진 처리·초안 저장·발행·수신은 막지 않는다. 글과 다른 사진 입력은 유지한다(기존 사진 실패 처리 경로를 그대로 쓴다).
+   - 사용량 조회가 실패하면 업로드를 막지 않고 진행한다(가용성 우선). 오류는 개인정보 없이 한 줄만 로그.
+3. 한도 근처 알림은 만들지 않는다(메일 서비스 없음). status 명령으로 확인하고, 80%를 넘으면 status 출력에 경고 한 줄.
+
+할 일 C. 문서
+- docs/setup.md에 '운영자 명령' 절: 실행 방법, 표준 입력으로 링크 넣는 법, 감사 기록 확인, 사용량 확인, PHOTO_STORAGE_LIMIT_BYTES 설명, egress(5GB)는 DB로 잴 수 없어 Supabase 대시보드에서 본다는 점.
+
+수정 가능한 파일
+- scripts/ops/**(새), supabase/migrations/20261211000000_ops.sql(새), supabase/tests/60_ops.sql(새), 필요하면 supabase/tests/00_supabase_stub.sql
+- src/app/api/assets/route.ts, src/lib/upload/messages.ts(코드 추가), 관련 *.test.ts(새 또는 추가)
+- 수신 차단에 빠진 곳이 있을 때만 src/app/g/**, src/app/api/view/**의 상태 확인 부분
+- docs/setup.md
+
+수정 금지: 기존 마이그레이션 파일, CSS·디자인 파일(tokens·base·globals·*.module.css·design.md), 렌더러, 편집기 컴포넌트(문구 표시는 기존 사진 실패 경로로), src/app/api/cron/**, AGENTS.md, .codex/**, package.json 의존성(스크립트 항목 추가도 하지 않는다), .env.local
+
+검증
+- npm run lint, npx tsc --noEmit, npm test, npm run build, npm run test:db 통과
+- test:db 시나리오(60_ops.sql): operator_find_gift가 맞는 토큰·틀린 토큰·삭제된 선물에서 기대대로 동작, 반환 열에 개인 내용이 없음, photo_storage_usage가 원본 삭제·정리 전후로 줄어듦, anon·authenticated가 두 함수를 실행할 수 없음
+- 단위 테스트: 링크/토큰 파싱(전체 링크, 토큰만, 공백·줄바꿈), reason·actor 검사, 한도 초과 시 storage_full 응답, 사용량 조회 실패 시 통과
+- 로컬 개발 서버에서: 합성 선물 발행 → moderate.mjs suspend → 다른 브라우저(비로그인)에서 링크가 안내 화면·미디어 차단 → unsuspend → 다시 열림 → delete → 차단. 각 단계 종료 코드와 출력(id 앞 8자리만)을 보고
+- PHOTO_STORAGE_LIMIT_BYTES를 아주 작게(예: 1) 두고 사진 추가 시 한국어 안내가 나오고 글·기존 사진이 그대로인지 확인한 뒤 원래대로 돌린다
+- node scripts/smoke/run.mjs --base-url http://localhost:<포트> 종료 코드 0
+- 운영 DB(Supabase 원격)에 마이그레이션을 적용하지 않는다. 운영 데이터로 명령을 실행하지 않는다. 적용은 Claude가 병합 후에 한다
+- 쿠키·토큰·공유 링크·서비스 키 값을 보고서·출력·스크린샷에 남기지 않는다. 합성 사진·문구만 쓰고 시험 선물은 지운다
+- OMX의 autopilot·ralph·team·ultragoal 같은 반복 자율 모드는 쓰지 않는다
+
+작업 보고
+바꾼 파일, 항목별 처리, 새 DB 함수와 권한, 사용량 계산 기준과 한계, 실행한 검증과 결과(종료 코드 포함), 확인하지 못한 것. 최종 커밋 해시와 기준 커밋.
+push·병합하지 않는다.
+```
