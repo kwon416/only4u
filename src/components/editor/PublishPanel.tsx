@@ -63,7 +63,7 @@ export function PublishPanel(props: Props) {
           </p>
         )}
         <p>링크를 아는 사람은 누구나 열 수 있어요. 링크를 받은 사람은 다른 사람에게 전달할 수 있어요.</p>
-        {isAnonymous && <p>로그인 없이 만든 선물은 이 브라우저에서만 고치거나 지울 수 있어요.</p>}
+        {isAnonymous && <p>로그인 없이 만든 선물은 이 브라우저에서만 고치거나 지울 수 있어요. 브라우저 기록을 지우거나 다른 브라우저로 옮기면 관리할 수 없어요.</p>}
       </div>
 
       {republish && upToDate && blockers.length === 0 && (

@@ -102,7 +102,7 @@ function PhotoRow(props: { item: PhotoItem; index: number; total: number } & Omi
       )}
       <div className={styles.photoActions}>
         <button type="button" className={styles.smallButton} disabled={busy} aria-label={`${label} ${item.missing || (failed && !canRetry) ? "다시 선택" : "바꾸기"}`} onClick={() => replaceRef.current?.click()}>
-          바꾸기
+          {item.missing || (failed && !canRetry) ? "사진 다시 선택" : "바꾸기"}
         </button>
         <button
           type="button"

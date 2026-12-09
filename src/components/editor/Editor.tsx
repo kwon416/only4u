@@ -460,7 +460,7 @@ export function Editor({ initial, isAnonymous }: Props) {
           <h1 className={styles.title}>크리스마스 선물 만들기</h1>
           <div className={styles.editSummary}>
             <p>{initial.firstPublishedAt ? "고친 내용은 다시 발행해야 보여요." : `초안은 마지막 수정부터 ${retentionDays}일간 보관돼요.`}
-              {isAnonymous && " 이 브라우저에서만 고치거나 지울 수 있어요."}
+              {isAnonymous && " 이 브라우저에서만 고치거나 지울 수 있고, 브라우저 기록을 지우면 관리할 수 없어요."}
             </p>
             <p className={styles.summaryLinks}>
               {initial.firstPublishedAt && <Link href={`/share/${giftId}`}>보낸 링크 다시 보기</Link>}
