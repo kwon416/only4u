@@ -265,7 +265,7 @@ X10. 작성·시작·내 선물·공유 화면을 디자인 토큰으로 옮기�
 할 일
 1. 아래 파일의 CSS에서 색·글꼴 값을 직접 쓰지 않는다. 모두 tokens.css의 var(--color-*), var(--font-*)로.
    - 순수 흰색 #fff는 없앤다: 카드·입력·보조 버튼 바탕은 --color-paper-2, 주 버튼 글자는 --color-accent-ink
-   - 테두리 #eadfd6·#cfc3b8·#bfb2a6·#d9cdc3 계열은 --color-rule(진한 테두리가 꼭 필요하면 --color-muted를 섞지 말고 design.md에 이유를 남겨 Claude에게 보고)
+   - 테두리 #eadfd6·#cfc3b8·#bfb2a6·#d9cdc3 계열은 --color-rule(더 진한 테두리가 꼭 필요하면 임의 값을 쓰지 말고 필요한 곳과 이유를 보고서에 적는다)
    - 안내 바탕 #fff6e8 → --color-notice-soft, 오류 #a1160f·#fbe4e1·#efb7b0·#e2a59d → --color-error·--color-error-soft·--color-error-rule, 성공 #1d5b33·#e7f2ea → --color-success·--color-success-soft
    - 이전 변수 --bg·--fg·--muted·--primary·--danger·--radius는 새 토큰 이름으로 바꾼다(globals.css의 별칭은 Claude가 R3에서 지운다)
 2. 간격·여백은 --space-*(4px 단위)만. 12px 14px처럼 단위 밖 값은 가까운 단계로.
