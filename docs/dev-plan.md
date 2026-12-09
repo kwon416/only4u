@@ -146,7 +146,7 @@
 - **X11 검토·병합** (12/9, `codex/x11-ops-guard` `b94b3af`, 기준 `eaadba8`): 운영자 명령 `scripts/ops/moderate.mjs`(suspend·unsuspend·delete·status, 링크는 표준 입력, 확인 y 또는 `--yes`, 출력은 id 앞 8자리), 마이그레이션 `20261211000000_ops.sql`(`operator_find_gift`·`photo_storage_usage`, service_role만), 업로드 한도 `PHOTO_STORAGE_LIMIT_BYTES` 기본 900MB 초과 시 `503 storage_full`(조회 실패 시 통과). lint·tsc·단위 90·build·test:db 172 통과
   - 사용량은 DB 추정치(원본 예약 + 표시용 바이트). 동시 업로드는 잠시 한도를 넘을 수 있음
   - 참고: `route.ts`가 `scripts/ops/storage-limit.mjs`를 가져다 쓴다(빌드 정상). 다음에 손댈 때 `src/lib`로 옮길 것
-  - 운영 DB 적용: CLI가 원격에 연결돼 있지 않아 SQL Editor에서 사용자 실행 필요
+  - 운영 DB 적용(12/9, 사용자 SQL Editor). 운영 `status`: 사진 추정 0.15MB/900MB, 활성 선물 2건, 최근 7일 조치 0건, 종료 코드 0. 적용 후 운영 스모크 50/50
 - 확인 중 실수: 수신 화면 점검 스크립트가 `document.cookie`를 출력해 시험용 익명 세션의 인증 쿠키가 작업 기록에 남음(외부 전송 없음). 이후 쿠키 값은 출력하지 않는다
 - Supabase Auth 요청 제한(12/7 확인, 기본값): 익명 로그인 IP당 시간 30회, 토큰 갱신 5분 30회, 로그인·가입 5분 30회.
   국내 이동통신망은 여러 사용자가 같은 공인 IP를 나눠 쓰므로(CGNAT), 오픈 후 익명 시작 429가 관찰되면 값을 올린다.
