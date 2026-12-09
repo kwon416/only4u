@@ -69,7 +69,9 @@ function PhotoRow(props: { item: PhotoItem; index: number; total: number } & Omi
             // eslint-disable-next-line @next/next/no-img-element
             <img src={ownerImageUrl(item.assetId)} alt={imageLabel} width={item.width ?? undefined} height={item.height ?? undefined} />
           ) : (
-            <span className={styles.thumbEmpty} aria-hidden="true">🎁</span>
+            <svg className={styles.thumbEmpty} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 9h16v11H4zM3 6h18v3H3zM12 6v14M12 6H8.5A2 2 0 1 1 10 2.7L12 6Zm0 0h3.5A2 2 0 1 0 14 2.7L12 6Z" />
+            </svg>
           )}
         </div>
         <div className={styles.photoInfo}>
