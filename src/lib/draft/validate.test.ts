@@ -34,8 +34,12 @@ test("정상 초안은 오류 없음", () => {
 });
 
 test("필수값 누락을 필드별로 알린다", () => {
-  const paths = validateForPublish(emptyDraft()).map((e) => e.path);
-  assert.deepEqual(paths, ["recipientName", "senderName", "photos", "letter"]);
+  assert.deepEqual(validateForPublish(emptyDraft()), [
+    { path: "recipientName", message: "받는 사람 별명을 입력해 주세요." },
+    { path: "senderName", message: "보내는 사람 별명을 입력해 주세요." },
+    { path: "photos", message: "사진을 1장 이상 넣어 주세요." },
+    { path: "letter", message: "편지를 입력해 주세요." },
+  ]);
 });
 
 test("경계값: 별명 20자 통과, 21자 실패", () => {

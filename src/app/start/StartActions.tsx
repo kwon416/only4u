@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import styles from "./start.module.css";
@@ -34,6 +33,12 @@ function ErrorText({ message }: { message: string | null }) {
 
 const callbackUrl = () => `${window.location.origin}/auth/callback`;
 
+function markGoogleLink(linking: boolean) {
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  // 기존에 허용된 콜백 주소를 그대로 사용하면서 계정 연결의 복귀 경로를 전달한다.
+  document.cookie = `only4u-google-link=1; Path=/auth/callback; SameSite=Lax; Max-Age=${linking ? 3600 : 0}${secure}`;
+}
+
 export function GoogleSignIn() {
   const { busy, message, run } = useAction();
   return (
@@ -44,6 +49,7 @@ export function GoogleSignIn() {
         disabled={busy}
         onClick={() =>
           run(async () => {
+            markGoogleLink(false);
             const { error } = await createClient().auth.signInWithOAuth({
               provider: "google",
               options: { redirectTo: callbackUrl() },
@@ -69,11 +75,14 @@ export function GoogleLink() {
         disabled={busy}
         onClick={() =>
           run(async () => {
+            markGoogleLink(true);
             const { error } = await createClient().auth.linkIdentity({
               provider: "google",
               options: { redirectTo: callbackUrl() },
             });
-            return error ? "구글 계정을 연결하지 못했어요. 잠시 후 다시 시도해 주세요." : null;
+            if (!error) return null;
+            markGoogleLink(false);
+            return "구글 계정을 연결하지 못했어요. 잠시 후 다시 시도해 주세요.";
           })
         }
       >
@@ -86,7 +95,6 @@ export function GoogleLink() {
 }
 
 export function AnonymousStart() {
-  const router = useRouter();
   const { busy, message, run } = useAction();
   return (
     <>
@@ -102,7 +110,7 @@ export function AnonymousStart() {
                 ? "지금 시작하는 사람이 많아요. 잠시 후 다시 시도해 주세요."
                 : "시작하지 못했어요. 잠시 후 다시 시도해 주세요.";
             }
-            router.refresh();
+            window.location.replace("/my");
             return null;
           })
         }
@@ -115,7 +123,6 @@ export function AnonymousStart() {
 }
 
 export function SignOut({ isAnonymous }: { isAnonymous: boolean }) {
-  const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const { busy, message, run } = useAction();
 
@@ -123,8 +130,7 @@ export function SignOut({ isAnonymous }: { isAnonymous: boolean }) {
     run(async () => {
       const { error } = await createClient().auth.signOut();
       if (error) return "로그아웃하지 못했어요. 다시 시도해 주세요.";
-      setConfirming(false);
-      router.refresh();
+      window.location.replace("/start");
       return null;
     });
 

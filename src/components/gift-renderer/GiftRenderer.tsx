@@ -23,7 +23,10 @@ function Photo({ photo, index, total }: { photo: RenderPhoto; index: number; tot
 
   return (
     <figure className={styles.photo}>
-      <div className={styles.photoFrame}>
+      <div
+        className={failed ? `${styles.photoFrame} ${styles.failedFrame}` : styles.photoFrame}
+        style={{ "--photo-ratio": photo.width / photo.height } as React.CSSProperties}
+      >
         {/* 쿠키 기반 서버 프록시 주소를 그대로 요청한다. Next 이미지 캐시를 거치지 않는다. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -110,6 +113,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const [hasNavigated, setHasNavigated] = useState(false);
   const announcement = gift && hasNavigated ? `전체 ${scenes.length}장면 중 ${currentIndex + 1}번째 장면` : "";
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const photoPaperRef = useRef<HTMLDivElement>(null);
   const focusRequested = useRef(false);
   const titleId = useId();
 
@@ -121,10 +125,15 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   useEffect(() => {
     // 외부 편집에 따른 장면 변경은 편집기의 입력 포커스를 빼앗지 않는다.
     if (focusRequested.current) {
-      titleRef.current?.focus();
+      if (scene.kind === "photo") {
+        titleRef.current?.focus({ preventScroll: true });
+        photoPaperRef.current?.scrollIntoView({ block: "start" });
+      } else {
+        titleRef.current?.focus();
+      }
       focusRequested.current = false;
     }
-  }, [scene.key]);
+  }, [scene.key, scene.kind]);
 
   useEffect(() => {
     if (opening.status !== "failed" || document.activeElement !== document.body) return;
@@ -173,7 +182,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   return (
     <section className={styles.renderer} aria-labelledby={titleId}>
       {mode === "preview" && <p className={styles.preview}>미리보기 — 아직 보내지 않았어요</p>}
-      <div className={styles.paper}>
+      <div ref={scene.kind === "photo" ? photoPaperRef : undefined} className={scene.kind === "photo" ? `${styles.paper} ${styles.photoPaper}` : styles.paper}>
         <div className={styles.lights} aria-hidden="true" />
         <header className={styles.header}>
           <span className={styles.brand}>only4u</span>

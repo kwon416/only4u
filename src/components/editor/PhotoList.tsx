@@ -109,7 +109,7 @@ function PhotoRow(props: { item: PhotoItem; index: number; total: number } & Omi
         >
           ↓ 아래로
         </button>
-        <button type="button" className={styles.smallDanger} aria-label={`${label} 빼기`} onClick={() => props.onRemove(item.id)}>
+        <button type="button" className={styles.smallDanger} id={`remove-photo-${item.id}`} aria-label={`${label} 빼기`} onClick={() => props.onRemove(item.id)}>
           빼기
         </button>
         <input
@@ -126,6 +126,7 @@ function PhotoRow(props: { item: PhotoItem; index: number; total: number } & Omi
       </div>
 
       <TextField
+        id={`photo-caption-${item.id}`}
         label={`${label} 설명`}
         value={item.caption}
         max={LIMITS.caption.max}
@@ -143,7 +144,7 @@ export function PhotoList(props: Props) {
   return (
     <section className={styles.section} aria-labelledby="photos-title">
       <div className={styles.labelRow}>
-        <h2 id="photos-title" className={styles.sectionTitle}>
+        <h2 id="photos-title" className={styles.sectionTitle} tabIndex={-1}>
           추억 사진 <span className={styles.required}>(필수, 1~{LIMITS.photos.max}장)</span>
         </h2>
         <span className={styles.count}>
@@ -174,6 +175,7 @@ export function PhotoList(props: Props) {
       <button
         type="button"
         className={styles.secondaryButton}
+        id="add-photos"
         disabled={slots <= 0}
         onClick={() => addRef.current?.click()}
       >

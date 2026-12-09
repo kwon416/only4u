@@ -4,9 +4,9 @@ import type { GiftDraft } from "./types.ts";
 
 export type FieldError = { path: string; message: string };
 
-function checkRequiredText(errors: FieldError[], path: string, label: string, value: string, max: number) {
+function checkRequiredText(errors: FieldError[], path: string, label: string, objectParticle: "을" | "를", value: string, max: number) {
   if (isBlank(value)) {
-    errors.push({ path, message: `${label}을(를) 입력해 주세요.` });
+    errors.push({ path, message: `${label}${objectParticle} 입력해 주세요.` });
     return;
   }
   const length = graphemeLength(value);
@@ -27,8 +27,8 @@ function checkOptionalText(errors: FieldError[], path: string, label: string, va
 export function validateForPublish(draft: GiftDraft): FieldError[] {
   const errors: FieldError[] = [];
 
-  checkRequiredText(errors, "recipientName", "받는 사람 별명", draft.recipientName, LIMITS.name.max);
-  checkRequiredText(errors, "senderName", "보내는 사람 별명", draft.senderName, LIMITS.name.max);
+  checkRequiredText(errors, "recipientName", "받는 사람 별명", "을", draft.recipientName, LIMITS.name.max);
+  checkRequiredText(errors, "senderName", "보내는 사람 별명", "을", draft.senderName, LIMITS.name.max);
 
   if (draft.photos.length < LIMITS.photos.min) {
     errors.push({ path: "photos", message: "사진을 1장 이상 넣어 주세요." });
@@ -47,7 +47,7 @@ export function validateForPublish(draft: GiftDraft): FieldError[] {
     checkOptionalText(errors, `photos.${index}.caption`, `${index + 1}번째 사진 설명`, photo.caption, LIMITS.caption.max);
   });
 
-  checkRequiredText(errors, "letter", "편지", draft.letter, LIMITS.letter.max);
+  checkRequiredText(errors, "letter", "편지", "를", draft.letter, LIMITS.letter.max);
   checkOptionalText(errors, "giftHint", "선물 힌트", draft.giftHint, LIMITS.giftHint.max);
 
   return errors;

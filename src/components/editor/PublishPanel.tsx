@@ -10,7 +10,8 @@ type Props = {
   /** 이미 발행한 선물이면 공개본 만료일 */
   expiresAt: string | null;
   /** 발행 전에 해결해야 할 것(비어 있으면 발행 가능) */
-  blockers: string[];
+  blockers: { message: string; target: string }[];
+  onResolve: (target: string) => void;
   /** 현재 공개본과 저장된 초안이 같으면 true */
   upToDate: boolean;
   publishing: boolean;
@@ -33,7 +34,7 @@ const dateFormat = new Intl.DateTimeFormat("ko-KR", {
 
 // 미리보기 아래의 발행 영역. 만료일·접근 범위·업로드 권한 확인을 발행 전에 보여 준다.
 export function PublishPanel(props: Props) {
-  const { giftId, isAnonymous, expiresAt, blockers, upToDate, publishing, error, onPublish } = props;
+  const { giftId, isAnonymous, expiresAt, blockers, onResolve, upToDate, publishing, error, onPublish } = props;
   const [agreed, setAgreed] = useState(false);
   // 이 영역이 열린 시각 기준 예상 만료일. 실제 만료일은 서버가 발행 시각으로 정한다.
   const [openedAt] = useState(() => Date.now());
@@ -78,7 +79,9 @@ export function PublishPanel(props: Props) {
           </p>
           <ul>
             {blockers.map((b) => (
-              <li key={b}>{b}</li>
+              <li key={`${b.target}:${b.message}`}>
+                <button type="button" className={styles.issueLink} onClick={() => onResolve(b.target)}>{b.message}</button>
+              </li>
             ))}
           </ul>
         </div>
