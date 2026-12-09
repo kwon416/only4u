@@ -94,6 +94,7 @@ export function Recipient() {
   if (view.kind === "cover") {
     return (
       <main className={styles.main}>
+        <h1 className={styles.srOnly}>only4u 크리스마스 선물</h1>
         <GiftRenderer key={view.token} mode="recipient" cover={view.cover} loadGift={loadGift} reportHref="/report" />
       </main>
     );

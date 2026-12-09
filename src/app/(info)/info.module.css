@@ -1,5 +1,5 @@
 .home, .guide {
-  --pine: #174b3b;
+  --pine: var(--primary);
   --paper: #fffdf7;
   --rule: #c6d1c3;
   width: min(100%, 68rem);

@@ -33,19 +33,6 @@ import styles from "./editor.module.css";
 
 type Props = { initial: LoadedDraft; isAnonymous: boolean };
 
-const dateFormat = new Intl.DateTimeFormat("ko-KR", {
-  timeZone: "Asia/Seoul",
-  month: "long",
-  day: "numeric",
-  weekday: "short",
-  hour: "2-digit", hourCycle: "h23",
-  minute: "2-digit",
-});
-
-function formatDate(iso: string | null | undefined): string {
-  return iso ? dateFormat.format(new Date(iso)) : "";
-}
-
 function SaveStatus({ state, uploading, onRetry }: { state: AutosaveState<SaveExtra>; uploading: number; onRetry: () => void }) {
   // 올리는 중인 사진은 아직 초안에 들어가지 않았으므로 "저장됨"으로 보이지 않게 한다.
   const busyUpload = state.status === "saved" && uploading > 0;
@@ -336,9 +323,7 @@ export function Editor({ initial, isAnonymous }: Props) {
     }
   };
 
-  const expiresText = initial.firstPublishedAt
-    ? `발행한 선물은 ${formatDate(initial.expiresAt)}까지 열려요. 고친 내용은 다시 발행해야 받는 사람에게 보여요.`
-    : `이 초안은 ${formatDate(saveState.extra?.draftExpiresAt)}까지 보관돼요. 마지막으로 고친 때부터 ${isAnonymous ? "7" : "30"}일 동안 보관해요.`;
+  const retentionDays = isAnonymous ? 7 : 30;
 
   const previewGift = useMemo(() => renderGiftFromFields(fields, ownerImageUrl), [fields]);
   const draft = useMemo(() => draftFromFields(fields), [fields]);
@@ -473,20 +458,14 @@ export function Editor({ initial, isAnonymous }: Props) {
       {view === "edit" ? (
         <form className={styles.form} onSubmit={(e) => e.preventDefault()} noValidate>
           <h1 className={styles.title}>크리스마스 선물 만들기</h1>
-          <div className={styles.notice}>
-            {/* 서버(Node)와 브라우저의 날짜 표기가 미세하게 달라도 경고하지 않는다 */}
-            <p suppressHydrationWarning>{expiresText}</p>
-            {initial.firstPublishedAt && (
-              <p>
-                <Link href={`/share/${giftId}`}>보낸 링크 다시 보기</Link>
-              </p>
-            )}
-            {isAnonymous && (
-              <p>
-                로그인 없이 만드는 중이에요. 이 브라우저에서만 고치거나 지울 수 있어요. 브라우저 기록을 지우면 관리할 수 없어요.{" "}
-                <Link href="/start">구글 계정 연결하기</Link>
-              </p>
-            )}
+          <div className={styles.editSummary}>
+            <p>{initial.firstPublishedAt ? "고친 내용은 다시 발행해야 보여요." : `초안은 마지막 수정부터 ${retentionDays}일간 보관돼요.`}
+              {isAnonymous && " 이 브라우저에서만 고치거나 지울 수 있어요."}
+            </p>
+            <p className={styles.summaryLinks}>
+              {initial.firstPublishedAt && <Link href={`/share/${giftId}`}>보낸 링크 다시 보기</Link>}
+              {isAnonymous && <Link href="/start">구글 계정 연결하기</Link>}
+            </p>
           </div>
 
           {showMissing && missingIssues.length > 0 && (
@@ -515,12 +494,10 @@ export function Editor({ initial, isAnonymous }: Props) {
             onCaption={(id, caption) => patchItem(id, { caption })}
           />
 
-          <section className={styles.section} aria-labelledby="letter-title">
-            <h2 id="letter-title" className={styles.sectionTitle}>
-              편지
-            </h2>
-            <TextField id="draft-letter" label="편지" value={fields.letter} onChange={setField("letter")} max={LIMITS.letter.max} required multiline rows={10} />
-          </section>
+          <div className={styles.section}>
+            <TextField id="draft-letter" label="편지" value={fields.letter} onChange={setField("letter")}
+              max={LIMITS.letter.max} required multiline rows={10} help="함께한 순간이나 고마운 마음, 하고 싶었던 말을 적어 보세요." />
+          </div>
 
           <section className={styles.section} aria-labelledby="hint-title">
             <h2 id="hint-title" className={styles.sectionTitle}>

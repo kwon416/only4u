@@ -64,7 +64,7 @@
 
 .primaryButton {
   width: 100%;
-  background: var(--accent);
+  background: var(--primary);
   color: #fff;
   border: none;
 }
@@ -77,7 +77,7 @@
 }
 
 .dangerButton {
-  background: #7a1a14;
+  background: var(--danger);
   color: #fff;
   border: none;
 }
@@ -98,7 +98,7 @@
 }
 
 .error {
-  color: #a1160f;
+  color: var(--danger);
   margin: 8px 0 0;
 }
 

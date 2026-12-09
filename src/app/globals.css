@@ -2,7 +2,8 @@
   --bg: #fbf7f2;
   --fg: #2a2522;
   --muted: #6b625c;
-  --accent: #b3261e;
+  --primary: #174b3b;
+  --danger: #a1160f;
   --radius: 14px;
   color-scheme: light;
 }
@@ -30,11 +31,11 @@ body {
 }
 
 a {
-  color: inherit;
+  color: var(--primary);
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--primary);
   outline-offset: 2px;
 }
 

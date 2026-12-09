@@ -95,7 +95,7 @@
 
 .statusBad {
   background: #fbe4e1;
-  color: #8f1710;
+  color: var(--danger);
 }
 
 .statusMessage {
@@ -104,7 +104,7 @@
   margin: 0;
   font-size: 0.75rem;
   line-height: 1.4;
-  color: #8f1710;
+  color: var(--danger);
 }
 
 .title {
@@ -144,6 +144,16 @@
   display: block;
 }
 
+.editSummary {
+  margin-block: 8px 12px;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.editSummary p { margin: 0; }
+.summaryLinks { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.summaryLinks:empty { display: none; }
+
 .section {
   background: #fff;
   border: 1px solid #eadfd6;
@@ -174,7 +184,7 @@
 }
 
 .required {
-  color: var(--accent);
+  color: var(--primary);
   font-size: 0.9rem;
   font-weight: 500;
 }
@@ -196,7 +206,7 @@
 }
 
 .countOver {
-  color: #a1160f;
+  color: var(--danger);
   font-weight: 700;
 }
 
@@ -229,12 +239,12 @@ textarea.input {
 }
 
 .input[aria-invalid="true"] {
-  border-color: #a1160f;
+  border-color: var(--danger);
 }
 
 .fieldError {
   margin: 6px 0 0;
-  color: #a1160f;
+  color: var(--danger);
   font-size: 0.92rem;
 }
 
@@ -282,8 +292,10 @@ textarea.input {
 
 .photoRow {
   border-top: 1px solid #eadfd6;
-  padding: 12px 0;
+  padding: 8px 0;
 }
+
+.photoRow .field { margin: 8px 0 0; }
 
 .photoHead {
   display: flex;
@@ -292,9 +304,9 @@ textarea.input {
 }
 
 .thumb {
-  flex: 0 0 88px;
-  width: 88px;
-  height: 88px;
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
   display: grid;
   place-items: center;
   background: #f3eee8;
@@ -328,10 +340,16 @@ textarea.input {
 }
 
 .photoActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 10px 0 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(44px, 1fr));
+  gap: 4px;
+  margin: 6px 0 0;
+}
+
+.photoActions button {
+  padding: 4px 2px;
+  font-size: .85rem;
+  overflow-wrap: anywhere;
 }
 
 .smallButton,
@@ -354,7 +372,7 @@ textarea.input {
 
 .smallDanger {
   border: 1.5px solid #e2a59d;
-  color: #8f1710;
+  color: var(--danger);
 }
 
 .smallButton:disabled,
@@ -379,7 +397,7 @@ textarea.input {
 }
 
 .primaryButton {
-  background: var(--accent);
+  background: var(--primary);
   color: #fff;
   border: none;
 }

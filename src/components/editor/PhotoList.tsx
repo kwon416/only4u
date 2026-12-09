@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { ownerImageUrl } from "@/lib/upload/client";
 import { PHOTO_ACCEPT } from "@/lib/upload/precheck";
 import { LIMITS } from "@/lib/draft/limits";
@@ -37,6 +37,19 @@ function stageText(item: PhotoItem): string | null {
   return null;
 }
 
+function LocalThumbnail({ file, label }: { file: File; label: string }) {
+  const ref = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const image = ref.current;
+    const url = URL.createObjectURL(file);
+    if (image) image.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img ref={ref} alt={label} />;
+}
+
 function PhotoRow(props: { item: PhotoItem; index: number; total: number } & Omit<Props, "photos" | "onAddFiles" | "selectMessages">) {
   const { item, index, total } = props;
   const replaceRef = useRef<HTMLInputElement>(null);
@@ -45,14 +58,16 @@ function PhotoRow(props: { item: PhotoItem; index: number; total: number } & Omi
   const canRetry = !!failed && failed.failure?.next === "retry" && failed.file !== null;
   const label = `사진 ${index + 1}`;
   const status = stageText(item);
+  const localFile = busy ? item.upload?.file : null;
+  const imageLabel = `${label}/${total}${item.caption ? `: ${item.caption}` : ""}`;
 
   return (
     <li className={styles.photoRow}>
       <div className={styles.photoHead}>
         <div className={styles.thumb}>
-          {item.assetId && !item.missing ? (
+          {localFile ? <LocalThumbnail file={localFile} label={imageLabel} /> : item.assetId && !item.missing ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={ownerImageUrl(item.assetId)} alt={`${label} 미리 보기`} aria-label={`${label}/${total}${item.caption ? `: ${item.caption}` : ""}`} width={item.width ?? undefined} height={item.height ?? undefined} />
+            <img src={ownerImageUrl(item.assetId)} alt={imageLabel} width={item.width ?? undefined} height={item.height ?? undefined} />
           ) : (
             <span className={styles.thumbEmpty} aria-hidden="true">🎁</span>
           )}
@@ -80,14 +95,14 @@ function PhotoRow(props: { item: PhotoItem; index: number; total: number } & Omi
         </div>
       </div>
 
+      {canRetry && (
+        <button type="button" className={styles.smallButton} onClick={() => props.onRetry(item.id)}>
+          다시 시도
+        </button>
+      )}
       <div className={styles.photoActions}>
-        {canRetry && (
-          <button type="button" className={styles.smallButton} onClick={() => props.onRetry(item.id)}>
-            다시 시도
-          </button>
-        )}
-        <button type="button" className={styles.smallButton} disabled={busy} onClick={() => replaceRef.current?.click()}>
-          {item.missing || (failed && !canRetry) ? "사진 다시 선택" : "사진 바꾸기"}
+        <button type="button" className={styles.smallButton} disabled={busy} aria-label={`${label} ${item.missing || (failed && !canRetry) ? "다시 선택" : "바꾸기"}`} onClick={() => replaceRef.current?.click()}>
+          바꾸기
         </button>
         <button
           type="button"
@@ -97,7 +112,7 @@ function PhotoRow(props: { item: PhotoItem; index: number; total: number } & Omi
           aria-label={`${label} 위로 이동`}
           onClick={() => moveAndKeepFocus(props.onMove, index, -1, item.id)}
         >
-          ↑ 위로
+          위로
         </button>
         <button
           type="button"
@@ -107,7 +122,7 @@ function PhotoRow(props: { item: PhotoItem; index: number; total: number } & Omi
           aria-label={`${label} 아래로 이동`}
           onClick={() => moveAndKeepFocus(props.onMove, index, 1, item.id)}
         >
-          ↓ 아래로
+          아래로
         </button>
         <button type="button" className={styles.smallDanger} id={`remove-photo-${item.id}`} aria-label={`${label} 빼기`} onClick={() => props.onRemove(item.id)}>
           빼기

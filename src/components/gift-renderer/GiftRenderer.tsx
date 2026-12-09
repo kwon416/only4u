@@ -81,10 +81,12 @@ function Hint({ text }: { text: string }) {
 
   return (
     <div className={styles.hint}>
-      <div className={styles.parcel} aria-hidden="true"><span /></div>
-      <p>마지막으로 남겨 둔 작은 힌트가 있어요.</p>
-      <button type="button" className={styles.primaryButton} aria-expanded={revealed} aria-controls={hintId}
-        onClick={() => setRevealed(true)}>선물 힌트 보기</button>
+      {!revealed && <>
+        <div className={styles.parcel} aria-hidden="true"><span /></div>
+        <p>마지막으로 남겨 둔 작은 힌트가 있어요.</p>
+        <button type="button" className={styles.primaryButton} aria-expanded={false} aria-controls={hintId}
+          onClick={() => setRevealed(true)}>선물 힌트 보기</button>
+      </>}
       <p id={hintId} ref={contentRef} tabIndex={-1} hidden={!revealed} className={styles.hintText}>
         {revealed ? text : ""}
       </p>
@@ -114,6 +116,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const announcement = gift && hasNavigated ? `전체 ${scenes.length}장면 중 ${currentIndex + 1}번째 장면` : "";
   const titleRef = useRef<HTMLHeadingElement>(null);
   const photoPaperRef = useRef<HTMLDivElement>(null);
+  const lightsRef = useRef<HTMLDivElement>(null);
   const focusRequested = useRef(false);
   const titleId = useId();
 
@@ -121,6 +124,32 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
     mounted.current = true;
     return () => { mounted.current = false; };
   }, []);
+
+  useLayoutEffect(() => {
+    const paper = photoPaperRef.current;
+    if (!paper) return;
+    const frame = paper.querySelector<HTMLElement>(`.${styles.photoFrame}`);
+    if (!frame) return;
+
+    const fitPhoto = () => {
+      const chromeHeight = paper.getBoundingClientRect().height - frame.getBoundingClientRect().height;
+      const scrollMargin = parseFloat(getComputedStyle(paper).scrollMarginBlockStart) || 0;
+      const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+      const remaining = viewportHeight - Math.max(16, scrollMargin) - Math.ceil(chromeHeight) - 8;
+      paper.style.setProperty("--photo-space", `${Math.max(0, remaining)}px`);
+    };
+    const observer = new ResizeObserver(fitPhoto);
+    observer.observe(paper);
+    window.addEventListener("resize", fitPhoto);
+    window.visualViewport?.addEventListener("resize", fitPhoto);
+    fitPhoto();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", fitPhoto);
+      window.visualViewport?.removeEventListener("resize", fitPhoto);
+      paper.style.removeProperty("--photo-space");
+    };
+  }, [scene.key]);
 
   useEffect(() => {
     // 외부 편집에 따른 장면 변경은 편집기의 입력 포커스를 빼앗지 않는다.
@@ -152,6 +181,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
 
   async function openGift() {
     if (gift || !("cover" in props)) {
+      animateOpening();
       goTo(scenes[1]);
       return;
     }
@@ -160,6 +190,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
     // 렌더가 반영되기 전의 연타도 요청을 다시 시작하지 못하게 한다.
     openingRef.current = loading;
     setOpening(loading);
+    animateOpening();
 
     let result: OpeningState;
     try {
@@ -173,9 +204,22 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
     if (result.status === "opened") goTo(getScenes(result.gift)[1]);
   }
 
-  const title = scene.kind === "cover" ? `${cover.recipientName}에게 온 크리스마스 선물`
+  function animateOpening() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    lightsRef.current?.animate(
+      [{ transform: "scale(.94)", opacity: 1 }, { transform: "scale(1)", opacity: .15 }],
+      { duration: 300, easing: "ease-out" },
+    );
+  }
+
+  const recipientName = cover.recipientName || (mode === "preview" ? "받는 사람" : "");
+  const senderName = cover.senderName || (mode === "preview" ? "보내는 사람" : "");
+  const recipient = <span className={mode === "preview" && !cover.recipientName ? styles.placeholder : undefined}>{recipientName}</span>;
+  const sender = <span className={mode === "preview" && !cover.senderName ? styles.placeholder : undefined}>{senderName}</span>;
+  const title = scene.kind === "cover" ? <>{recipient}에게 온 크리스마스 선물</>
     : scene.kind === "photo" ? `사진 ${scene.index + 1}/${gift?.photos.length}`
-      : scene.kind === "letter" ? `${gift?.senderName}의 편지` : "선물 힌트";
+      : scene.kind === "letter" ? <>{sender}의 편지</> : "선물 힌트";
+  const isLast = scene.kind !== "cover" && currentIndex === scenes.length - 1;
   const isOpening = opening.status === "loading";
   const failure = opening.status === "failed" ? opening : null;
 
@@ -183,16 +227,16 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
     <section className={styles.renderer} aria-labelledby={titleId}>
       {mode === "preview" && <p className={styles.preview}>미리보기 — 아직 보내지 않았어요</p>}
       <div ref={scene.kind === "photo" ? photoPaperRef : undefined} className={scene.kind === "photo" ? `${styles.paper} ${styles.photoPaper}` : styles.paper}>
-        <div className={styles.lights} aria-hidden="true" />
+        <div ref={lightsRef} className={styles.lights} aria-hidden="true" />
         <header className={styles.header}>
           <span className={styles.brand}>only4u</span>
-          <span className={styles.progress} aria-hidden="true">{gift ? `${currentIndex + 1} / ${scenes.length} 장면` : "표지"}</span>
+          {scene.kind !== "cover" && <span className={styles.progress} aria-hidden="true">{currentIndex + 1} / {scenes.length} 장면</span>}
         </header>
         <div className={scene.kind === "cover" ? styles.cover : styles.scene}>
           {scene.kind === "cover" && <div className={styles.coverOrnament} aria-hidden="true"><span /></div>}
           <h2 id={titleId} ref={titleRef} tabIndex={-1} className={styles.title}>{title}</h2>
           {scene.kind === "cover" && <>
-            <p className={styles.sender}>보내는 사람: {cover.senderName}</p>
+            <p className={styles.sender}>보내는 사람: {sender}</p>
             {failure && <p className={styles.openError} ref={openAlert} tabIndex={-1} role="alert">{failure.message}</p>}
             {(!failure || failure.retryable) && (
               <button ref={openButton} type="button" className={styles.primaryButton}
@@ -202,14 +246,21 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
             )}
           </>}
           {gift && scene.kind === "photo" && <Photo key={`${scene.photo.id}:${scene.photo.src}`} photo={scene.photo} index={scene.index} total={gift.photos.length} />}
-          {gift && scene.kind === "letter" && <p className={styles.letter}>{gift.letter}</p>}
+          {gift && scene.kind === "letter" && (
+            <div className={styles.letter}>
+              <p className={styles.salutation}>{recipient}에게</p>
+              <p className={styles.letterBody}>{gift.letter}</p>
+              <p className={styles.signature}>— {sender}</p>
+            </div>
+          )}
           {gift && scene.kind === "hint" && <Hint text={gift.giftHint} />}
+          {isLast && <p className={styles.farewell}>메리 크리스마스, {recipient}</p>}
         </div>
         {scene.kind !== "cover" && <nav className={styles.navigation} aria-label="선물 장면 이동">
           <button type="button" className={styles.secondaryButton} onClick={() => goTo(scenes[currentIndex - 1])}>이전</button>
-          {currentIndex < scenes.length - 1
-            ? <button type="button" className={styles.primaryButton} onClick={() => goTo(scenes[currentIndex + 1])}>다음</button>
-            : <p className={styles.endNote}>마음을 담은 선물, 여기까지예요.</p>}
+          <button type="button" className={styles.primaryButton} onClick={() => goTo(isLast ? scenes.find((entry) => entry.kind === "photo") ?? scenes[0] : scenes[currentIndex + 1])}>
+            {isLast ? "처음부터 다시 보기" : "다음"}
+          </button>
         </nav>}
         <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{announcement}</p>
       </div>
