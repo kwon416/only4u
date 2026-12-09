@@ -6,6 +6,7 @@ import { allowByIp } from "@/lib/http/rate-limit";
 import { PHOTO_FILE } from "@/lib/draft/limits";
 import { photoFailure, type PhotoFailureCode } from "@/lib/upload/messages";
 import { PHOTO_BUCKET } from "@/lib/upload/paths";
+import { parseUsageBytes, storageLimitBytes } from "../../../../scripts/ops/storage-limit.mjs";
 
 // IP당 한 시간에 만들 수 있는 업로드 자리 수(재시도 포함). 선물당 하루 40회 제한은 DB가 따로 건다.
 // 이동통신망은 여러 사용자가 같은 공인 IP를 쓰므로(CGNAT) 사용자 1명 기준보다 넉넉하게 둔다.
@@ -37,6 +38,19 @@ export async function POST(request: NextRequest) {
   if (!(await allowByIp(request, "upload", UPLOADS_PER_IP_PER_HOUR, 3600))) return photoError(429, "rate_limited");
 
   const db = createAdminClient();
+  let usage: bigint | null = null;
+  try {
+    const result = await db.rpc("photo_storage_usage");
+    if (!result.error) usage = parseUsageBytes(result.data);
+  } catch {
+    // 조회가 안 돼도 업로드는 진행한다. 예외 원문은 로그에 남기지 않는다.
+  }
+  if (usage === null) {
+    console.warn("[photo_storage_usage] 사용량 조회 실패");
+  } else if (usage + BigInt(bytes) > BigInt(storageLimitBytes(process.env.PHOTO_STORAGE_LIMIT_BYTES))) {
+    return photoError(503, "storage_full");
+  }
+
   const { data, error } = await db.rpc("create_asset", {
     p_owner: user.id,
     p_gift_id: giftId.toLowerCase(),

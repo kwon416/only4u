@@ -12,6 +12,7 @@ export type PhotoFailureCode =
   | "upload_missing"
   | "upload_failed"
   | "rate_limited"
+  | "storage_full"
   | "server_error";
 
 export type PhotoFailure = { code: PhotoFailureCode; message: string; next: "retry" | "reselect" };
@@ -32,6 +33,10 @@ const TABLE: Record<PhotoFailureCode, Omit<PhotoFailure, "code">> = {
   upload_missing: { message: "사진이 끝까지 올라가지 않았어요. 다시 시도해 주세요.", next: "retry" },
   upload_failed: { message: "사진을 올리지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.", next: "retry" },
   rate_limited: { message: "짧은 시간에 사진을 너무 많이 올렸어요. 잠시 후 다시 시도해 주세요.", next: "retry" },
+  storage_full: {
+    message: "지금은 새 사진을 올릴 수 없어요. 서비스 저장 공간이 가득 찼어요. 작성한 글과 이미 올린 사진은 그대로 있어요.",
+    next: "reselect",
+  },
   server_error: { message: "사진을 처리하는 중 문제가 생겼어요. 다시 시도해 주세요.", next: "retry" },
 };
 

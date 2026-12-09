@@ -56,3 +56,24 @@ DB 시나리오 테스트(Docker 필요, 실제 Supabase에 접속하지 않음)
 ```bash
 npm run test:db
 ```
+
+## 5. 운영자 명령
+
+`20261211000000_ops.sql`을 적용한 프로젝트에 대해 서버 권한이 있는 운영자만 실행한다. 명령은 `NEXT_PUBLIC_SUPABASE_URL`과 `SUPABASE_SERVICE_ROLE_KEY`를 읽으며, 기존 설정의 `SUPABASE_SECRET_KEY`도 사용할 수 있다. 환경변수가 이미 주입된 셸에서는 아래 예시의 `--env-file=.env.local`을 생략한다.
+
+```bash
+node --env-file=.env.local scripts/ops/moderate.mjs suspend --reason "신고 확인" --actor "운영자 식별명"
+node --env-file=.env.local scripts/ops/moderate.mjs unsuspend --reason "신고 재검토 완료" --actor "운영자 식별명"
+node --env-file=.env.local scripts/ops/moderate.mjs delete --gift-id "<선물 UUID>" --reason "제작자 삭제 요청 확인" --actor "운영자 식별명"
+node --env-file=.env.local scripts/ops/moderate.mjs status
+```
+
+링크로 찾으려면 명령을 먼저 실행하고 안내가 나오면 신고로 받은 전체 공유 링크 또는 토큰 한 줄을 붙여넣는다. 링크를 셸 인자나 `echo` 명령에 적으면 셸 기록에 남을 수 있다. 파이프를 쓸 때는 보호된 입력에서 표준 입력으로 전달한다. 화면에 표시된 선물 ID 앞 8자리·현재 상태·동작을 확인하고 `y`를 입력한다. 승인된 자동화는 `--yes`로 확인 입력을 생략할 수 있다.
+
+`suspend`는 표지·개봉·이미 열어 둔 세션의 새 사진 요청까지 즉시 막는다. `unsuspend` 후 아직 만료되지 않은 선물은 같은 링크에서 다시 열 수 있다. `delete`는 즉시 차단하고 파일은 정리 작업에서 제거한다. 명령 종료 코드는 성공 0, 변경할 대상 없음·취소·운영 오류 1, 잘못된 입력·환경변수 누락 2다.
+
+조치 성공 시 ID 앞 8자리와 상태, 감사 기록 시각을 표시한다. 감사 기록은 Supabase 대시보드의 `moderation_log`에서 해당 시각과 조치로 확인한다. 사유는 1~500자, 처리자는 1~100자로 기록한다. 사유에는 사진·편지 원문, 공유 링크·토큰, 키를 넣지 않는다.
+
+`status`는 사진 저장 추정 MB와 설정 한도 대비 비율, 만료되지 않은 활성 선물 수, 최근 7일 조치 건수를 표시한다. 추정치는 삭제 표시가 없는 원본의 예약 바이트와 DB에 남아 있는 표시용 사진 바이트를 합한다. 아직 올리지 않은 예약이나 파일 삭제에 실패한 고아 객체 때문에 실제 Storage 사용량과 차이가 날 수 있다. 80%를 넘으면 명령에 한 줄로 알린다. Free 요금제의 egress(5GB)는 DB로 잴 수 없으므로 Supabase 대시보드의 사용량에서 본다.
+
+`PHOTO_STORAGE_LIMIT_BYTES`는 새 사진 업로드 예약의 한도이며 기본값은 900,000,000바이트(900MB, 1GB의 90%)다. 값을 조정하려면 앱과 운영자 명령에 동일한 양의 정수를 설정한다. 새 사진까지 합산한 추정치가 이 한도를 넘으면 업로드 자리 발급만 중단하고 한국어 안내를 표시한다. 사용량 조회에 실패하면 업로드를 허용한다. 동시에 진행하는 업로드는 서로의 새 예약을 보기 전 통과할 수 있어 이 값은 여유를 둔 소프트 한도다.
