@@ -143,6 +143,10 @@
   - R3(Claude): `globals.css`의 이전 변수 별칭 제거, 남은 CSS 4개에 Hallmark 표시·제목 `text-wrap: balance`. Hallmark 전체 점검 38개 파일 **0 FAIL·0 REFLEX·0 WARN**(시작 시 114 FAIL·24 REFLEX), 링크 13/13·처리 57/57 유지
   - 확인: 402×874 시작·내 선물·작성, 320×568·375×667 작성 화면 가로 넘침 없음·버튼 최소 48px, 발행 → 공유 화면(텍스트로 확인) → 삭제. lint·tsc·단위 86·build 통과
   - 렌더 점검(sloplint `--render`)은 `puppeteer-core`가 없어 생략, 화면은 내장 브라우저로 직접 확인
+- **X11 검토·병합** (12/9, `codex/x11-ops-guard` `b94b3af`, 기준 `eaadba8`): 운영자 명령 `scripts/ops/moderate.mjs`(suspend·unsuspend·delete·status, 링크는 표준 입력, 확인 y 또는 `--yes`, 출력은 id 앞 8자리), 마이그레이션 `20261211000000_ops.sql`(`operator_find_gift`·`photo_storage_usage`, service_role만), 업로드 한도 `PHOTO_STORAGE_LIMIT_BYTES` 기본 900MB 초과 시 `503 storage_full`(조회 실패 시 통과). lint·tsc·단위 90·build·test:db 172 통과
+  - 사용량은 DB 추정치(원본 예약 + 표시용 바이트). 동시 업로드는 잠시 한도를 넘을 수 있음
+  - 참고: `route.ts`가 `scripts/ops/storage-limit.mjs`를 가져다 쓴다(빌드 정상). 다음에 손댈 때 `src/lib`로 옮길 것
+  - 운영 DB 적용: CLI가 원격에 연결돼 있지 않아 SQL Editor에서 사용자 실행 필요
 - 확인 중 실수: 수신 화면 점검 스크립트가 `document.cookie`를 출력해 시험용 익명 세션의 인증 쿠키가 작업 기록에 남음(외부 전송 없음). 이후 쿠키 값은 출력하지 않는다
 - Supabase Auth 요청 제한(12/7 확인, 기본값): 익명 로그인 IP당 시간 30회, 토큰 갱신 5분 30회, 로그인·가입 5분 30회.
   국내 이동통신망은 여러 사용자가 같은 공인 IP를 나눠 쓰므로(CGNAT), 오픈 후 익명 시작 429가 관찰되면 값을 올린다.
