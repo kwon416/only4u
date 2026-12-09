@@ -35,12 +35,13 @@
 | 5 | Codex | **X9** — UX P2 시각·읽기 경험 11개(`docs/qa/ux-review.md` 8~18). 아래 지시서 3 | 완료(`bc20f45`, 12/9 병합) |
 | 6 | Claude·Codex | **디자인 시스템 통일(Hallmark restyle)** — R0~R3 완료(12/9, X10 `f3323a5` 병합). Hallmark 전체 0 FAIL | 완료 |
 | 7 | Codex | **X11** — 운영자 노출 중지 명령 + 사진 저장 공간 한도. 병합(`b94b3af`, 12/9) | 완료(12/9 운영 DB 적용, `status` 확인) |
+| 8 | Codex | **X12** — restyle 후 회귀·접근성 점검과 작은 정리. 아래 지시서 6 | 진행 중 |
 | — | 사용자 | 아이폰에서 써 보며 불편한 점 메모(X9에 반영) | 수시 |
 | — | 사용자 | 카카오톡 확인: 미리보기 카드 → 경고 없이 열기 → 사진·편지·힌트 → 삭제 후 같은 링크 차단. iOS·카카오톡 버전 기록. Android Chrome도 한 번 | 남음 |
 | — | 사용자 | Google OAuth 동의 화면 프로덕션 전환(지원 이메일 = 운영 이메일) | 남음 |
 | — | 사용자 | Vercel → Settings → Cron Jobs에 항목 2개인지 확인 | 남음 |
 
-출시 차단 항목: 실기기 확인(카카오톡·Android), Google OAuth 프로덕션 전환, 신고 연락처 확정.
+출시 차단 항목: 실기기 확인(카카오톡·Android), Google OAuth 프로덕션 전환. (운영 연락처는 12/7 `/report`·`/privacy`에 반영됨)
 
 ## 작업 원칙(요약)
 
@@ -363,5 +364,51 @@ X11. 운영자 노출 중지 명령과 사진 저장 공간 한도 안내
 
 작업 보고
 바꾼 파일, 항목별 처리, 새 DB 함수와 권한, 사용량 계산 기준과 한계, 실행한 검증과 결과(종료 코드 포함), 확인하지 못한 것. 최종 커밋 해시와 기준 커밋.
+push·병합하지 않는다.
+```
+
+---
+
+## 지시서 6: X12 (restyle 후 회귀·접근성 점검과 작은 정리, 12/9)
+
+```text
+X12. restyle 이후 전체 화면 회귀·접근성 점검, 발견한 문제 수정, 작은 코드 정리
+
+기준: claude/project-setup-local-b1f3db 최신 커밋(origin/main과 같음, 4ae2c12 이후)에서 codex/x12-a11y-regression 브랜치를 만든다.
+먼저 CLAUDE.md(완료 기준 7·8), AGENTS.md(7번: 이 지시서가 OMX 자율 실행 지침보다 우선), design.md, src/app/tokens.css, docs/qa/completion.md(7·8), docs/qa/layout-a11y.md, docs/dev-plan.md의 restyle R0~R3·X11 기록을 읽는다.
+배경: R0~R3에서 모든 화면의 색·글꼴·간격·버튼을 토큰으로 바꿨다. 데스크톱 모의 점검(7·8)은 restyle 전에 한 것이라 다시 확인해야 한다. 이번 작업은 점검과 그 결과로 드러난 문제의 최소 수정이다. 새 기능·문구 변경·디자인 변경은 하지 않는다.
+
+할 일 A. 점검(모든 화면: 소개 /, 시작 /start, 내 선물 /my, 작성 /create/[id] + 미리보기, 공유 /share/[id], 수신 /g 표지→사진→편지→힌트→마지막, 수신 안내(잘못된 링크), /privacy, /report, 404, 로그인 오류)
+1. 크기: 320×568, 375×667, 402×874, 가로 667×375, 그리고 402 폭에서 브라우저 확대 200%. 가로 넘침, 잘린 글자·버튼, 겹침, 고정 저장 막대가 입력·버튼을 가리는지.
+2. 키보드만: Tab 순서가 화면 순서와 같은지, 모든 동작(선물 열기·이전·다음·힌트 보기·처음부터 다시 보기·사진 위/아래/바꾸기/빼기·발행·링크 복사·삭제 확인)이 Enter/Space로 되는지, 포커스 링이 항상 보이고 고정 막대에 가려지지 않는지(WCAG 2.4.11).
+3. 대비: 화면별 본문·작은 글자·버튼 글자·비활성 버튼·링크·포커스 링·입력 테두리·오류/성공 안내의 대비 수치(글자 4.5:1, 큰 글자·UI 경계 3:1). R2 화면(렌더러·소개·안내·수신 안내·404)은 아직 수치가 없으니 반드시 포함.
+4. 설정: prefers-reduced-motion(움직임 없이 모든 내용이 보이는지), forced-colors(Windows 고대비에서 버튼·입력 경계가 보이는지), 스크립트 없이 /g·/privacy·/report가 개인 내용 없이 안내를 보여 주는지.
+5. 스크린리더 구조(자동 점검 가능한 범위): 제목 단계(h1 하나, 건너뜀 없음), 랜드마크, 버튼·링크 이름, 사진 대체 텍스트 규칙(`사진 n/전체: 설명`), 상태 알림(role=status·aria-live)이 저장 중/저장됨/저장 실패와 사진 처리에서 실제로 읽히는지. 실제 VoiceOver·TalkBack은 하지 않는다(실기기 항목).
+
+할 일 B. 수정
+- A에서 찾은 문제 중 CSS·마크업 속성(aria·class·tabIndex·순서 변경 없는 구조 보정)으로 고칠 수 있는 것은 고친다. 색은 tokens.css의 기존 토큰만 쓴다. 대비가 모자라 새 토큰이나 토큰 값 변경이 필요하면 고치지 말고 보고서에 제안한다.
+- 문구·장면 순서·기능·핸들러·API는 바꾸지 않는다. 문구를 바꿔야 해결되는 문제는 보고서에 제안만.
+
+할 일 C. 작은 정리
+- src/app/api/assets/route.ts가 scripts/ops/storage-limit.mjs를 가져다 쓰는 것을 정리한다: 한도·사용량 파싱 함수를 src/lib/upload/storage-limit.ts로 옮기고 route.ts와 ops.test.ts가 그것을 쓰게 한다. scripts/ops/moderate.mjs는 Node로 바로 실행돼야 하므로 scripts/ops/storage-limit.mjs를 유지하되, 두 파일의 기본값(900_000_000)과 규칙이 같다는 단위 테스트를 하나 둔다. 동작은 바꾸지 않는다.
+- docs/qa/completion.md 7·8을 이번 점검 결과로 갱신(날짜, 확인한 크기·설정, 남은 실기기 항목). 12번에 운영자 노출 중지 명령(X11) 확인 사실을 한 줄 추가.
+
+수정 가능한 파일
+- src/**/*.module.css, src/app/base.css(공통 포커스·forced-colors 보정만), 컴포넌트 tsx의 aria·class 속성(문구·핸들러 변경 금지)
+- src/lib/upload/storage-limit.ts(새), src/app/api/assets/route.ts(import만), src/app/api/assets/ops.test.ts, 새 *.test.ts
+- docs/qa/completion.md, docs/qa/layout-a11y.md
+
+수정 금지: src/app/tokens.css, design.md, src/app/globals.css, 문구, src/lib/**(storage-limit.ts 제외), src/app/api/**(route.ts import 제외), supabase/**, scripts/**(테스트 대상 읽기만), AGENTS.md, .codex/**, package.json, 새 의존성(axe·puppeteer·playwright 등 설치 금지. 브라우저 개발자 도구나 직접 작성한 페이지 내 스크립트로 점검)
+
+검증
+- npm run lint, npx tsc --noEmit, npm test, npm run build, npm run test:db 통과
+- node scripts/smoke/run.mjs --base-url http://localhost:<포트> 종료 코드 0
+- Hallmark sloplint를 쓸 수 있으면 src/app src/components --genre editorial --scope app 결과 0 FAIL 유지(없으면 생략하고 보고서에 적기)
+- 점검 표: 화면 × 크기·설정별 결과(통과/문제/수정함), 대비 수치 표, 키보드 순서 메모
+- 쿠키·토큰·공유 링크 값을 보고서·출력·스크린샷에 남기지 않는다(공유 화면과 /g는 텍스트·구조로만 확인). 합성 사진·문구만 쓰고 시험 선물은 지운다
+- OMX의 autopilot·ralph·team·ultragoal 같은 반복 자율 모드는 쓰지 않는다
+
+작업 보고
+점검 표, 찾은 문제와 처리(수정·제안), 바꾼 파일, 대비 수치, 실행한 검증과 결과, 확인하지 못한 것(실기기 항목 포함). 최종 커밋 해시와 기준 커밋.
 push·병합하지 않는다.
 ```
