@@ -459,8 +459,8 @@ export function Editor({ initial, isAnonymous }: Props) {
         <form className={styles.form} onSubmit={(e) => e.preventDefault()} noValidate>
           <h1 className={styles.title}>크리스마스 선물 만들기</h1>
           <div className={styles.editSummary}>
-            <p>{initial.firstPublishedAt ? "고친 내용은 다시 발행해야 보여요." : `초안은 마지막 수정부터 ${retentionDays}일간 보관돼요.`}
-              {isAnonymous && " 이 브라우저에서만 고치거나 지울 수 있고, 브라우저 기록을 지우면 관리할 수 없어요."}
+            <p>{initial.firstPublishedAt ? "고친 내용은 다시 발행해야 보여요." : `초안은 ${retentionDays}일 동안 보관돼요.`}
+              {isAnonymous && " 이 브라우저에서만 고칠 수 있어요."}
             </p>
             <p className={styles.summaryLinks}>
               {initial.firstPublishedAt && <Link href={`/share/${giftId}`}>보낸 링크 다시 보기</Link>}
@@ -496,7 +496,7 @@ export function Editor({ initial, isAnonymous }: Props) {
 
           <div className={styles.section}>
             <TextField id="draft-letter" label="편지" value={fields.letter} onChange={setField("letter")}
-              max={LIMITS.letter.max} required multiline rows={10} help="함께한 순간이나 고마운 마음, 하고 싶었던 말을 적어 보세요." />
+              max={LIMITS.letter.max} required multiline rows={10} />
           </div>
 
           <section className={styles.section} aria-labelledby="hint-title">
@@ -511,7 +511,7 @@ export function Editor({ initial, isAnonymous }: Props) {
               max={LIMITS.giftHint.max}
               multiline
               rows={3}
-              help="비워 두면 힌트 장면 없이 편지에서 끝나요. 집 주소·출입 비밀번호·예약 번호 같은 정보는 적지 마세요."
+              help="비워 두면 생략돼요. 주소나 비밀번호는 적지 마세요."
             />
           </section>
 

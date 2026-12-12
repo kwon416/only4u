@@ -41,9 +41,9 @@ function detail(g: MyGift): string {
     case "published":
       return `${fmt(g.expiresAt)}까지 열려요${g.hasUnpublishedChanges ? " · 고친 내용은 아직 보내지 않았어요" : ""}`;
     case "expired":
-      return "링크와 사진이 더 이상 열리지 않아요. 남은 내용은 곧 자동으로 지워져요.";
+      return "링크가 닫혔어요. 곧 자동으로 지워져요.";
     case "suspended":
-      return "운영 정책에 따라 링크가 열리지 않아요. 삭제만 할 수 있어요.";
+      return "운영 정책으로 링크가 닫혔어요. 삭제만 할 수 있어요.";
   }
 }
 
@@ -115,7 +115,7 @@ function GiftCard({ gift, onDeleted }: { gift: MyGift; onDeleted: (giftId: strin
           <p>
             <strong>이 선물을 삭제할까요?</strong>
           </p>
-          <p>삭제하면 링크와 사진이 바로 열리지 않고, 되돌릴 수 없어요. 받은 사람이 이미 저장하거나 캡처한 내용은 지울 수 없어요.</p>
+          <p>링크가 바로 닫히고 되돌릴 수 없어요. 이미 저장·캡처된 내용은 지울 수 없어요.</p>
           {error && (
             <p className={styles.error} role="alert">
               {error}
@@ -159,8 +159,7 @@ export function MyGiftList({ gifts, isAnonymous }: { gifts: MyGift[]; isAnonymou
     <section aria-label="선물 목록">
       {visible.length > 0 && (canCreate ? <NewGiftButton /> : (
         <p className={styles.notice}>
-          로그인 없이는 선물을 하나만 만들 수 있어요. 만든 선물을 이어서 쓰거나, <Link href="/start">구글 계정을 연결</Link>하면 더 만들 수
-          있어요.
+          로그인 없이는 선물을 하나만 만들 수 있어요. 더 만들려면 <Link href="/start">구글 계정을 연결</Link>해 주세요.
         </p>
       ))}
       {message && (
@@ -179,9 +178,6 @@ export function MyGiftList({ gifts, isAnonymous }: { gifts: MyGift[]; isAnonymou
             <GiftCard key={g.giftId} gift={g} onDeleted={onDeleted} />
           ))}
         </ul>
-      )}
-      {isAnonymous && visible.length > 0 && (
-        <p className={styles.help}>로그인 없이 만든 선물은 이 브라우저에서만 고치거나 지울 수 있어요.</p>
       )}
     </section>
   );

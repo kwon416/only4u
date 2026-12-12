@@ -34,7 +34,6 @@ export default async function StartPage() {
           <section className={styles.card} aria-labelledby="status-google">
             <h2 id="status-google" className={styles.cardTitle}>구글 계정으로 로그인되어 있어요</h2>
             {user.email && <p className={styles.muted}>{user.email}</p>}
-            <p>만든 선물은 최초 발행 후 30일 동안 보관돼요. 다른 기기에서도 구글로 로그인하면 관리할 수 있어요.</p>
             <SignOut isAnonymous={false} />
           </section>
         )}
@@ -43,11 +42,11 @@ export default async function StartPage() {
           <section className={styles.card} aria-labelledby="status-anon">
             <h2 id="status-anon" className={styles.cardTitle}>로그인 없이 시작한 상태예요</h2>
             <ul className={styles.notes}>
-              <li>선물은 7일 동안 보관돼요.</li>
-              <li>이 브라우저에서만 수정하거나 삭제할 수 있어요. 브라우저 기록을 지우거나 다른 기기로 옮기면 관리할 수 없어요.</li>
+              <li>7일 동안 보관돼요.</li>
+              <li>이 브라우저에서만 고칠 수 있어요. 브라우저 기록을 지우면 관리할 수 없어요.</li>
             </ul>
             {inApp ? (
-              <p className={styles.muted}>구글 계정 연결은 Safari·Chrome 같은 기본 브라우저에서 할 수 있어요.</p>
+              <p className={styles.muted}>구글 계정 연결은 기본 브라우저에서 할 수 있어요.</p>
             ) : (
               <GoogleLink />
             )}
@@ -59,13 +58,10 @@ export default async function StartPage() {
           <>
             <section className={styles.card} aria-labelledby="opt-google">
               <h2 id="opt-google" className={styles.cardTitle}>구글로 시작하기</h2>
-              <p>최초 발행 후 30일 동안 보관하고, 다른 기기에서도 수정·삭제할 수 있어요.</p>
+              <p>30일 보관, 다른 기기에서도 관리할 수 있어요.</p>
               {inApp ? (
                 <div className={styles.notice} role="note">
-                  <p>
-                    지금 열린 앱 안의 브라우저에서는 구글 로그인을 할 수 없어요. Safari나 Chrome 같은 기본 브라우저에서 이
-                    페이지를 열어 주세요.
-                  </p>
+                  <p>앱 안 브라우저에서는 구글 로그인이 안 돼요. 기본 브라우저로 열어 주세요.</p>
                   {inApp === "kakaotalk" ? (
                     <a className={styles.secondaryButton} href={kakaoOpenExternalUrl(selfUrl)}>
                       기본 브라우저로 열기
@@ -82,9 +78,7 @@ export default async function StartPage() {
             <section className={styles.card} aria-labelledby="opt-anon">
               <h2 id="opt-anon" className={styles.cardTitle}>로그인 없이 시작하기</h2>
               <ul className={styles.notes}>
-                <li>선물은 7일 동안 보관돼요.</li>
-                <li>이 브라우저에서만 수정하거나 삭제할 수 있어요.</li>
-                <li>나중에 구글 계정을 연결하면 계속 관리할 수 있어요.</li>
+                <li>7일 보관, 이 브라우저에서만 관리할 수 있어요.</li>
               </ul>
               <AnonymousStart />
             </section>

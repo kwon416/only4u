@@ -39,7 +39,7 @@ export default async function Home() {
         </div>
         <div className={styles.heroCopy}>
           <h1 id="hero-heading">크리스마스 마음을<br /> 한 사람에게</h1>
-          <p>{description}</p>
+          <p>사진과 편지로 만든 선물을 링크로 전해요.</p>
         </div>
         <WinterLand className={styles.heroLand} />
         <div className={styles.heroActions}>
@@ -51,23 +51,20 @@ export default async function Home() {
       <div className={styles.home}>
         <section className={styles.sample} aria-labelledby="sample-heading">
           <h2 id="sample-heading">샘플 선물 열어보기</h2>
-          <p>직접 그린 그림과 지어낸 이야기로 만든 샘플이에요.</p>
           <GiftRenderer gift={sampleGift} mode="recipient" />
         </section>
         <div className={styles.info}>
           <section className={styles.retention} aria-labelledby="steps-heading">
             <h2 id="steps-heading">선물 만드는 순서</h2>
             <ol className={styles.steps}>
-              <li>사진을 고르고 편지를 써요.</li>
-              <li>미리보기로 받는 화면을 확인해요.</li>
-              <li>발행한 링크를 한 사람에게 전해요.</li>
+              <li>사진과 편지 쓰기</li>
+              <li>미리보기 확인</li>
+              <li>링크 보내기</li>
             </ol>
           </section>
           <section className={styles.retention} aria-labelledby="retention-heading">
-            <h2 id="retention-heading">선물 보관 기간</h2>
-            <p>최초 발행일부터 구글 로그인으로 만든 선물은 30일, 로그인 없이 만든 선물은 7일 동안 열 수 있어요. 기간이 지나면 선물은 자동으로 사라져요.</p>
-            <p>로그인 없이 만든 선물은 만들 때 사용한 브라우저에서만 수정하거나 삭제할 수 있어요.</p>
-            <p>링크를 아는 사람은 누구나 선물을 열 수 있어요. 링크를 받은 사람은 다른 사람에게 전달할 수 있어요.</p>
+            <h2 id="retention-heading">보관 기간</h2>
+            <p>발행 후 구글 로그인은 30일, 로그인 없이는 7일 동안 열리고 그 뒤 자동으로 지워져요.</p>
           </section>
         </div>
         <footer className={styles.footer} role="contentinfo">

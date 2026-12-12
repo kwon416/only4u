@@ -64,21 +64,20 @@ export default async function SharePage({ params, searchParams }: PageProps<"/sh
           {justPublished && <Celebrate />}
           {justPublished ? "선물을 발행했어요" : "선물 링크"}
         </h1>
-        <p>아래 링크를 받는 사람에게 직접 보내 주세요. 받는 사람은 로그인이나 앱 설치 없이 열 수 있어요.</p>
+        <p>받는 사람은 로그인 없이 열 수 있어요.</p>
 
         <ShareActions token={row.share_token} />
 
         <div className={styles.notice}>
           <p suppressHydrationWarning>
-            <strong>{dateFormat.format(new Date(row.expires_at))}</strong>까지 열 수 있어요. 그 뒤에는 사진과 글이 자동으로 지워져요.
+            <strong>{dateFormat.format(new Date(row.expires_at))}</strong>까지 열리고 그 뒤 자동으로 지워져요.
           </p>
-          <p>링크를 아는 사람은 누구나 열 수 있어요. 링크를 받은 사람은 다른 사람에게 전달할 수 있어요.</p>
-          {user.isAnonymous && <p>로그인 없이 만든 선물은 이 브라우저에서만 고치거나 지울 수 있어요.</p>}
+          <p>링크를 받은 사람은 다른 사람에게 전달할 수 있어요.</p>
         </div>
 
         {changed && (
           <p className={styles.help}>
-            발행한 뒤 고친 내용이 있어요. 다시 발행해야 받는 사람에게 보여요.
+            고친 내용은 다시 발행해야 보여요.
           </p>
         )}
 
