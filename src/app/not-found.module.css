@@ -8,7 +8,6 @@
 .page h1 {
   margin: 0;
   padding-block-start: var(--space-md);
-  border-block-start: 3px solid var(--color-accent);
   color: var(--color-accent);
   font-family: var(--font-display);
   font-size: clamp(1.65rem, 5vw, 2.5rem);
@@ -26,7 +25,10 @@
   min-height: var(--control-height);
   max-width: 100%;
   padding: var(--space-sm) var(--space-lg);
-  border-radius: var(--radius-control);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  cursor: pointer;
   background: var(--color-accent);
   color: var(--color-accent-ink);
   font-weight: 700;

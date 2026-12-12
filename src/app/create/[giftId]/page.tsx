@@ -6,7 +6,7 @@ import { loadOwnerDraft } from "@/lib/draft/load";
 import { isUuid } from "@/lib/http/api";
 import { Editor } from "@/components/editor/Editor";
 import styles from "../create.module.css";
-import { WinterBand } from "@/components/winter/WinterBand";
+import { WinterPage } from "@/components/winter/WinterBand";
 
 export const metadata: Metadata = { title: "선물 만들기 · only4u", robots: { index: false } };
 
@@ -22,8 +22,7 @@ export default async function EditGiftPage({ params }: PageProps<"/create/[giftI
 
   if (draft.isExpired || draft.status !== "active") {
     return (
-      <>
-        <WinterBand />
+      <WinterPage>
         <main className={styles.main}>
           <h1 className={styles.title}>{draft.isExpired ? "보관 기간이 끝난 선물이에요" : "지금은 수정할 수 없는 선물이에요"}</h1>
           <p>
@@ -35,15 +34,14 @@ export default async function EditGiftPage({ params }: PageProps<"/create/[giftI
             <Link href="/my">내 선물로 돌아가기</Link>
           </p>
         </main>
-      </>
+      </WinterPage>
     );
   }
 
   // 선물이 바뀌면 편집기 상태를 새로 만든다.
   return (
-    <>
-      <WinterBand />
+    <WinterPage>
       <Editor key={draft.giftId} initial={draft} isAnonymous={user.isAnonymous} />
-    </>
+    </WinterPage>
   );
 }

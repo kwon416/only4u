@@ -63,27 +63,72 @@
 .toggle:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 .toggle[aria-pressed="false"] { color: var(--color-muted-2); }
 
-/* 제작·내 선물 화면 위 띠 */
+/* 앱 화면 머리띠와 종이 시트 */
 .band {
   position: relative;
-  block-size: 56px;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: 1fr;
+  block-size: calc(10.5rem + env(safe-area-inset-top));
   overflow: hidden;
-  background:
-    radial-gradient(circle at 12% 30%, var(--color-night-ink) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 34% 18%, var(--color-night-ink) 0 1.2px, transparent 1.8px),
-    radial-gradient(circle at 58% 40%, var(--color-night-ink) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 81% 22%, var(--color-gold-2) 0 1.4px, transparent 2px),
-    radial-gradient(circle at 93% 46%, var(--color-night-ink) 0 1px, transparent 1.6px),
-    linear-gradient(180deg, var(--color-night) 0%, var(--color-night-2) 100%);
 }
-.band svg { position: absolute; inset: auto 0 0; inline-size: 100%; block-size: 22px; }
-.bandHill { fill: var(--color-paper); }
+.bandLand { align-self: end; min-block-size: 0; block-size: 72%; margin-block-end: var(--space-sm); }
+.sheet {
+  position: relative;
+  margin-block-start: calc(-1 * var(--space-xl));
+  min-block-size: calc(100dvh - 10.5rem + var(--space-xl));
+  background: var(--color-paper);
+  border-radius: var(--radius-frame) var(--radius-frame) 0 0;
+  box-shadow: 0 -12px 32px -20px var(--color-night);
+  animation: sheetUp var(--dur-reveal) var(--ease-out) both;
+}
+/* 시트가 붙은 화면은 위쪽 안쪽 여백을 줄인다(머리띠가 안전 영역을 이미 차지) */
+.sheet > :first-child { padding-block-start: var(--space-lg); }
+.sheet :is(main, [role="main"]) > * { animation: rise var(--dur-reveal) var(--ease-out) both; }
+.sheet :is(main, [role="main"]) > :nth-child(2) { animation-delay: 60ms; }
+.sheet :is(main, [role="main"]) > :nth-child(3) { animation-delay: 120ms; }
+.sheet :is(main, [role="main"]) > :nth-child(4) { animation-delay: 180ms; }
+.sheet :is(main, [role="main"]) > :nth-child(5) { animation-delay: 240ms; }
+.sheet :is(main, [role="main"]) > :nth-child(n + 6) { animation-delay: 300ms; }
+@keyframes sheetUp { from { transform: translateY(24px); } to { transform: none; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* 축하 반짝이: 부모가 position: relative */
+.burst { position: absolute; inset: 0; pointer-events: none; }
+.burst i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px;
+  background: var(--color-gold);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  opacity: 0;
+  animation: burst 1100ms var(--ease-out) 200ms both;
+}
+.burst i:nth-child(even) { width: 8px; height: 8px; margin: -4px; background: var(--color-snow-2); border-radius: 50%; clip-path: none; }
+.burst i:nth-child(1) { --to: translate(-8rem, -2.5rem); }
+.burst i:nth-child(2) { --to: translate(-6rem, -4rem); }
+.burst i:nth-child(3) { --to: translate(-3rem, -4.5rem); }
+.burst i:nth-child(4) { --to: translate(0, -5rem); }
+.burst i:nth-child(5) { --to: translate(3rem, -4.5rem); }
+.burst i:nth-child(6) { --to: translate(6rem, -4rem); }
+.burst i:nth-child(7) { --to: translate(8rem, -2.5rem); }
+.burst i:nth-child(8) { --to: translate(9rem, 0); }
+.burst i:nth-child(9) { --to: translate(6rem, 2.5rem); }
+.burst i:nth-child(10) { --to: translate(-6rem, 2.5rem); }
+.burst i:nth-child(11) { --to: translate(-9rem, 0); }
+.burst i:nth-child(12) { --to: translate(1rem, 3rem); }
+@keyframes burst { 0% { opacity: 0; transform: scale(.2); } 25% { opacity: 1; } 100% { opacity: 0; transform: var(--to) scale(1.1) rotate(120deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .twinkle { animation: none; }
+  .twinkle, .sheet, .sheet :is(main, [role="main"]) > * { animation: none; }
+  .burst { display: none; }
   .toggle { transition: none; }
 }
 @media (forced-colors: active) {
-  .sky, .land, .band { display: none; }
+  .sky, .land, .band, .burst { display: none; }
+  .sheet { margin-block-start: 0; }
   .toggle { border: 2px solid ButtonText; }
 }

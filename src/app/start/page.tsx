@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { detectInAppBrowser, kakaoOpenExternalUrl } from "@/lib/auth/in-app-browser";
 import { AnonymousStart, GoogleLink, GoogleSignIn, SignOut } from "./StartActions";
 import styles from "./start.module.css";
-import { WinterBand } from "@/components/winter/WinterBand";
+import { WinterPage } from "@/components/winter/WinterBand";
 
 export const metadata: Metadata = { title: "시작하기 · only4u", robots: { index: false } };
 
@@ -18,8 +18,7 @@ export default async function StartPage() {
   const selfUrl = `${proto}://${host}/start`;
 
   return (
-    <>
-      <WinterBand />
+    <WinterPage>
       <main className={styles.main}>
         <h1 className={styles.title}>선물 만들기 시작</h1>
 
@@ -96,6 +95,6 @@ export default async function StartPage() {
           <Link href="/">처음으로</Link>
         </p>
       </main>
-    </>
+    </WinterPage>
   );
 }

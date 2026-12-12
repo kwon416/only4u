@@ -302,3 +302,16 @@
 .main a:not([class]):active {
   color: var(--color-accent-hover);
 }
+
+/* 발행 직후 제목 주변 반짝이 자리 */
+.celebrate { position: relative; }
+
+/* 선물 카드: hover 가능한 기기에서 살짝 떠오른다 */
+.card, .giftLink { transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
+@media (hover: hover) {
+  .card:hover, .giftLink:hover { transform: translateY(-2px); box-shadow: var(--shadow-frame); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .giftLink { transition: none; }
+  .card:hover, .giftLink:hover { transform: none; }
+}

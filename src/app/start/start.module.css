@@ -152,3 +152,13 @@
 .footer a:active {
   color: var(--color-accent-hover);
 }
+
+/* 시작 방법 카드: hover 가능한 기기에서 살짝 떠오른다 */
+.card { transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
+@media (hover: hover) {
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-frame); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+  .card:hover { transform: none; }
+}

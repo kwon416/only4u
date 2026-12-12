@@ -515,3 +515,8 @@ textarea.input {
 :where(.form, .previewArea > .section) a:active {
   color: var(--color-accent-hover);
 }
+
+/* 사진을 추가하면 줄이 떠오르며 나타난다 */
+.photoRow { animation: rowIn var(--dur-long) var(--ease-out) both; }
+@keyframes rowIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .photoRow { animation: none; } }
