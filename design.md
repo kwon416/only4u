@@ -6,7 +6,7 @@
 ## System
 - Genre: editorial (한 사람에게 보내는 크리스마스 편지)
 - Shape: app screen. 소개·안내 화면도 같은 시스템을 쓴다
-- Theme: brand. 소나무 초록, 크림색 종이, 명조 제목, 금색·열매 장식(선물 화면에만)
+- Theme: brand. 소나무 초록, 크림색 종이, 명조 제목, 금색·열매 장식. 소개·수신 표지는 눈 내리는 겨울 밤(2026-12-12 개편)
 - Axes: light/roman-serif/chromatic-green · posture: 화면마다 기존 배치 유지(restyle, 2026-12-09)
 
 ## Tokens
@@ -30,7 +30,15 @@
 - 제목(h1·h2)은 `--font-display`, 본문·라벨·버튼은 `--font-body`, 로고 only4u는 `--font-brand`
 - 라벨은 본문 글꼴로 한 단계 작게. 대문자 자간 라벨·이모지 아이콘·문구 속 대시(—, –)를 쓰지 않는다
 - 간격·여백은 `--space-*`만 쓴다
-- 장식(불빛·오너먼트·상자 그림)은 선물 화면에만, 글과 사진을 가리지 않게
+- 장식(불빛·오너먼트·상자·마을 그림)은 소개 히어로와 선물 화면에. 제작·내 선물·시작 화면은 맨 위 밤하늘 띠(`WinterBand`)만. 글과 사진을 가리지 않게
+
+## Winter night (소개 히어로·선물 표지)
+- 컴포넌트: `src/components/winter/`. `WinterSky`(밤하늘·별, 뒤에 깔림) → `Snowfall`(눈 캔버스) → 글 → `WinterLand`(마을 그림, 흐름 안) → 눈 영역(`--color-snow`, 버튼 자리)
+- 마을 그림은 글 아래 흐름 안에 둔다. 글자와 겹치지 않으므로 큰 글자·200% 확대에서도 대비가 유지된다
+- 밤 위 글자는 `--color-night-ink`(본문 대비 9:1 이상), 보조 글은 `--color-night-muted`. 밤 위 포커스는 `--color-gold-2`
+- `--color-ornament-red`는 장식 전용. 오류·삭제에는 계속 `--color-error`
+- 바깥 바탕은 `--color-frost`, 밤 카드는 `--radius-frame`·`--shadow-frame`, 주 버튼은 알약형(`--radius-pill`)
+- 레퍼런스 작품의 그림·문구·로고를 옮기지 않는다. 그림은 직접 그린 SVG만
 
 ## Controls
 - Primary: `--color-accent` 채움, `--color-accent-ink` 글자 · `--radius-control` · 최소 높이 `--control-height`(주 동작은 `--control-height-main`)
@@ -39,7 +47,10 @@
 - 모든 버튼·링크: 기본, hover(hover 가능한 기기만), active, focus-visible(3px `--color-focus`), disabled, 진행 중 글자 바꿈
 
 ## Motion
-- Character: calm. 선물 열기 전환 300ms 하나, 장식 불빛 한 번. 동작 줄이기에서는 모두 즉시 끝난다
+- Character: calm, 겨울 밤 연출만 조금 더. 동작 줄이기에서는 모두 즉시 끝나고 눈도 꺼진 채 시작한다
+- 눈: 세 겹(먼·중간·가까운) 캔버스, 휴대폰 45개 안팎, 화면 밖·숨은 탭에서 멈춤, 첫 화면 뒤 한가할 때 시작. 원형 버튼(`SnowToggle`, aria-pressed)으로 끄고 켜며 이 브라우저에 기억한다
+- 선물 열기: 상자 뚜껑이 들리는 380ms(최대 0.6초 대기) 뒤 장면 전환. 장면은 300ms 떠오르며 바뀐다. 힌트 공개 시 금색 반짝이 한 번
+- 소개 히어로 글은 600ms 순서대로 떠오른다. 별·창 불빛은 천천히 깜박인다
 - `transform`·`opacity`만 움직인다. `transition: all` 금지
 
 ## Exports

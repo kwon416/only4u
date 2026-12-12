@@ -1,0 +1,89 @@
+/* 겨울 밤 장식(소개·수신 표지·제작 화면 띠). 색·움직임은 tokens.css 변수만 쓴다(design.md). */
+
+/* 밤하늘 위에 겹쳐 그리는 장면. 부모가 position: relative, isolation: isolate */
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--color-night) 0%, var(--color-night-2) 70%, var(--color-night-3) 100%);
+}
+.stars { position: absolute; inset: 0 0 auto; inline-size: 100%; block-size: 60%; fill: var(--color-night-ink); opacity: .75; }
+/* 흐름 안의 마을 그림. 부모가 높이를 정한다(flex: 1 등). 아래 끝이 눈밭이라 다음 눈 영역과 이어진다 */
+.land { position: relative; min-block-size: 7rem; pointer-events: none; }
+/* 그림 아래 끝을 2px 더 그리고 다음 눈 영역이 그 위를 덮어, 사이에 실선이 보이지 않게 한다 */
+.land + * { position: relative; }
+.land svg { position: absolute; inset: 0 0 auto; inline-size: 100%; block-size: calc(100% + 2px); }
+.mountain { fill: var(--color-night-3); }
+.peak { fill: var(--color-snow-2); opacity: .55; }
+.forest { fill: var(--color-night); opacity: .9; }
+.house { fill: var(--color-night-2); }
+.roof { fill: var(--color-snow); }
+.window { fill: var(--color-gold-2); }
+.snowBack { fill: var(--color-snow-2); }
+.snowFront { fill: var(--color-snow); }
+.ornamentRed { fill: var(--color-ornament-red); }
+.ornamentCap { fill: var(--color-gold); }
+.ornamentGreen { fill: var(--color-accent); }
+.pine { fill: var(--color-accent); }
+.pineSnow { fill: var(--color-snow); }
+
+.twinkle { animation: twinkle 3.2s var(--ease-in-out) infinite; }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+.snowfall {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+  color: var(--color-night-ink);
+}
+
+/* 눈 끄기·켜기 원형 버튼 */
+.toggle {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: var(--rule-hair) solid var(--color-snow-2);
+  border-radius: 50%;
+  background: var(--color-paper-2);
+  color: var(--color-ink-2);
+  box-shadow: 0 6px 16px -10px var(--color-night);
+  cursor: pointer;
+  transition: transform var(--dur-micro) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) { .toggle:hover { transform: translateY(-1px); } }
+.toggle:active { transform: scale(.94); }
+.toggle:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.toggle[aria-pressed="false"] { color: var(--color-muted-2); }
+
+/* 제작·내 선물 화면 위 띠 */
+.band {
+  position: relative;
+  block-size: 56px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 12% 30%, var(--color-night-ink) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 34% 18%, var(--color-night-ink) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 58% 40%, var(--color-night-ink) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 81% 22%, var(--color-gold-2) 0 1.4px, transparent 2px),
+    radial-gradient(circle at 93% 46%, var(--color-night-ink) 0 1px, transparent 1.6px),
+    linear-gradient(180deg, var(--color-night) 0%, var(--color-night-2) 100%);
+}
+.band svg { position: absolute; inset: auto 0 0; inline-size: 100%; block-size: 22px; }
+.bandHill { fill: var(--color-paper); }
+
+@media (prefers-reduced-motion: reduce) {
+  .twinkle { animation: none; }
+  .toggle { transition: none; }
+}
+@media (forced-colors: active) {
+  .sky, .land, .band { display: none; }
+  .toggle { border: 2px solid ButtonText; }
+}
