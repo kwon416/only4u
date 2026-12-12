@@ -76,13 +76,17 @@ export function GoogleLink() {
         onClick={() =>
           run(async () => {
             markGoogleLink(true);
-            const { error } = await createClient().auth.linkIdentity({
-              provider: "google",
-              options: { redirectTo: callbackUrl() },
-            });
-            if (!error) return null;
-            markGoogleLink(false);
-            return "구글 계정을 연결하지 못했어요. 잠시 후 다시 시도해 주세요.";
+            let redirecting = false;
+            try {
+              const { data, error } = await createClient().auth.linkIdentity({
+                provider: "google",
+                options: { redirectTo: callbackUrl() },
+              });
+              redirecting = !error && Boolean(data?.url);
+              return redirecting ? null : "구글 계정을 연결하지 못했어요. 잠시 후 다시 시도해 주세요.";
+            } finally {
+              if (!redirecting) markGoogleLink(false);
+            }
           })
         }
       >
