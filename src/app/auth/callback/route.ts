@@ -10,18 +10,20 @@ export async function GET(request: NextRequest) {
   const next = safeNextPath(searchParams.get("next"), linking ? "/start" : "/my");
   const redirect = (path: string) => {
     const response = NextResponse.redirect(new URL(path, origin));
-    if (linking) response.cookies.delete({ name: "only4u-google-link", path: "/auth/callback" });
+    if (linking) response.cookies.set("only4u-google-link", "", { path: "/auth/callback", maxAge: 0 });
     return response;
   };
 
-  if (code) {
-    const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) {
-      return redirect(next);
+  if (code && !searchParams.has("error")) {
+    try {
+      const supabase = await createClient();
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      if (!error) return redirect(next);
+    } catch {
+      // 세션 교환 중 예외도 같은 안내 화면으로 보낸다.
     }
   }
 
-  // 코드·오류 내용은 로그나 주소에 남기지 않는다.
+  // 오류 안내 주소에 인증 응답을 전달하지 않는다.
   return redirect("/login-error");
 }

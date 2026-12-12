@@ -37,9 +37,11 @@
 | 6 | Claude·Codex | **디자인 시스템 통일(Hallmark restyle)** — R0~R3 완료(12/9, X10 `f3323a5` 병합). Hallmark 전체 0 FAIL | 완료 |
 | 7 | Codex | **X11** — 운영자 노출 중지 명령 + 사진 저장 공간 한도. 병합(`b94b3af`, 12/9) | 완료(12/9 운영 DB 적용, `status` 확인) |
 | 8 | Codex | **X12** — restyle 후 회귀·접근성 점검과 작은 정리. 아래 지시서 6 | 진행 중 |
+| 9 | Codex | **X13** — 구글 로그인 운영 설정 점검·출시 점검표(`docs/qa/google-launch.md`). 아래 지시서 7 | 완료(`c0c60f5`, 12/12 병합) |
 | — | 사용자 | 아이폰에서 써 보며 불편한 점 메모(X9에 반영) | 수시 |
 | — | 사용자 | 카카오톡 확인: 미리보기 카드 → 경고 없이 열기 → 사진·편지·힌트 → 삭제 후 같은 링크 차단. iOS·카카오톡 버전 기록. Android Chrome도 한 번 | 남음 |
-| — | 사용자 | Google OAuth 동의 화면 프로덕션 전환(지원 이메일 = 운영 이메일) | 남음 |
+| — | 사용자 | Google OAuth 동의 화면 프로덕션 전환. `docs/qa/google-launch.md` 1~4절 순서대로 | 남음 |
+| — | 사용자·Claude | X13 A7: 운영 Auth 사용자 정보에 프로필 사진 주소(`avatar_url`·`picture`)가 있는지 필드 유무만 확인 → 있으면 `/privacy` 수집 항목 보완 | 남음 |
 | — | 사용자 | Vercel → Settings → Cron Jobs에 항목 2개인지 확인 | 남음 |
 
 출시 차단 항목: 실기기 확인 버전 기록(항목은 12/12 통과), Google OAuth 프로덕션 전환. (운영 연락처는 12/7 `/report`·`/privacy`에 반영됨)
@@ -411,5 +413,85 @@ X12. restyle 이후 전체 화면 회귀·접근성 점검, 발견한 문제 수
 
 작업 보고
 점검 표, 찾은 문제와 처리(수정·제안), 바꾼 파일, 대비 수치, 실행한 검증과 결과, 확인하지 못한 것(실기기 항목 포함). 최종 커밋 해시와 기준 커밋.
+push·병합하지 않는다.
+```
+## 지시서 7: X13 (구글 로그인 운영 설정 점검과 출시 전 확인 준비, 12/12)
+
+```text
+X13. 구글 로그인 운영 설정 점검, 실패 경로 확인, 출시 전 설정 점검표 정리
+
+기준: claude/project-setup-local-b1f3db 최신 커밋(origin/main과 같음)에서 codex/x13-google-launch 브랜치를 만든다.
+X12(codex/x12-a11y-regression)가 아직 병합되지 않았다면 365eaf9에서 시작한다. 이번 작업은 CSS·aria를 건드리지 않으므로 X12와 파일이 겹치지 않는다.
+먼저 CLAUDE.md('구글 로그인과 비로그인 제작', '인프라와 수익화', 완료 기준 12), AGENTS.md(7번: 이 지시서가 OMX 자율 실행 지침보다 우선), docs/setup.md 1·2·3절,
+src/app/start/**, src/app/auth/callback/route.ts, src/lib/safe-redirect.ts, src/lib/auth/in-app-browser.ts와 테스트, src/app/login-error/page.tsx, src/app/(info)/privacy/page.tsx를 읽는다.
+배경: 출시 차단 항목 중 'Google OAuth 동의 화면 프로덕션 전환'이 남아 있다. 콘솔 설정은 사용자가 직접 하므로, 이번 작업은 코드가 운영 설정과 맞는지 확인하고, 사용자가 그대로 따라 할 수 있는 점검표를 만드는 것이다.
+새 기능·문구 변경·디자인 변경은 하지 않는다.
+
+할 일 A. 코드 점검(고칠 것이 있으면 최소 수정, 없으면 확인 결과만 기록)
+1. 요청 범위: signInWithOAuth·linkIdentity가 scopes·queryParams로 추가 권한(연락처·드라이브 등)을 요청하지 않는지. Supabase 기본 범위(openid·email·profile)만 쓰는지 기록한다.
+2. 돌아오는 주소: redirectTo가 window.location.origin + /auth/callback이다.
+   - 운영(only4u-nine.vercel.app)과 localhost는 Supabase Redirect URLs에 있어야 하고, Vercel Preview 주소는 허용 목록에 없을 때 Site URL로 돌아간다는 점을 확인해 setup.md에 한 줄로 적는다.
+   - 와일드카드(https://*-<팀>.vercel.app/**)를 허용 목록에 넣을지는 제안만 하고 넣지 않는다(다른 사람의 Preview 주소 허용 위험 검토 포함).
+3. auth/callback
+   - next 값이 safeNextPath를 거쳐 같은 출처 경로로만 이동하는지(//evil.com, /\evil.com, https://…, 인코딩된 값) 단위 테스트로 확인한다. 테스트가 이미 있으면 빠진 사례만 추가한다.
+   - code 없음·교환 실패·사용자가 구글 화면에서 취소(error=access_denied)·이미 사용한 code일 때 모두 /login-error로 가고, 주소·로그에 code·오류 원문이 남지 않는지.
+   - 계정 연결(linking) 쿠키가 성공·실패 모두에서 지워지는지. 실패 시 지워지지 않는다면 고친다.
+4. 계정 연결(익명 → 구글)
+   - 이미 다른 계정에 연결된 구글 계정으로 linkIdentity를 시도할 때(identity_already_exists) 사용자에게 보이는 결과를 확인한다. 기존 선물이 사라지거나 다른 계정으로 넘어가지 않아야 한다.
+   - 문구가 부정확하면 고치지 말고 보고서에 제안 문구를 적는다(문구 변경은 Claude가 결정).
+   - Supabase의 Manual linking 설정이 꺼져 있으면 어떤 오류가 나는지 기록한다(사용자 점검표 항목이 된다).
+5. 인앱 브라우저
+   - 카카오톡·네이버·인스타그램·페이스북·라인·안드로이드 웹뷰·iOS 일반 Safari·Android Chrome·데스크톱 Chrome의 실제 사용자 에이전트 예시로 detectInAppBrowser 테스트가 충분한지 확인하고 빠진 사례를 추가한다(iOS 카카오톡·Android 카카오톡 둘 다).
+   - 인앱 브라우저에서 /start에 구글 버튼 대신(또는 함께) 외부 브라우저 안내와 '로그인 없이 시작하기'가 보이는지, 카카오톡의 외부 열기 링크(kakaotalk://web/openExternal)가 현재 주소를 넘기는지 확인한다.
+   - 현재 주소에 공유 토큰(#…)이 들어갈 수 있는 화면에서 이 링크를 만들지 않는지 확인한다(/start 외에서 쓰지 않는지).
+6. 로그인 오류 화면(/login-error): 개인 정보·오류 원문 없이 다음 행동(다시 시도, 로그인 없이 시작하기, 외부 브라우저 안내)을 알려 주는지. 없는 동작을 있는 것처럼 보여 주는 버튼이 없는지.
+7. 개인정보 안내(/privacy)와 구글 동의 화면 요구 사항 대조: 구글에서 받는 항목(이메일·이름·프로필 사진 주소 중 실제 저장하는 것), 이용 목적, 보관·삭제 방법, 처리 위탁(Google 포함)이 적혀 있는지. 실제로 저장하지 않는 항목을 수집한다고 적었거나, 저장하는데 빠진 항목이 있으면 보고서에 적는다(문구는 고치지 않는다).
+   - auth.users·DB에 구글 프로필 값이 어디까지 남는지(user_metadata 포함) 확인해 사실대로 기록한다.
+
+할 일 B. 사용자 점검표 docs/qa/google-launch.md (새 파일)
+사용자가 콘솔에서 그대로 따라 할 순서와 확인 결과 칸. 자격 증명·이메일 값은 적지 않고 '운영 이메일'처럼 이름으로만 쓴다.
+1. Google Auth Platform
+   - 브랜딩: 앱 이름 only4u, 지원 이메일 = 운영 이메일, 홈페이지·개인정보처리방침 주소(운영 주소의 / 와 /privacy), 승인된 도메인
+   - 데이터 액세스: openid·userinfo.email·userinfo.profile만(그 외 범위가 있으면 삭제)
+   - 대상(Audience): 게시 상태 '테스트' → '프로덕션 게시'. 기본 범위만 쓰면 민감 범위 심사는 없지만, 로고를 올리거나 앱 이름 표시를 위해 브랜드 확인을 요청하면 도메인 소유 확인이 필요할 수 있다는 점과, 로고는 지금 올리지 않는 기본안을 적는다
+   - 클라이언트: 승인된 JavaScript 원본(localhost·운영 주소), 승인된 리디렉션 URI(Supabase 콜백) 확인
+   - 동의 화면에 <project-ref>.supabase.co가 보이는 것은 무료 요금제에서 정상이며 맞춤 도메인은 출시 범위가 아님을 적는다
+2. Supabase Authentication
+   - Providers: Google 켬, Anonymous 켬, Email 끔
+   - Manual linking(계정 연결) 켬 여부
+   - URL Configuration: Site URL = 운영 주소, Redirect URLs = localhost·운영 주소의 /auth/callback
+   - Rate Limits: 익명 로그인 IP당 제한 값 기록
+3. Vercel: Cron Jobs 2개 등록, 환경 변수 4개(값은 적지 않음), 함수 리전 icn1
+4. 전환 후 확인(사용자가 실기기에서)
+   - 테스트 사용자로 등록하지 않은 구글 계정으로 운영 주소에서 로그인 → /my 도착
+   - 구글 화면에서 취소 → /login-error 안내
+   - 익명으로 선물 만든 뒤 구글 연결 → 같은 선물 유지, 발행본 만료일 그대로
+   - 카카오톡 인앱에서 /start → 외부 브라우저 안내와 비로그인 시작이 보임
+   - 각 항목에 확인 날짜·기기·OS·브라우저 버전 칸
+5. 도메인 이전(only4u.page)은 출시 차단 항목이 아니며, 옮길 때 원본·리디렉션 URI·Supabase Redirect URLs를 함께 추가한다는 한 줄(CLAUDE.md 기준)
+
+할 일 C. 기록
+- docs/setup.md 2절 5번에 google-launch.md 링크, 1절에 Manual linking 확인 한 줄
+- docs/qa/completion.md 12번에 이번 코드 점검 결과 한 줄(통과로 바꾸지 않는다. 프로덕션 전환과 실기기 확인은 사용자 항목으로 남긴다)
+
+수정 가능한 파일
+- src/app/auth/callback/route.ts(쿠키 정리·실패 경로 보정만), src/lib/safe-redirect.ts(보안 결함이 있을 때만)
+- src/lib/auth/in-app-browser.test.ts, 새 *.test.ts
+- src/app/start/StartActions.tsx(오류 처리 분기 보정만, 문구 변경 금지)
+- docs/qa/google-launch.md(새), docs/setup.md, docs/qa/completion.md
+
+수정 금지: 모든 *.css, 문구, src/app/api/**, src/lib/**(위 두 파일 제외), supabase/**, scripts/**, 렌더러, src/app/(info)/**, AGENTS.md, .codex/**, package.json, 새 의존성
+Google Cloud·Supabase·Vercel 콘솔 설정은 바꾸지 않는다(읽기 권한이 있어도 변경은 사용자 몫). 운영 구글 계정으로 실제 로그인하지 않는다.
+
+검증
+- npm run lint, npx tsc --noEmit, npm test, npm run build, npm run test:db 통과
+- node scripts/smoke/run.mjs --base-url http://localhost:<포트> 종료 코드 0
+- 로컬에서 /auth/callback에 code 없음·가짜 code·error=access_denied·위험한 next 값으로 요청해 이동 위치 확인(응답 Location만 기록, 쿠키 값 기록 금지)
+- 사용자 에이전트를 바꿔 /start를 열어 인앱 안내가 보이는지(카카오톡 iOS·Android, 일반 Safari·Chrome)
+- 쿠키·토큰·공유 링크·인증 code·이메일 값을 보고서·출력·스크린샷에 남기지 않는다. 합성 사진·문구만 쓰고 시험 선물은 지운다
+- OMX의 autopilot·ralph·team·ultragoal 같은 반복 자율 모드는 쓰지 않는다
+
+작업 보고
+항목별 점검 결과(A1~A7: 통과/수정함/제안), 바꾼 파일, 제안 문구, 실행한 검증과 결과, 사용자가 콘솔에서 해야 할 일 요약, 확인하지 못한 것. 최종 커밋 해시와 기준 커밋.
 push·병합하지 않는다.
 ```

@@ -10,9 +10,10 @@
    - **Anonymous sign-ins**를 켠다(비로그인 제작용).
    - **Google**을 켜고 아래 2단계에서 만든 Client ID·Client Secret을 넣는다.
    - 이메일 로그인은 쓰지 않으므로 끈다.
+   - 익명 계정에서 Google 계정을 연결할 수 있도록 **Allow manual linking**을 켠다.
 4. Authentication → URL Configuration
    - Site URL: 운영 주소(예: `https://only4u-gift.vercel.app`)
-   - Redirect URLs: `http://localhost:3000/auth/callback`, `https://<운영 주소>/auth/callback`
+   - Redirect URLs: `http://localhost:3000/auth/callback`, `https://only4u-nine.vercel.app/auth/callback`. 허용 목록에 없는 Vercel Preview 주소에서는 Supabase의 Site URL로 돌아간다.
 5. Project Settings → API Keys의 **Secret key**를 `.env.local`의 `SUPABASE_SECRET_KEY`에 넣는다. 서버 전용이며 브라우저 코드·채팅·커밋에 넣지 않는다.
 6. SQL Editor에서 `supabase/migrations/` 파일을 이름 순서대로 실행한다(테이블·함수·비공개 `photos` 버킷 생성).
 7. Authentication → Rate Limits에서 **익명 로그인(anonymous sign-ins)의 IP당 시간 제한**을 확인한다(비로그인 세션 생성 남용 방지). 사진 업로드의 IP 제한은 서버(`hit_request_limit`)가 건다.
@@ -26,7 +27,7 @@
 4. 클라이언트 → OAuth 클라이언트 ID 만들기 → 웹 애플리케이션
    - 승인된 JavaScript 원본: `http://localhost:3000`, `https://<운영 주소>`
    - 승인된 리디렉션 URI: `https://<project-ref>.supabase.co/auth/v1/callback`
-5. 공개 전까지는 "테스트" 상태라 등록한 테스트 사용자만 로그인할 수 있다. 오픈 전에 "프로덕션"으로 전환한다.
+5. 오픈 전에 Audience에서 "프로덕션"으로 전환하고 [구글 로그인 출시 점검표](qa/google-launch.md)를 확인한다.
 
 ## 3. Vercel
 

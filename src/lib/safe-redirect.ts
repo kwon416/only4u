@@ -2,5 +2,7 @@
 export function safeNextPath(raw: string | null | undefined, fallback = "/"): string {
   if (!raw) return fallback;
   if (!raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) return fallback;
+  const path = raw.split(/[?#]/, 1)[0];
+  if (/[\t\r\n\\]/.test(path) || /^\/%(?:2f|5c)/i.test(path)) return fallback;
   return raw;
 }
