@@ -36,10 +36,8 @@ export default async function Home() {
         <Snowfall />
         <div className={styles.heroTop}>
           <span className={styles.wordmark}>only4u</span>
-          <span className={styles.heroMark} aria-hidden="true">Merry Christmas</span>
         </div>
         <div className={styles.heroCopy}>
-          <p className={styles.kicker} aria-hidden="true">only for you</p>
           <h1 id="hero-heading">크리스마스 마음을<br /> 한 사람에게</h1>
           <p>{description}</p>
         </div>

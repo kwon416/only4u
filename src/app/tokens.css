@@ -12,7 +12,7 @@
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 300ms; --dur-reveal: 600ms;
 
   /* 종이: 바탕, 카드·종이면, 옅은 채움 */
-  --color-paper: #fbf7f2; --color-paper-2: #fffdf7; --color-paper-3: #f1ece6;
+  --color-paper: #f3f5f9; --color-paper-2: #fffdf7; --color-paper-3: #f1ece6;
   /* 글자: 본문, 소나무 잉크(선물 화면), 흐린 글자(앱·선물 화면) */
   --color-ink: #2a2522; --color-ink-2: #203e34; --color-muted: #6b625c; --color-muted-2: #53675e;
   /* 선: 앱 화면, 선물 화면 */

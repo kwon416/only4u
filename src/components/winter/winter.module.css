@@ -80,18 +80,9 @@
   background: var(--color-paper);
   border-radius: var(--radius-frame) var(--radius-frame) 0 0;
   box-shadow: 0 -12px 32px -20px var(--color-night);
-  animation: sheetUp var(--dur-reveal) var(--ease-out) both;
 }
 /* 시트가 붙은 화면은 위쪽 안쪽 여백을 줄인다(머리띠가 안전 영역을 이미 차지) */
 .sheet > :first-child { padding-block-start: var(--space-lg); }
-.sheet :is(main, [role="main"]) > * { animation: rise var(--dur-reveal) var(--ease-out) both; }
-.sheet :is(main, [role="main"]) > :nth-child(2) { animation-delay: 60ms; }
-.sheet :is(main, [role="main"]) > :nth-child(3) { animation-delay: 120ms; }
-.sheet :is(main, [role="main"]) > :nth-child(4) { animation-delay: 180ms; }
-.sheet :is(main, [role="main"]) > :nth-child(5) { animation-delay: 240ms; }
-.sheet :is(main, [role="main"]) > :nth-child(n + 6) { animation-delay: 300ms; }
-@keyframes sheetUp { from { transform: translateY(24px); } to { transform: none; } }
-@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 /* 축하 반짝이: 부모가 position: relative */
 .burst { position: absolute; inset: 0; pointer-events: none; }
@@ -123,7 +114,7 @@
 @keyframes burst { 0% { opacity: 0; transform: scale(.2); } 25% { opacity: 1; } 100% { opacity: 0; transform: var(--to) scale(1.1) rotate(120deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .twinkle, .sheet, .sheet :is(main, [role="main"]) > * { animation: none; }
+  .twinkle { animation: none; }
   .burst { display: none; }
   .toggle { transition: none; }
 }

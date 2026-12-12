@@ -6,14 +6,14 @@
 ## System
 - Genre: editorial (한 사람에게 보내는 크리스마스 편지)
 - Shape: app screen. 소개·안내 화면도 같은 시스템을 쓴다
-- Theme: brand. 소나무 초록, 크림색 종이, 명조 제목, 금색·열매 장식. 소개·수신 표지는 눈 내리는 겨울 밤(2026-12-12 개편)
+- Theme: brand. 소나무 초록, 눈빛 바탕(`--color-paper`, 차가운 흰색)과 상아색 편지 종이(`--color-paper-2`), 명조 제목, 금색·열매 장식. 소개·수신 표지는 눈 내리는 겨울 밤(2026-12-12 개편)
 - Axes: light/roman-serif/chromatic-green · posture: 화면마다 기존 배치 유지(restyle, 2026-12-09)
 
 ## Tokens
 `src/app/tokens.css`가 정본이다. 역할:
 ```css
 :root {
-  --color-paper: #fbf7f2;  --color-paper-2: #fffdf7;  --color-paper-3: #f1ece6;
+  --color-paper: #f3f5f9;  --color-paper-2: #fffdf7;  --color-paper-3: #f1ece6;
   --color-ink: #2a2522;  --color-ink-2: #203e34;  --color-muted: #6b625c;  --color-muted-2: #53675e;
   --color-rule: #eadfd6;  --color-rule-2: #d7ded2;
   --color-accent: #174b3b;  --color-accent-ink: #fffdf7;  --color-accent-hover: #24644e;  --color-focus: #174b3b;
@@ -51,7 +51,8 @@
 - 눈: 세 겹(먼·중간·가까운) 캔버스, 휴대폰 45개 안팎, 화면 밖·숨은 탭에서 멈춤, 첫 화면 뒤 한가할 때 시작. 원형 버튼(`SnowToggle`, aria-pressed)으로 끄고 켜며 이 브라우저에 기억한다
 - 선물 열기: 상자 뚜껑이 들리는 380ms(최대 0.6초 대기) 뒤 장면 전환. 장면은 300ms 떠오르며 바뀐다. 힌트 공개 시 금색 반짝이 한 번
 - 소개 히어로 글은 600ms 순서대로 떠오른다. 별·창 불빛은 천천히 깜박인다
-- 앱 화면: 시트가 올라오고 첫 줄 요소가 60ms 간격으로 떠오른다. 버튼은 누르면 0.97로 눌리고, 카드는 hover 기기에서 2px 떠오른다. 사진 줄은 추가될 때 떠오른다. 발행 직후 제목에 반짝이가 한 번 퍼진다. 수신 확인 중에는 눈송이 세 개가 튄다
+- 연출은 두 종류만: 화면마다 한 번의 큰 순간(소개 히어로 등장, 선물 상자 열림, 발행 직후 반짝이)과 사용자 동작에 대한 답(버튼 눌림 0.97, 사진 줄 추가, 힌트 공개, 확인 중 눈송이). 섹션마다 떠오르는 등장과 카드마다 hover 떠오름은 넣지 않는다(frontend-design 평가, 2026-12-12)
+- 제목 위 장식 문구(영문 이탤릭 eyebrow 등)를 두지 않는다
 - `transform`·`opacity`만 움직인다. `transition: all` 금지
 
 ## Exports

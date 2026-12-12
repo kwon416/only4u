@@ -36,21 +36,12 @@
 }
 .heroTop { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm); }
 .wordmark { color: var(--color-night-ink); font-family: var(--font-brand); font-size: var(--text-xl); font-weight: 700; }
-.heroMark { color: var(--color-night-muted); font-family: var(--font-brand); font-style: italic; font-size: var(--text-sm); }
 .heroCopy {
   align-self: start;
   padding-block: clamp(var(--space-md), 7svh, var(--space-3xl)) var(--space-md);
   text-align: center;
   /* 눈·산 위로 글자가 내려와도 읽히도록 밤색 번짐을 깐다 */
   text-shadow: 0 1px 14px var(--color-night), 0 0 2px var(--color-night);
-}
-.kicker {
-  margin: 0;
-  color: var(--color-gold-2);
-  font-family: var(--font-brand);
-  font-size: clamp(1.25rem, 3.6vw, 1.75rem);
-  font-style: italic;
-  animation: rise var(--dur-reveal) var(--ease-out) both;
 }
 .hero h1 {
   margin-block: var(--space-2xs) var(--space-md);
@@ -61,13 +52,13 @@
   line-height: 1.22;
   letter-spacing: var(--tracking-display);
   text-wrap: balance;
-  animation: rise var(--dur-reveal) var(--ease-out) 120ms both;
+  animation: rise var(--dur-reveal) var(--ease-out) both;
 }
 .heroCopy > p:last-child {
   max-width: 30ch;
   margin: 0 auto;
   color: var(--color-night-muted);
-  animation: rise var(--dur-reveal) var(--ease-out) 240ms both;
+  animation: rise var(--dur-reveal) var(--ease-out) 120ms both;
 }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
@@ -158,6 +149,6 @@
   .heroCopy { padding-block-start: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kicker, .hero h1, .heroCopy > p:last-child { animation: none; }
+  .hero h1, .heroCopy > p:last-child { animation: none; }
   .cta { transition: none; }
 }
