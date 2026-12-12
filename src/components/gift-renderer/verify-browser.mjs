@@ -46,7 +46,10 @@ async function evaluate(expression) {
 
 const renderer = (index) => `document.querySelectorAll('section[aria-labelledby] > section[aria-labelledby]')[${index}]`;
 async function click(index, label) {
-  await evaluate(`Array.from(${renderer(index)}.querySelectorAll('button')).find(button => button.textContent === ${JSON.stringify(label)}).click()`);
+  // 선물 열기 뒤에는 상자 열림 연출(약 0.4초)이 끝나야 다음 장면 버튼이 생긴다.
+  const find = `Array.from(${renderer(index)}.querySelectorAll('button')).find(button => button.textContent === ${JSON.stringify(label)})`;
+  await until(() => evaluate(`Boolean(${find})`), `버튼: ${label}`);
+  await evaluate(`${find}.click()`);
   await delay(80);
 }
 async function heading(index, expected) {
@@ -111,7 +114,7 @@ try {
   await until(() => evaluate("document.readyState === 'complete'"), "스크립트 로드 완료");
   await delay(500);
   assert.equal(await evaluate("document.querySelectorAll('img').length"), 0, "개봉 전 사진 요소 없음");
-  assert.equal(requests.some((url) => url.endsWith(".svg")), false, "개봉 전 이미지 요청 없음");
+  assert.equal(requests.some((url) => url.endsWith(".svg") && !new URL(url).pathname.endsWith("/icon.svg")), false, "개봉 전 이미지 요청 없음");
   assert.equal(await evaluate("document.querySelectorAll('[aria-live=polite]').length"), 5, "렌더러별 진행 알림 한 곳");
   assert.equal(await evaluate(`${renderer(0)}.textContent.includes('미리보기: 아직 보내지 않았어요')`), true);
   assert.equal(await evaluate(`${renderer(0)}.querySelectorAll('a').length`), 0);
@@ -131,7 +134,7 @@ try {
   await evaluate(`${renderer(0)}.querySelectorAll('nav button')[1].focus()`);
   await key(" ", "Space", 32);
   await heading(0, "솔방울의 편지");
-  assert.equal(await evaluate(`getComputedStyle(${renderer(0)}.querySelector('h2 + p')).whiteSpace`), "pre-wrap");
+  assert.equal(await evaluate(`getComputedStyle(${renderer(0)}.querySelector('h2 + div > p:nth-child(2)')).whiteSpace`), "pre-wrap");
   await click(0, "다음");
   await heading(0, "선물 힌트");
   assert.equal(await evaluate(`${renderer(0)}.textContent.includes('초록색 종이로 감싼 상자')`), false);
@@ -169,7 +172,7 @@ try {
 
   await click(2, "선물 열기");
   await click(2, "다음");
-  assert.equal(await evaluate(`Array.from(new Intl.Segmenter('ko', { granularity: 'grapheme' }).segment(${renderer(2)}.querySelector('h2 + p').textContent)).length`), 2000);
+  assert.equal(await evaluate(`Array.from(new Intl.Segmenter('ko', { granularity: 'grapheme' }).segment(${renderer(2)}.querySelector('h2 + div > p:nth-child(2)').textContent)).length`), 2000);
   await layout(360, 800);
   await screenshot("renderer-long-letter-360");
   // 720px 화면의 200% 확대에 해당하는 360 CSS px reflow + 글자 200%를 별도로 확인한다.
@@ -182,7 +185,7 @@ try {
   await click(3, "선물 열기");
   await click(3, "다음");
   await heading(3, "솔방울의 편지");
-  assert.equal(await evaluate(`${renderer(3)}.querySelectorAll('button').length`), 1, "힌트 없음: 이전 버튼만");
+  assert.deepEqual(await evaluate(`Array.from(${renderer(3)}.querySelectorAll('button')).map(button => button.textContent)`), ["이전", "처음부터 다시 보기"], "힌트 없음: 편지가 마지막 장면");
   assert.equal(await evaluate(`${renderer(3)}.querySelectorAll('strong, script').length`), 0, "편지는 일반 텍스트");
   assert.equal(await evaluate(`${renderer(3)}.textContent.includes('<strong>')`), true);
   // 부모 편집 입력으로 선택된 사진을 삭제/복구해도 입력 포커스와 개봉 상태가 안정적이어야 한다.

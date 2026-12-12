@@ -51,24 +51,22 @@ export function PublishPanel(props: Props) {
       <div className={styles.notice}>
         {republish ? (
           <>
-            <p>이미 보낸 링크는 그대로예요. 다시 발행하면 같은 링크에서 고친 내용이 보여요.</p>
             <p>
-              열 수 있는 기간은 <strong>{dateFormat.format(new Date(expiresAt))}</strong>까지로, 다시 발행해도 늘어나지 않아요.
+              같은 링크에 고친 내용이 보여요. <strong>{dateFormat.format(new Date(expiresAt))}</strong>까지 열려요.
             </p>
           </>
         ) : (
           <p>
-            지금 발행하면 <strong>{dateFormat.format(new Date(openedAt + days * DAY_MS))}</strong>쯤까지 열 수 있어요. 발행한 때부터{" "}
-            {days}일 동안이고, 고치거나 다시 발행해도 늘어나지 않아요. 기간이 끝나면 사진과 글이 자동으로 지워져요.
+            <strong>{dateFormat.format(new Date(openedAt + days * DAY_MS))}</strong>쯤까지 열리고 그 뒤 자동으로 지워져요. 고쳐도 늘어나지 않아요.
           </p>
         )}
-        <p>링크를 아는 사람은 누구나 열 수 있어요. 링크를 받은 사람은 다른 사람에게 전달할 수 있어요.</p>
-        {isAnonymous && <p>로그인 없이 만든 선물은 이 브라우저에서만 고치거나 지울 수 있어요. 브라우저 기록을 지우거나 다른 브라우저로 옮기면 관리할 수 없어요.</p>}
+        <p>링크를 받은 사람은 다른 사람에게 전달할 수 있어요.</p>
+        {isAnonymous && <p>이 브라우저에서만 고치거나 지울 수 있어요. 브라우저 기록을 지우면 관리할 수 없어요.</p>}
       </div>
 
       {republish && upToDate && blockers.length === 0 && (
         <p className={styles.help}>
-          발행한 내용과 지금 내용이 같아요. <Link href={`/share/${giftId}`}>공유 링크 보기</Link>
+          고친 내용이 없어요. <Link href={`/share/${giftId}`}>링크 보기</Link>
         </p>
       )}
 
@@ -89,7 +87,7 @@ export function PublishPanel(props: Props) {
 
       <label className={styles.checkRow}>
         <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-        <span>직접 찍었거나 써도 되는 사진이에요. 사진에 나온 사람에게도 보여 줘도 괜찮다는 확인을 받았어요.</span>
+        <span>써도 되는 사진이고, 사진 속 사람에게도 허락을 받았어요.</span>
       </label>
 
       {error && (

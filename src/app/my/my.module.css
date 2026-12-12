@@ -302,3 +302,6 @@
 .main a:not([class]):active {
   color: var(--color-accent-hover);
 }
+
+/* 발행 직후 제목 주변 반짝이 자리 */
+.celebrate { position: relative; }

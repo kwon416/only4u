@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { MyGiftList, type MyGift } from "./MyGiftList";
 import styles from "./my.module.css";
+import { WinterPage } from "@/components/winter/WinterBand";
 
 export const metadata: Metadata = { title: "내 선물 · only4u", robots: { index: false } };
 
@@ -41,15 +42,17 @@ export default async function MyGiftsPage() {
   }));
 
   return (
-    <main className={styles.main}>
-      <Link className={styles.wordmark} href="/">only4u</Link>
-      <h1 className={styles.title}>내 선물</h1>
+    <WinterPage>
+      <main className={styles.main}>
+        <Link className={styles.wordmark} href="/">only4u</Link>
+        <h1 className={styles.title}>내 선물</h1>
 
-      <MyGiftList gifts={gifts} isAnonymous={user.isAnonymous} />
+        <MyGiftList gifts={gifts} isAnonymous={user.isAnonymous} />
 
-      <p className={styles.footer}>
-        <Link href="/start">계정 · 로그인 상태</Link>
-      </p>
-    </main>
+        <p className={styles.footer}>
+          <Link href="/start">계정 · 로그인 상태</Link>
+        </p>
+      </main>
+    </WinterPage>
   );
 }

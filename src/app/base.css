@@ -23,6 +23,11 @@ img, video { max-width: 100%; }
 button, input, select, textarea { font: inherit; }
 [hidden] { display: none !important; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* 누름 반응: 버튼과 버튼형 링크가 살짝 눌린다. 각 화면 CSS의 transition이 있으면 그쪽이 우선한다 */
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, a[class]):not(:disabled) { transition: transform var(--dur-micro) var(--ease-out); }
+  :where(button, a[class]):not(:disabled, [aria-disabled="true"]):active { transform: scale(.97); }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

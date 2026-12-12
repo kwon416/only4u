@@ -1,0 +1,125 @@
+/* 겨울 밤 장식(소개·수신 표지·제작 화면 띠). 색·움직임은 tokens.css 변수만 쓴다(design.md). */
+
+/* 밤하늘 위에 겹쳐 그리는 장면. 부모가 position: relative, isolation: isolate */
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--color-night) 0%, var(--color-night-2) 70%, var(--color-night-3) 100%);
+}
+.stars { position: absolute; inset: 0 0 auto; inline-size: 100%; block-size: 60%; fill: var(--color-night-ink); opacity: .75; }
+/* 흐름 안의 마을 그림. 부모가 높이를 정한다(flex: 1 등). 아래 끝이 눈밭이라 다음 눈 영역과 이어진다 */
+.land { position: relative; min-block-size: 7rem; pointer-events: none; }
+/* 그림 아래 끝을 2px 더 그리고 다음 눈 영역이 그 위를 덮어, 사이에 실선이 보이지 않게 한다 */
+.land + * { position: relative; }
+.land svg { position: absolute; inset: 0 0 auto; inline-size: 100%; block-size: calc(100% + 2px); }
+.mountain { fill: var(--color-night-3); }
+.peak { fill: var(--color-snow-2); opacity: .55; }
+.forest { fill: var(--color-night); opacity: .9; }
+.house { fill: var(--color-night-2); }
+.roof { fill: var(--color-snow); }
+.window { fill: var(--color-gold-2); }
+.snowBack { fill: var(--color-snow-2); }
+.snowFront { fill: var(--color-snow); }
+.ornamentRed { fill: var(--color-ornament-red); }
+.ornamentCap { fill: var(--color-gold); }
+.ornamentGreen { fill: var(--color-accent); }
+.pine { fill: var(--color-accent); }
+.pineSnow { fill: var(--color-snow); }
+
+.twinkle { animation: twinkle 3.2s var(--ease-in-out) infinite; }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+.snowfall {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+  color: var(--color-night-ink);
+}
+
+/* 눈 끄기·켜기 원형 버튼 */
+.toggle {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: var(--rule-hair) solid var(--color-snow-2);
+  border-radius: 50%;
+  background: var(--color-paper-2);
+  color: var(--color-ink-2);
+  box-shadow: 0 6px 16px -10px var(--color-night);
+  cursor: pointer;
+  transition: transform var(--dur-micro) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) { .toggle:hover { transform: translateY(-1px); } }
+.toggle:active { transform: scale(.94); }
+.toggle:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.toggle[aria-pressed="false"] { color: var(--color-muted-2); }
+
+/* 앱 화면 머리띠와 종이 시트 */
+.band {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: 1fr;
+  block-size: calc(10.5rem + env(safe-area-inset-top));
+  overflow: hidden;
+}
+.bandLand { align-self: end; min-block-size: 0; block-size: 72%; margin-block-end: var(--space-sm); }
+.sheet {
+  position: relative;
+  margin-block-start: calc(-1 * var(--space-xl));
+  min-block-size: calc(100dvh - 10.5rem + var(--space-xl));
+  background: var(--color-paper);
+  border-radius: var(--radius-frame) var(--radius-frame) 0 0;
+  box-shadow: 0 -12px 32px -20px var(--color-night);
+}
+/* 시트가 붙은 화면은 위쪽 안쪽 여백을 줄인다(머리띠가 안전 영역을 이미 차지) */
+.sheet > :first-child { padding-block-start: var(--space-lg); }
+
+/* 축하 반짝이: 부모가 position: relative */
+.burst { position: absolute; inset: 0; pointer-events: none; }
+.burst i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px;
+  background: var(--color-gold);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  opacity: 0;
+  animation: burst 1100ms var(--ease-out) 200ms both;
+}
+.burst i:nth-child(even) { width: 8px; height: 8px; margin: -4px; background: var(--color-snow-2); border-radius: 50%; clip-path: none; }
+.burst i:nth-child(1) { --to: translate(-8rem, -2.5rem); }
+.burst i:nth-child(2) { --to: translate(-6rem, -4rem); }
+.burst i:nth-child(3) { --to: translate(-3rem, -4.5rem); }
+.burst i:nth-child(4) { --to: translate(0, -5rem); }
+.burst i:nth-child(5) { --to: translate(3rem, -4.5rem); }
+.burst i:nth-child(6) { --to: translate(6rem, -4rem); }
+.burst i:nth-child(7) { --to: translate(8rem, -2.5rem); }
+.burst i:nth-child(8) { --to: translate(9rem, 0); }
+.burst i:nth-child(9) { --to: translate(6rem, 2.5rem); }
+.burst i:nth-child(10) { --to: translate(-6rem, 2.5rem); }
+.burst i:nth-child(11) { --to: translate(-9rem, 0); }
+.burst i:nth-child(12) { --to: translate(1rem, 3rem); }
+@keyframes burst { 0% { opacity: 0; transform: scale(.2); } 25% { opacity: 1; } 100% { opacity: 0; transform: var(--to) scale(1.1) rotate(120deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .twinkle { animation: none; }
+  .burst { display: none; }
+  .toggle { transition: none; }
+}
+@media (forced-colors: active) {
+  .sky, .land, .band, .burst { display: none; }
+  .sheet { margin-block-start: 0; }
+  .toggle { border: 2px solid ButtonText; }
+}
