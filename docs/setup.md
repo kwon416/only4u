@@ -27,7 +27,11 @@
 4. 클라이언트 → OAuth 클라이언트 ID 만들기 → 웹 애플리케이션
    - 승인된 JavaScript 원본: `http://localhost:3000`, `https://<운영 주소>`
    - 승인된 리디렉션 URI: `https://<project-ref>.supabase.co/auth/v1/callback`
-5. 오픈 전에 Audience에서 "프로덕션"으로 전환하고 [구글 로그인 출시 점검표](qa/google-launch.md)를 확인한다.
+5. 공개 전까지는 "테스트" 상태라 등록한 테스트 사용자만 로그인할 수 있다. 오픈 전에 "프로덕션"으로 전환한다.
+   - 브랜딩에 앱 이름·지원 이메일·홈페이지·개인정보처리방침·승인된 도메인·개발자 연락처를 모두 채워야 대상(Audience)에 앱 게시 버튼이 보인다.
+   - 승인된 도메인: `vercel.app`은 공용 접미사라 `<이름>.vercel.app` 전체를 넣고, `<project-ref>.supabase.co`도 넣는다.
+   - 로고를 올리면 브랜드 심사 대상이 되므로 올리지 않는다(동의 화면에 Supabase 주소가 보일 수 있음).
+   - 전환 전후 확인 순서는 [구글 로그인 출시 점검표](qa/google-launch.md)를 따른다.
 
 ## 3. Vercel
 

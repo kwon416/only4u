@@ -1,10 +1,10 @@
 /* Hallmark · theme: brand · redesign: restyle · system in design.md, stamp in src/app/globals.css */
 .main {
-  max-width: var(--container);
   min-height: 100dvh;
-  margin: 0 auto;
-  padding: max(var(--space-md), env(safe-area-inset-top)) var(--space-md) max(var(--space-xl), env(safe-area-inset-bottom));
+  padding: max(var(--space-md), env(safe-area-inset-top)) max(var(--space-sm), env(safe-area-inset-right)) max(var(--space-xl), env(safe-area-inset-bottom)) max(var(--space-sm), env(safe-area-inset-left));
+  background: linear-gradient(180deg, var(--color-frost) 0%, var(--color-paper) 80%);
 }
+.main > * { max-width: var(--container); margin-inline: auto; }
 
 .srOnly {
   position: absolute;
@@ -18,12 +18,13 @@
 }
 
 .panel {
-  margin: 15vh 0 var(--space-lg);
+  margin: 15vh auto var(--space-lg);
   padding: var(--space-lg) var(--space-lg);
   background: var(--color-paper-2);
   border: var(--rule-hair) solid var(--color-rule-2);
   border-top: 5px solid var(--color-accent);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-frame);
   text-align: center;
 }
 
@@ -73,3 +74,13 @@
   min-height: 44px;
   color: var(--color-muted-2);
 }
+
+/* 안내 카드는 떠오르며 나타나고, 확인 중에는 눈송이 세 개가 차례로 통통 튄다 */
+.panel { animation: panelIn var(--dur-reveal) var(--ease-out) both; }
+@keyframes panelIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.dots { display: inline-flex; gap: var(--space-xs); margin-block-end: var(--space-xs); }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--color-night-3); animation: hop 900ms var(--ease-in-out) infinite; }
+.dots i:nth-child(2) { animation-delay: 150ms; }
+.dots i:nth-child(3) { animation-delay: 300ms; }
+@keyframes hop { 0%, 100% { transform: translateY(0); opacity: .45; } 40% { transform: translateY(-6px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .panel, .dots i { animation: none; } }

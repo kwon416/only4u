@@ -92,7 +92,7 @@ export function GoogleLink() {
       >
         {busy ? "구글로 이동하는 중…" : "구글 계정 연결하기"}
       </button>
-      <p className={styles.muted}>연결하면 지금까지 만든 선물을 구글 계정에서 계속 관리할 수 있어요. 이미 발행한 선물의 만료일은 바뀌지 않아요.</p>
+      <p className={styles.muted}>만든 선물을 구글 계정으로 옮겨요. 만료일은 그대로예요.</p>
       <ErrorText message={message} />
     </>
   );

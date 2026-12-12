@@ -40,11 +40,11 @@
 | 9 | Codex | **X13** — 구글 로그인 운영 설정 점검·출시 점검표(`docs/qa/google-launch.md`). 아래 지시서 7 | 완료(`c0c60f5`, 12/12 병합) |
 | — | 사용자 | 아이폰에서 써 보며 불편한 점 메모(X9에 반영) | 수시 |
 | — | 사용자 | 카카오톡 확인: 미리보기 카드 → 경고 없이 열기 → 사진·편지·힌트 → 삭제 후 같은 링크 차단. iOS·카카오톡 버전 기록. Android Chrome도 한 번 | 남음 |
-| — | 사용자 | Google OAuth 동의 화면 프로덕션 전환. `docs/qa/google-launch.md` 1~4절 순서대로 | 남음 |
+| — | 사용자 | Google OAuth 동의 화면 프로덕션 전환(지원 이메일 = 운영 이메일) | 완료(12/13, In production) |
 | — | 사용자·Claude | X13 A7: 운영 Auth 사용자 정보에 프로필 사진 주소(`avatar_url`·`picture`)가 있는지 필드 유무만 확인 → 있으면 `/privacy` 수집 항목 보완 | 남음 |
 | — | 사용자 | Vercel → Settings → Cron Jobs에 항목 2개인지 확인 | 남음 |
 
-출시 차단 항목: 실기기 확인 버전 기록(항목은 12/12 통과), Google OAuth 프로덕션 전환. (운영 연락처는 12/7 `/report`·`/privacy`에 반영됨)
+출시 차단 항목: 실기기 확인 버전 기록(항목은 12/12 통과). Google OAuth 프로덕션 전환은 12/13 완료. (운영 연락처는 12/7 `/report`·`/privacy`에 반영됨)
 
 ## 작업 원칙(요약)
 

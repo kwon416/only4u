@@ -104,7 +104,10 @@ export function Recipient() {
     <main className={styles.main}>
       <div className={styles.panel}>
         {view.kind === "loading" ? (
-          <p role="status">선물을 확인하는 중…</p>
+          <>
+            <span className={styles.dots} aria-hidden="true"><i /><i /><i /></span>
+            <p role="status">선물을 확인하는 중…</p>
+          </>
         ) : (
           <>
             <h1 className={styles.title}>{view.kind === "unavailable" ? "열 수 없는 링크예요" : "잠시 문제가 생겼어요"}</h1>

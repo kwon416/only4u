@@ -4,7 +4,31 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { GiftRendererProps, LazyGiftRendererProps, RenderPhoto } from "./types";
 import { beginOpening, finishOpening, openError, type OpeningState } from "./gift-opening";
 import { getPhotoAlt, getScenes, type Scene } from "./scenes";
+import { Snowfall } from "@/components/winter/Snowfall";
+import { SnowToggle } from "@/components/winter/SnowToggle";
+import { WinterLand, WinterSky } from "@/components/winter/WinterScene";
 import styles from "./GiftRenderer.module.css";
+
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** 표지의 선물 상자. 열기를 누르면 뚜껑이 들리고 리본이 풀린다(동작 줄이기에서는 생략). */
+function GiftBox({ lidRef }: { lidRef: React.Ref<SVGGElement> }) {
+  return (
+    <div className={styles.giftBox} aria-hidden="true">
+      <svg viewBox="0 0 96 96" focusable="false">
+        <ellipse className={styles.boxShadow} cx="48" cy="90" rx="34" ry="4" />
+        <rect className={styles.boxBody} x="16" y="44" width="64" height="44" rx="4" />
+        <rect className={styles.ribbon} x="43" y="44" width="10" height="44" />
+        <g ref={lidRef} className={styles.lid}>
+          <rect className={styles.boxLid} x="10" y="32" width="76" height="14" rx="4" />
+          <rect className={styles.ribbon} x="43" y="32" width="10" height="14" />
+          <path className={styles.bow} d="M48 32 C38 16 22 20 30 30 C33 33 42 32 48 32 Z M48 32 C58 16 74 20 66 30 C63 33 54 32 48 32 Z" />
+          <circle className={styles.ribbon} cx="48" cy="31" r="4" />
+        </g>
+      </svg>
+    </div>
+  );
+}
 
 function Photo({ photo, index, total }: { photo: RenderPhoto; index: number; total: number }) {
   const [failed, setFailed] = useState(false);
@@ -87,9 +111,12 @@ function Hint({ text }: { text: string }) {
         <button type="button" className={styles.primaryButton} aria-expanded={false} aria-controls={hintId}
           onClick={() => setRevealed(true)}>선물 힌트 보기</button>
       </>}
-      <p id={hintId} ref={contentRef} tabIndex={-1} hidden={!revealed} className={styles.hintText}>
-        {revealed ? text : ""}
-      </p>
+      <div className={styles.hintReveal}>
+        {revealed && <span className={styles.sparkles} aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>}
+        <p id={hintId} ref={contentRef} tabIndex={-1} hidden={!revealed} className={styles.hintText}>
+          {revealed ? text : ""}
+        </p>
+      </div>
     </div>
   );
 }
@@ -117,6 +144,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const photoPaperRef = useRef<HTMLDivElement>(null);
   const lightsRef = useRef<HTMLDivElement>(null);
+  const lidRef = useRef<SVGGElement>(null);
   const focusRequested = useRef(false);
   const titleId = useId();
 
@@ -181,8 +209,8 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
 
   async function openGift() {
     if (gift || !("cover" in props)) {
-      animateOpening();
-      goTo(scenes[1]);
+      await animateOpening();
+      if (mounted.current) goTo(scenes[1]);
       return;
     }
     const loading = beginOpening(openingRef.current);
@@ -190,7 +218,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
     // 렌더가 반영되기 전의 연타도 요청을 다시 시작하지 못하게 한다.
     openingRef.current = loading;
     setOpening(loading);
-    animateOpening();
+    const opened = animateOpening();
 
     let result: OpeningState;
     try {
@@ -198,18 +226,29 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
     } catch {
       result = openError();
     }
+    await opened;
+    // 열지 못해 표지에 남으면 뚜껑을 다시 닫는다.
+    if (result.status !== "opened") lidRef.current?.getAnimations().forEach((animation) => animation.cancel());
     if (!mounted.current) return;
     openingRef.current = result;
     setOpening(result);
     if (result.status === "opened") goTo(getScenes(result.gift)[1]);
   }
 
-  function animateOpening() {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  /** 뚜껑이 열리는 동안(최대 약 0.4초) 기다린다. 동작 줄이기에서는 바로 끝난다. */
+  async function animateOpening(): Promise<void> {
+    if (reducedMotion()) return;
     lightsRef.current?.animate(
       [{ transform: "scale(.94)", opacity: 1 }, { transform: "scale(1)", opacity: .15 }],
       { duration: 300, easing: "ease-out" },
     );
+    const lid = lidRef.current?.animate(
+      [{ transform: "none", opacity: 1 }, { transform: "translateY(-18px) rotate(-14deg)", opacity: 0 }],
+      { duration: 380, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" },
+    );
+    if (!lid) return;
+    // 숨은 탭 등에서 애니메이션이 멈춰도 개봉이 막히지 않게 0.6초까지만 기다린다.
+    await Promise.race([lid.finished.catch(() => undefined), new Promise((resolve) => window.setTimeout(resolve, 600))]);
   }
 
   const recipientName = cover.recipientName || (mode === "preview" ? "받는 사람" : "");
@@ -226,24 +265,32 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   return (
     <section className={styles.renderer} aria-labelledby={titleId}>
       {mode === "preview" && <p className={styles.preview}>미리보기: 아직 보내지 않았어요</p>}
-      <div ref={scene.kind === "photo" ? photoPaperRef : undefined} className={scene.kind === "photo" ? `${styles.paper} ${styles.photoPaper}` : styles.paper}>
+      <div ref={scene.kind === "photo" ? photoPaperRef : undefined} className={scene.kind === "photo" ? `${styles.paper} ${styles.photoPaper}` : scene.kind === "cover" ? `${styles.paper} ${styles.nightPaper}` : styles.paper}>
+        {scene.kind === "cover" && <><WinterSky /><Snowfall density={0.7} /></>}
         <div ref={lightsRef} className={styles.lights} aria-hidden="true" />
         <header className={styles.header}>
           <span className={styles.brand}>only4u</span>
           {scene.kind !== "cover" && <span className={styles.progress} aria-hidden="true">{currentIndex + 1} / {scenes.length} 장면</span>}
         </header>
-        <div className={scene.kind === "cover" ? styles.cover : styles.scene}>
-          {scene.kind === "cover" && <div className={styles.coverOrnament} aria-hidden="true"><span /></div>}
+        <div key={scene.key} className={scene.kind === "cover" ? styles.cover : styles.scene}>
+          {scene.kind === "cover" && <GiftBox lidRef={lidRef} />}
           <h2 id={titleId} ref={titleRef} tabIndex={-1} className={styles.title}>{title}</h2>
           {scene.kind === "cover" && <>
             <p className={styles.sender}>보내는 사람: {sender}</p>
-            {failure && <p className={styles.openError} ref={openAlert} tabIndex={-1} role="alert">{failure.message}</p>}
-            {(!failure || failure.retryable) && (
-              <button ref={openButton} type="button" className={styles.primaryButton}
-                onClick={openGift} disabled={isOpening} aria-busy={isOpening}>
-                {isOpening ? "여는 중…" : failure ? "다시 시도" : "선물 열기"}
-              </button>
-            )}
+            <WinterLand className={styles.coverLand} />
+            <div className={styles.coverActions}>
+              {failure && <p className={styles.openError} ref={openAlert} tabIndex={-1} role="alert">{failure.message}</p>}
+              <div className={styles.coverButtons}>
+                <span />
+                {(!failure || failure.retryable) ? (
+                  <button ref={openButton} type="button" className={styles.primaryButton}
+                    onClick={openGift} disabled={isOpening} aria-busy={isOpening}>
+                    {isOpening ? "여는 중…" : failure ? "다시 시도" : "선물 열기"}
+                  </button>
+                ) : <span />}
+                <SnowToggle />
+              </div>
+            </div>
           </>}
           {gift && scene.kind === "photo" && <Photo key={`${scene.photo.id}:${scene.photo.src}`} photo={scene.photo} index={scene.index} total={gift.photos.length} />}
           {gift && scene.kind === "letter" && (

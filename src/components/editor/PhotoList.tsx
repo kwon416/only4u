@@ -79,7 +79,6 @@ function PhotoRow(props: { item: PhotoItem; index: number; total: number } & Omi
           {status && (
             <p className={styles.help}>
               {status}
-              {item.assetId ? " · 바꾸는 동안 기존 사진이 유지돼요" : ""}
             </p>
           )}
           {busy && item.upload?.stage === "uploading" && (
@@ -169,8 +168,7 @@ export function PhotoList(props: Props) {
         </span>
       </div>
       <p className={styles.help}>
-        JPG·PNG·WebP 사진을 장당 15MB까지 올릴 수 있어요. 직접 찍었거나 써도 되는 사진만 올려 주세요. 사진 속 위치 정보는
-        지우고 저장해요.
+        JPG·PNG·WebP, 장당 15MB까지. 위치 정보는 지우고 저장해요.
       </p>
 
       {props.selectMessages.length > 0 && (
@@ -196,7 +194,7 @@ export function PhotoList(props: Props) {
         disabled={slots <= 0}
         onClick={() => addRef.current?.click()}
       >
-        {slots > 0 ? `사진 추가 (${slots}장 더 넣을 수 있어요)` : "사진은 6장까지 넣을 수 있어요"}
+        {slots > 0 ? "사진 추가" : "사진은 6장까지 넣을 수 있어요"}
       </button>
       <input
         ref={addRef}

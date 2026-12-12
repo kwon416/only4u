@@ -9,10 +9,10 @@
 
   /* 움직임 */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 300ms;
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 300ms; --dur-reveal: 600ms;
 
   /* 종이: 바탕, 카드·종이면, 옅은 채움 */
-  --color-paper: #fbf7f2; --color-paper-2: #fffdf7; --color-paper-3: #f1ece6;
+  --color-paper: #f3f5f9; --color-paper-2: #fffdf7; --color-paper-3: #f1ece6;
   /* 글자: 본문, 소나무 잉크(선물 화면), 흐린 글자(앱·선물 화면) */
   --color-ink: #2a2522; --color-ink-2: #203e34; --color-muted: #6b625c; --color-muted-2: #53675e;
   /* 선: 앱 화면, 선물 화면 */
@@ -24,6 +24,10 @@
   --color-success: #1d5b33; --color-success-soft: #e7f2ea;
   --color-notice-soft: #fff6e8;
   /* 장식(선물 화면 전용): 열매, 금색, 불빛 */
+  /* 겨울 밤 장면(소개·수신 표지): 밤하늘 위·아래, 먼 산, 눈밭, 눈 그림자, 바깥 서리 바탕, 밤 위 흐린 글자, 장식 빨강(오류에 쓰지 않음) */
+  --color-night: #14223f; --color-night-2: #2c4573; --color-night-3: #3b5486;
+  --color-snow: #f6f1f4; --color-snow-2: #dfe5ef; --color-frost: #edf2f8;
+  --color-night-ink: var(--color-paper-2); --color-night-muted: #cdd6e8; --color-ornament-red: #c43a43;
   --color-berry: #9d303c; --color-ornament: #a77a37; --color-gold: #d8af57; --color-gold-2: #e3be70; --color-glow: #e6bd6b66;
 
   /* 글꼴: 제목은 명조, 본문은 시스템 고딕, 로고는 세리프 */
@@ -33,7 +37,8 @@
   --font-outlier: var(--font-body);
 
   /* 모양 */
-  --radius-card: 12px; --radius-control: 8px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
+  --radius-card: 12px; --radius-control: 8px; --radius-pill: 999px; --radius-frame: 28px; --rule-hair: 1px; --shadow-card: none;
+  --shadow-frame: 0 24px 56px -28px color-mix(in oklab, var(--color-night) 55%, transparent);
   --control-height: 48px; --control-height-main: 52px;
   --tracking-display: -0.02em;
 
