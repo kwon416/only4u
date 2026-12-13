@@ -8,7 +8,7 @@ export function errorResponse(info: DbErrorInfo, extra?: Record<string, unknown>
 }
 
 export const ERRORS = {
-  unauthenticated: { status: 401, code: "unauthenticated", message: "먼저 시작하기 화면에서 로그인하거나 로그인 없이 시작해 주세요.", retryable: false },
+  unauthenticated: { status: 401, code: "unauthenticated", message: "처음 화면에서 선물 만들기를 눌러 다시 시작해 주세요.", retryable: false },
   forbiddenOrigin: { status: 403, code: "forbidden", message: "허용되지 않은 요청이에요. 페이지를 새로고침한 뒤 다시 시도해 주세요.", retryable: false },
   notFound: { status: 404, code: "not_found", message: "선물을 찾을 수 없어요. 내 선물 목록에서 다시 열어 주세요.", retryable: false },
   badRequest: { status: 400, code: "bad_request", message: "요청 형식이 올바르지 않아요. 페이지를 새로고침해 주세요.", retryable: false },

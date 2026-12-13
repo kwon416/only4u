@@ -10,7 +10,7 @@
    - **Anonymous sign-ins**를 켠다(비로그인 제작용).
    - **Google**을 켜고 아래 2단계에서 만든 Client ID·Client Secret을 넣는다.
    - 이메일 로그인은 쓰지 않으므로 끈다.
-   - 익명 계정에서 Google 계정을 연결할 수 있도록 **Allow manual linking**을 켠다.
+   - 구글로 저장하기는 계정 연결(manual linking)을 쓰지 않고 서버가 선물을 옮긴다(`claim_anonymous_gifts`).
 4. Authentication → URL Configuration
    - Site URL: 운영 주소(예: `https://only4u-gift.vercel.app`)
    - Redirect URLs: `http://localhost:3000/auth/callback`, `https://only4u-nine.vercel.app/auth/callback`. 허용 목록에 없는 Vercel Preview 주소에서는 Supabase의 Site URL로 돌아간다.

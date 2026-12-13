@@ -89,6 +89,11 @@
   box-shadow: 0 10px 24px -12px var(--color-night);
   transition: transform var(--dur-micro) var(--ease-out);
 }
+button.cta { border: 0; font-family: inherit; font-size: inherit; cursor: pointer; }
+button.cta:disabled { cursor: progress; opacity: .85; }
+.ctaWrap { justify-self: center; display: grid; justify-items: center; gap: var(--space-2xs); }
+.ctaError { margin: 0; color: var(--color-error); font-size: var(--text-sm); text-align: center; }
+.topLink { color: var(--color-night-ink); font-size: var(--text-sm); }
 @media (hover: hover) { .cta:hover { background: var(--color-accent-hover); transform: translateY(-2px); } }
 .cta:active { background: var(--color-accent-hover); transform: scale(.98); }
 .cta:focus-visible { outline-color: var(--color-gold-2); outline-offset: 3px; }

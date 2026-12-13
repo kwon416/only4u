@@ -23,10 +23,11 @@ type GiftRow = {
 };
 
 // 내 선물: 작성 중·보낸 선물을 이어 쓰거나 링크를 다시 보거나 삭제한다.
-export default async function MyGiftsPage() {
+export default async function MyGiftsPage({ searchParams }: PageProps<"/my">) {
   const user = await getCurrentUser();
   if (!user) redirect("/start");
 
+  const { saved } = await searchParams;
   const { data, error } = await createAdminClient().rpc("list_gifts", { p_owner: user.id });
   if (error) throw new Error("list_gifts_failed");
   const rows = (data ?? []) as GiftRow[];
@@ -46,6 +47,18 @@ export default async function MyGiftsPage() {
       <main className={styles.main}>
         <Link className={styles.wordmark} href="/">only4u</Link>
         <h1 className={styles.title}>내 선물</h1>
+
+        {saved === "1" && !user.isAnonymous && (
+          <p className={styles.status} role="status">
+            구글 계정에 저장했어요.
+          </p>
+        )}
+        {saved === "failed" && (
+          <p className={styles.notice} role="alert">
+            선물을 구글 계정으로 옮기지 못했어요. 보낸 링크는 그대로 열려요. 고치거나 지워야 하면{" "}
+            <Link href="/report">운영 연락처</Link>로 알려 주세요.
+          </p>
+        )}
 
         <MyGiftList gifts={gifts} isAnonymous={user.isAnonymous} />
 
