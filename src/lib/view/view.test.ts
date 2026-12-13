@@ -69,5 +69,11 @@ test("스냅샷 → 렌더러 입력: 크기가 없는 사진은 빼고, 이상�
   const gift = giftFromSnapshot({ photos: [{ id: "x", assetId: "missing", caption: 1 }], letter: null }, PUB, new Map());
   assert.equal(gift.photos.length, 0);
   assert.equal(gift.letter, "");
-  assert.deepEqual(coverFromSnapshot({ recipientName: "별", senderName: 3 }), { recipientName: "별", senderName: "" });
+  assert.deepEqual(coverFromSnapshot({ recipientName: "별", senderName: 3 }), { recipientName: "별", senderName: "", wrap: "snow-night" });
+});
+
+test("스냅샷 포장: 없으면 snow-night, 있으면 표지·선물 모두 그 값", () => {
+  assert.equal(coverFromSnapshot({ recipientName: "a", senderName: "b" }).wrap, "snow-night");
+  assert.equal(coverFromSnapshot({ wrap: "pink" }).wrap, "snow-night");
+  assert.equal(giftFromSnapshot({ wrap: "red-ribbon" }, PUB, new Map()).wrap, "red-ribbon");
 });

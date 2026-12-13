@@ -1,3 +1,4 @@
+import { wrapOrDefault } from "../draft/wrap.ts";
 import type { RenderCover, RenderGift } from "../../components/gift-renderer/types.ts";
 
 // 공개본 스냅샷(초안 문서와 같은 구조)을 수신 렌더러 입력으로 바꾼다.
@@ -9,12 +10,13 @@ type Snapshot = {
   photos?: unknown;
   letter?: unknown;
   giftHint?: unknown;
+  wrap?: unknown;
 };
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
 export function coverFromSnapshot(snapshot: Snapshot): RenderCover {
-  return { recipientName: str(snapshot.recipientName), senderName: str(snapshot.senderName) };
+  return { recipientName: str(snapshot.recipientName), senderName: str(snapshot.senderName), wrap: wrapOrDefault(snapshot.wrap) };
 }
 
 export function mediaPath(publicationId: string, assetId: string): string {

@@ -22,9 +22,9 @@
     },
     "photos": {
       "type": "array",
-      "maxItems": 6,
+      "maxItems": 12,
       "items": { "$ref": "#/$defs/photo" },
-      "description": "배열 순서가 표시 순서. 초안은 0장 허용, 발행 시 1~6장 필수이며 모두 ready여야 한다."
+      "description": "배열 순서가 표시 순서. 초안은 0장 허용, 발행 시 1~12장 필수이며 모두 ready여야 한다."
     },
     "letter": {
       "type": "string",
@@ -36,7 +36,11 @@
       "type": "string",
       "maxLength": 6400,
       "x-graphemeMax": 200,
-      "description": "실물 선물 힌트. 선택, 최대 200자. 빈 문자열이면 힌트 장면을 생략한다."
+      "description": "하나 더 전하는 말. 선택, 최대 200자. 마무리 장면에 바로 보인다(빈 문자열이면 표시 없음)."
+    },
+    "wrap": {
+      "enum": ["snow-night", "red-ribbon", "fireplace"],
+      "description": "선물 포장(테마+마무리 연출). 선택 필드이며 없으면 snow-night로 본다."
     }
   },
   "required": [

@@ -6,7 +6,7 @@ import type { RenderGift } from "./types.ts";
 const gift: RenderGift = {
   recipientName: "눈송이", senderName: "솔방울",
   photos: [{ id: "one", src: "/dev/landscape.svg", width: 1200, height: 800, caption: "합성 사진" }],
-  letter: "첫 줄\n둘째 줄 🎄", giftHint: "종이 상자를 찾아보세요.",
+  letter: "첫 줄\n둘째 줄 🎄", giftHint: "종이 상자를 찾아보세요.", wrap: "snow-night",
 };
 
 test("한 장 선물은 표지, 사진, 편지, 힌트 순서로 읽는다", () => {

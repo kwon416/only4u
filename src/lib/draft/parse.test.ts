@@ -27,7 +27,8 @@ const rejects: [string, (d: Record<string, unknown> & { photos: Record<string, u
   ["필드 누락", (d) => { delete d.giftHint; return d; }, ""],
   ["옛 렌더러", (d) => ({ ...d, rendererVersion: "gift-v1" }), "rendererVersion"],
   ["숫자 별명", (d) => ({ ...d, senderName: 3 }), "senderName"],
-  ["사진 7장", (d) => ({ ...d, photos: Array(7).fill(d.photos[0]) }), "photos"],
+  ["사진 13장", (d) => ({ ...d, photos: Array(13).fill(d.photos[0]) }), "photos"],
+  ["모르는 포장", (d) => ({ ...d, wrap: "pink" }), "wrap"],
   ["사진에 crop 필드", (d) => { d.photos[0].crop = {}; return d; }, "photos.0"],
   ["잘못된 UUID", (d) => { d.photos[1].assetId = "1"; return d; }, "photos.1.assetId"],
   ["편지 전송 상한 초과", (d) => ({ ...d, letter: "가".repeat(64001) }), "letter"],
@@ -42,3 +43,20 @@ for (const [label, mutate, path] of rejects) {
     if (!r.ok) assert.equal(r.path, path);
   });
 }
+
+test("포장: 없는 기존 문서는 snow-night, 있으면 그대로", () => {
+  const old = clone();
+  delete old.wrap;
+  const r = parseDraftDocument(old);
+  assert.ok(r.ok);
+  assert.equal(r.value.wrap, "snow-night");
+  const r2 = parseDraftDocument({ ...clone(), wrap: "fireplace" });
+  assert.ok(r2.ok);
+  assert.equal(r2.value.wrap, "fireplace");
+});
+
+test("사진 12장 통과", () => {
+  const d = clone();
+  const r = parseDraftDocument({ ...d, photos: Array(12).fill(d.photos[0]) });
+  assert.equal(r.ok, true);
+});

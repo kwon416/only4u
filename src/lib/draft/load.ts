@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { GiftDraft } from "./types";
+import { wrapOrDefault } from "./wrap";
 
 // 제작자 본인의 초안과, 초안이 가리키는 사진의 처리 상태·크기를 함께 읽는다.
 // 편집기 첫 화면(서버 컴포넌트)과 GET /api/gifts/[id]/draft가 같이 쓴다.
@@ -31,7 +32,8 @@ export async function loadOwnerDraft(ownerId: string, giftId: string): Promise<{
   const row = Array.isArray(data) ? data[0] : null;
   if (!row) return { draft: null, error: null };
 
-  const document = row.document as GiftDraft;
+  const stored = row.document as GiftDraft;
+  const document: GiftDraft = { ...stored, wrap: wrapOrDefault(stored.wrap) };
   const assetIds = [...new Set((document.photos ?? []).map((p) => p.assetId))];
   const assets: Record<string, DraftAssetInfo> = {};
   const results = await Promise.all(
