@@ -47,7 +47,7 @@ export function validateForPublish(draft: GiftDraft): FieldError[] {
     checkOptionalText(errors, `photos.${index}.caption`, `${index + 1}번째 사진 설명`, photo.caption, LIMITS.caption.max);
   });
 
-  checkRequiredText(errors, "letter", "편지", "를", draft.letter, LIMITS.letter.max);
+  checkRequiredText(errors, "letter", "전하고 싶은 마음", "을", draft.letter, LIMITS.letter.max);
   checkOptionalText(errors, "giftHint", "선물 힌트", draft.giftHint, LIMITS.giftHint.max);
 
   return errors;

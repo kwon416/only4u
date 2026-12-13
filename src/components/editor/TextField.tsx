@@ -15,11 +15,15 @@ type Props = {
   rows?: number;
   placeholder?: string;
   help?: string;
+  /** 사진 줄처럼 좁은 곳: 라벨은 화면 읽기 프로그램에만, 글자 수는 입력했을 때만 보인다. */
+  compact?: boolean;
+  /** 이 칸 하나로 이루어진 구역: 라벨을 다른 구역 제목과 같은 모양(명조)으로 보인다. */
+  sectionLabel?: boolean;
 };
 
 // 글자 수는 사용자 인지 문자 기준. 한글 조합 중 입력이 잘리지 않도록 maxLength로 자르지 않고,
 // 넘으면 안내만 한다(발행 때 서버가 다시 검사한다).
-export function TextField({ id: fieldId, label, value, onChange, max, required, multiline, rows = 4, placeholder, help }: Props) {
+export function TextField({ id: fieldId, label, value, onChange, max, required, multiline, rows = 4, placeholder, help, compact, sectionLabel }: Props) {
   const generatedId = useId();
   const id = fieldId ?? generatedId;
   const count = graphemeLength(value);
@@ -27,13 +31,13 @@ export function TextField({ id: fieldId, label, value, onChange, max, required, 
   const describedBy = [`${id}-count`, help ? `${id}-help` : null, over ? `${id}-over` : null].filter(Boolean).join(" ");
 
   return (
-    <div className={styles.field}>
-      <div className={styles.labelRow}>
-        <label htmlFor={id} className={styles.label}>
+    <div className={compact ? styles.compactField : styles.field}>
+      <div className={compact ? styles.compactLabelRow : styles.labelRow}>
+        <label htmlFor={id} className={compact ? styles.srOnly : sectionLabel ? styles.sectionTitle : styles.label}>
           {label}
           {required ? <span className={styles.required}> (필수)</span> : <span className={styles.optional}> (선택)</span>}
         </label>
-        <span id={`${id}-count`} className={over ? styles.countOver : styles.count}>
+        <span id={`${id}-count`} className={over ? styles.countOver : styles.count} hidden={compact && count === 0}>
           <span className={styles.srOnly}>글자 수 </span>
           {count}/{max}
         </span>

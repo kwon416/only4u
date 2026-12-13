@@ -190,6 +190,9 @@
   font-weight: 600;
 }
 
+/* 제목(명조) 안의 (필수) 표시도 본문 고딕으로 맞춘다. */
+.sectionTitle .required, .sectionTitle .optional { font-family: var(--font-body); }
+
 .required {
   color: var(--color-accent);
   font-size: var(--text-sm);
@@ -298,21 +301,49 @@ textarea.input {
   margin: var(--space-sm) 0;
 }
 
+.photoListDragging { user-select: none; }
+
 .photoRow {
+  position: relative;
   border-top: var(--rule-hair) solid var(--color-rule);
   padding: var(--space-xs) 0;
+  transition: transform var(--dur-micro) var(--ease-out);
 }
 
-.photoRow .field { margin: var(--space-xs) 0 0; }
-
-.photoHead {
-  display: flex;
-  gap: var(--space-sm);
-  align-items: flex-start;
+/* 끄는 줄은 손가락을 바로 따라간다. */
+.photoRowDragging {
+  z-index: 1;
+  transition: none;
+  background: var(--color-paper-2);
+  border-radius: var(--radius-control);
+  box-shadow: 0 8px 24px rgb(20 30 60 / 0.18);
 }
+
+.photoLine {
+  display: grid;
+  grid-template-columns: auto 56px minmax(0, 1fr) auto;
+  gap: var(--space-xs);
+  align-items: start;
+}
+
+.dragHandle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  min-height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.dragHandle:disabled { opacity: 0.35; cursor: default; }
+.photoRowDragging .dragHandle { cursor: grabbing; color: var(--color-accent); }
 
 .thumb {
-  flex: 0 0 56px;
   width: 56px;
   height: 56px;
   display: grid;
@@ -326,6 +357,7 @@ textarea.input {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  pointer-events: none;
 }
 
 .thumbEmpty {
@@ -334,33 +366,43 @@ textarea.input {
   color: var(--color-accent);
 }
 
-.photoInfo {
-  flex: 1;
-  min-width: 0;
+.photoCaption { min-width: 0; }
+.photoCaption .input { min-height: 56px; padding-block: var(--space-2xs); resize: vertical; }
+
+.compactField { display: flex; flex-direction: column; margin: 0; }
+.compactField .input { order: 0; }
+.compactLabelRow { order: 1; display: flex; justify-content: flex-end; margin-top: 2px; }
+.compactLabelRow .count, .compactLabelRow .countOver { font-size: var(--text-xs); }
+.compactField .fieldError { order: 2; }
+
+.photoActions {
+  display: grid;
+  gap: var(--space-2xs);
 }
 
-.photoTitle {
-  margin: 0;
-  font-weight: 600;
+.iconButton,
+.iconDanger {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  cursor: pointer;
 }
+
+.iconButton { border: var(--rule-hair) solid var(--color-accent); color: var(--color-accent); }
+.iconDanger { border: var(--rule-hair) solid var(--color-error); color: var(--color-error); }
+.iconButton:disabled { opacity: 0.4; cursor: default; }
+
+.photoStatus { margin: var(--space-2xs) 0 0 calc(32px + 56px + 2 * var(--space-xs)); }
+.photoStatus .smallButton { margin-top: var(--space-2xs); }
 
 .progress {
   width: 100%;
   height: 8px;
   accent-color: var(--color-accent);
-}
-
-.photoActions {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(var(--control-height), 1fr));
-  gap: var(--space-2xs);
-  margin: var(--space-xs) 0 0;
-}
-
-.photoActions button {
-  padding: var(--space-2xs) var(--space-2xs);
-  font-size: var(--text-sm);
-  overflow-wrap: anywhere;
 }
 
 .smallButton,
@@ -484,6 +526,10 @@ textarea.input {
     background: var(--color-accent-soft);
   }
 
+  .iconButton:not(:disabled):hover { background: var(--color-accent-soft); }
+  .iconDanger:hover { background: var(--color-error-soft); }
+  .dragHandle:not(:disabled):hover { color: var(--color-accent); background: var(--color-accent-soft); }
+
   :is(.smallDanger):not(:disabled, [aria-disabled="true"]):hover {
     background: var(--color-error-soft);
   }
@@ -517,6 +563,7 @@ textarea.input {
 }
 
 /* 사진을 추가하면 줄이 떠오르며 나타난다 */
-.photoRow { animation: rowIn var(--dur-long) var(--ease-out) both; }
+/* backwards: 끝난 뒤에는 transform을 잡고 있지 않아야 끌기 이동이 보인다. */
+.photoRow { animation: rowIn var(--dur-long) var(--ease-out) backwards; }
 @keyframes rowIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .photoRow { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .photoRow { animation: none; transition: none; } }

@@ -114,7 +114,7 @@ export function textForCopy(f: EditorFields): string {
   f.photos.forEach((p, i) => {
     if (p.caption) lines.push(`사진 ${i + 1} 설명: ${p.caption}`);
   });
-  lines.push("", "편지:", f.letter);
+  lines.push("", "전하고 싶은 마음:", f.letter);
   if (f.giftHint) lines.push("", `선물 힌트: ${f.giftHint}`);
   return lines.join("\n");
 }

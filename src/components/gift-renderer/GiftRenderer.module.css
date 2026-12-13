@@ -18,7 +18,6 @@
   outline: 3px solid var(--color-focus);
   outline-offset: var(--space-2xs);
 }
-.preview { margin: 0; padding: var(--space-sm) var(--space-md); text-align: center; color: var(--color-accent-ink); background: var(--color-accent); }
 .paper { position: relative; isolation: isolate; overflow: hidden; padding: clamp(var(--space-md), 4vw, var(--space-xl)); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-frame); box-shadow: var(--shadow-frame); }
 /* 표지: 밤하늘 카드. 글자는 하늘 위, 버튼은 눈 둔덕 위에 둔다 */
 .nightPaper { padding-block-end: 0; color: var(--color-night-ink); background: var(--color-night); border: 0; border-radius: var(--radius-frame); }
@@ -61,7 +60,6 @@
   text-align: center;
   padding-block: var(--space-lg);
 }
-.preview + .paper .cover { min-block-size: calc(100svh - 16rem); }
 .cover .primaryButton { justify-self: center; inline-size: min(100%, 16rem); min-block-size: var(--control-height-main); border-radius: var(--radius-pill); box-shadow: 0 10px 24px -12px var(--color-night); }
 .coverLand { flex: 1 0 auto; align-self: stretch; margin-inline: calc(-1 * clamp(var(--space-md), 4vw, var(--space-xl))); }
 .coverActions {
@@ -85,7 +83,6 @@
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @media (max-height: 37rem) {
   .cover { padding-block: var(--space-xs); }
-  .preview + .paper .cover { min-block-size: calc(100svh - 20rem); }
   .cover .title { margin-block: var(--space-xs); }
   .cover .sender { margin-bottom: var(--space-sm); }
   .giftBox { width: 3.5rem; height: 3.5rem; margin-block: 0; }
