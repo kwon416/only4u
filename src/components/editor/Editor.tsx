@@ -464,7 +464,6 @@ export function Editor({ initial, isAnonymous }: Props) {
             </p>
             <p className={styles.summaryLinks}>
               {initial.firstPublishedAt && <Link href={`/share/${giftId}`}>보낸 링크 다시 보기</Link>}
-              {isAnonymous && <Link href="/start">구글로 저장하기</Link>}
             </p>
           </div>
 
@@ -495,8 +494,8 @@ export function Editor({ initial, isAnonymous }: Props) {
           />
 
           <div className={styles.section}>
-            <TextField id="draft-letter" label="편지" value={fields.letter} onChange={setField("letter")}
-              max={LIMITS.letter.max} required multiline rows={10} />
+            <TextField id="draft-letter" label="전하고 싶은 마음" value={fields.letter} onChange={setField("letter")}
+              max={LIMITS.letter.max} required multiline rows={10} sectionLabel />
           </div>
 
           <section className={styles.section} aria-labelledby="hint-title">

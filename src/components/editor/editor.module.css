@@ -190,6 +190,9 @@
   font-weight: 600;
 }
 
+/* 제목(명조) 안의 (필수) 표시도 본문 고딕으로 맞춘다. */
+.sectionTitle .required, .sectionTitle .optional { font-family: var(--font-body); }
+
 .required {
   color: var(--color-accent);
   font-size: var(--text-sm);
@@ -298,27 +301,43 @@ textarea.input {
   margin: var(--space-sm) 0;
 }
 
+.photoListDragging { user-select: none; }
+
+.photoList { margin-bottom: 0; }
+
 .photoRow {
+  position: relative;
   border-top: var(--rule-hair) solid var(--color-rule);
-  padding: var(--space-xs) 0;
+  padding: var(--space-2xs) 0;
+  transition: transform var(--dur-micro) var(--ease-out);
 }
 
-.photoRow .field { margin: var(--space-xs) 0 0; }
+/* 끄는 줄은 손가락을 바로 따라간다. */
+.photoRowDragging {
+  z-index: 1;
+  transition: none;
+  background: var(--color-paper-2);
+  border-radius: var(--radius-control);
+  box-shadow: 0 8px 24px rgb(20 30 60 / 0.18);
+}
 
-.photoHead {
-  display: flex;
-  gap: var(--space-sm);
-  align-items: flex-start;
+.photoLine {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto auto;
+  gap: var(--space-xs);
+  align-items: center;
 }
 
 .thumb {
-  flex: 0 0 56px;
-  width: 56px;
-  height: 56px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
   display: grid;
   place-items: center;
   background: var(--color-paper-3);
-  border-radius: var(--radius-control);
+  border-radius: 8px;
   overflow: hidden;
 }
 
@@ -326,41 +345,98 @@ textarea.input {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  pointer-events: none;
 }
 
+.thumb:disabled { cursor: default; }
+/* 다시 골라야 하는 사진 칸은 테두리로 알려 준다. */
+.thumbAttention { outline: 2px dashed var(--color-error); outline-offset: -2px; }
+
 .thumbEmpty {
-  width: var(--space-lg);
-  height: var(--space-lg);
+  width: var(--space-md);
+  height: var(--space-md);
   color: var(--color-accent);
 }
 
-.photoInfo {
-  flex: 1;
-  min-width: 0;
+.photoCaption { min-width: 0; }
+.photoCaption .input { min-height: 40px; padding-block: var(--space-2xs); }
+
+.compactField { display: flex; flex-direction: column; margin: 0; }
+.compactField .input { order: 0; }
+.compactLabelRow { order: 1; display: flex; justify-content: flex-end; }
+.compactLabelRow .count, .compactLabelRow .countOver { font-size: var(--text-xs); }
+/* 얇은 줄을 위해 글자 수는 입력 중이거나 넘었을 때만 보인다. */
+.compactField:not(:focus-within) .compactLabelRow .count { display: none; }
+.compactField .fieldError { order: 2; }
+
+/* 작은 X. 보이는 크기는 작게, 누르는 영역은 36px로 둔다. */
+.removeX {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-muted);
+  cursor: pointer;
 }
 
-.photoTitle {
-  margin: 0;
-  font-weight: 600;
+.dragHandle {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-muted);
+  cursor: grab;
+  touch-action: none;
 }
+
+.dragHandle:disabled { opacity: 0.35; cursor: default; }
+.photoRowDragging .dragHandle { cursor: grabbing; color: var(--color-accent); }
+
+/* 사진 추가는 목록 마지막 줄처럼 붙인다. */
+.addPhoto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+  width: 100%;
+  min-height: var(--control-height);
+  margin-top: var(--space-xs);
+  border: var(--rule-hair) dashed var(--color-accent);
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.addPhotoAttached {
+  margin-top: 0;
+  border-width: var(--rule-hair) 0 0;
+  border-style: solid;
+  border-color: var(--color-rule);
+  border-radius: 0;
+  justify-content: flex-start;
+  padding-inline: var(--space-2xs);
+}
+
+.addPhoto:disabled { color: var(--color-muted); border-color: var(--color-rule); cursor: default; }
+
+.photoStatus { margin: var(--space-2xs) 0 var(--space-2xs) calc(44px + var(--space-xs)); }
+.photoStatus .smallButton { margin-top: var(--space-2xs); }
 
 .progress {
   width: 100%;
   height: 8px;
   accent-color: var(--color-accent);
-}
-
-.photoActions {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(var(--control-height), 1fr));
-  gap: var(--space-2xs);
-  margin: var(--space-xs) 0 0;
-}
-
-.photoActions button {
-  padding: var(--space-2xs) var(--space-2xs);
-  font-size: var(--text-sm);
-  overflow-wrap: anywhere;
 }
 
 .smallButton,
@@ -484,6 +560,10 @@ textarea.input {
     background: var(--color-accent-soft);
   }
 
+  .removeX:hover { color: var(--color-error); background: var(--color-error-soft); }
+  .addPhoto:not(:disabled):hover { background: var(--color-accent-soft); }
+  .dragHandle:not(:disabled):hover { color: var(--color-accent); background: var(--color-accent-soft); }
+
   :is(.smallDanger):not(:disabled, [aria-disabled="true"]):hover {
     background: var(--color-error-soft);
   }
@@ -517,6 +597,7 @@ textarea.input {
 }
 
 /* 사진을 추가하면 줄이 떠오르며 나타난다 */
-.photoRow { animation: rowIn var(--dur-long) var(--ease-out) both; }
+/* backwards: 끝난 뒤에는 transform을 잡고 있지 않아야 끌기 이동이 보인다. */
+.photoRow { animation: rowIn var(--dur-long) var(--ease-out) backwards; }
 @keyframes rowIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .photoRow { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .photoRow { animation: none; transition: none; } }

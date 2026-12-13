@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { loadSupabase, useWarmSupabase } from "@/lib/supabase/lazy-client";
 import styles from "./start.module.css";
 
 function useAction() {
+  useWarmSupabase();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   async function run(fn: () => Promise<string | null>) {
@@ -43,7 +44,7 @@ export function GoogleSignIn() {
         disabled={busy}
         onClick={() =>
           run(async () => {
-            const { error } = await createClient().auth.signInWithOAuth({
+            const { error } = await (await loadSupabase()).auth.signInWithOAuth({
               provider: "google",
               options: { redirectTo: callbackUrl() },
             });
@@ -68,7 +69,7 @@ export function AnonymousStart() {
         disabled={busy}
         onClick={() =>
           run(async () => {
-            const { error } = await createClient().auth.signInAnonymously();
+            const { error } = await (await loadSupabase()).auth.signInAnonymously();
             if (error) {
               return error.status === 429
                 ? "지금 시작하는 사람이 많아요. 잠시 후 다시 시도해 주세요."
@@ -92,7 +93,7 @@ export function SignOut({ isAnonymous }: { isAnonymous: boolean }) {
 
   const signOut = () =>
     run(async () => {
-      const { error } = await createClient().auth.signOut();
+      const { error } = await (await loadSupabase()).auth.signOut();
       if (error) return "로그아웃하지 못했어요. 다시 시도해 주세요.";
       window.location.replace("/start");
       return null;

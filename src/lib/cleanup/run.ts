@@ -1,6 +1,8 @@
 // 정리 작업 실행 순서. DB·저장소·인증 관리 호출은 주입받아 단위 테스트한다(서버 연결은 ./adapter.ts).
 // 로그·결과에는 개수만 남기고 ID·경로·내용은 남기지 않는다.
 
+import { thumbnailPath } from "../upload/paths.ts";
+
 export type Rpc = (fn: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: { code?: string } | null }>;
 
 export type CleanupPorts = {
@@ -96,7 +98,11 @@ export async function runCleanup(ports: CleanupPorts, options: CleanupOptions): 
       const deleted = await ports.rpc("delete_unused_assets", { p_asset_ids: candidates.map((c) => c.asset_id) });
       if (deleted.error) fail("delete_unused_assets", deleted.error);
       const gone = new Set(rows<{ asset_id: string }>(deleted.data).map((r) => r.asset_id));
-      const paths = candidates.filter((c) => gone.has(c.asset_id)).flatMap((c) => c.paths ?? []);
+      // 썸네일은 DB에 기록하지 않으므로 표시용 경로에서 만들어 함께 지운다.
+      const paths = candidates
+        .filter((c) => gone.has(c.asset_id))
+        .flatMap((c) => c.paths ?? [])
+        .flatMap((p) => (p.startsWith("display/") ? [p, thumbnailPath(p)] : [p]));
       report.unusedAssets = gone.size;
       // 실패해 남은 파일은 선물이 영구 삭제될 때 선물 폴더 단위로 지워진다.
       if (paths.length > 0 && !(await ports.removeFiles(paths))) report.unusedAssetFilesFailed = gone.size;

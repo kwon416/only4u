@@ -265,7 +265,6 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
 
   return (
     <section className={styles.renderer} aria-labelledby={titleId}>
-      {mode === "preview" && <p className={styles.preview}>미리보기: 아직 보내지 않았어요</p>}
       <div ref={scene.kind === "photo" ? photoPaperRef : undefined} className={scene.kind === "photo" ? `${styles.paper} ${styles.photoPaper}` : scene.kind === "cover" ? `${styles.paper} ${styles.nightPaper}` : scene.kind === "letter" ? `${styles.paper} ${styles.letterPaper}` : styles.paper}>
         {scene.kind === "cover" && <><WinterSky /><Snowfall density={0.7} /></>}
         <div ref={lightsRef} className={styles.lights} aria-hidden="true" />
