@@ -10,6 +10,7 @@ import { motion } from "motion/react";
 import { SnowToggle } from "@/components/winter/SnowToggle";
 import { WrapBackdrop, WrapGround } from "./wraps/WrapScene";
 import { Ending } from "./endings/Ending";
+import { wrapOrDefault } from "../../lib/draft/wrap";
 import styles from "./GiftRenderer.module.css";
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -110,7 +111,8 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const openAlert = useRef<HTMLParagraphElement>(null);
   const gift = "cover" in props ? (opening.status === "opened" ? opening.gift : undefined) : props.gift;
   const cover = "cover" in props ? props.cover : props.gift;
-  const wrap = gift?.wrap ?? cover.wrap;
+  // 응답에 포장이 빠져도(예: 배포 전후가 섞인 경우) 기본 포장으로 그린다.
+  const wrap = wrapOrDefault(gift?.wrap ?? cover.wrap);
   const scenes = gift ? getScenes(gift) : coverOnly;
   const [sceneKey, setSceneKey] = useState("cover");
   const currentIndex = Math.max(0, scenes.findIndex((scene) => scene.key === sceneKey));
