@@ -74,7 +74,14 @@ function PhotoRow(props: RowProps) {
   return (
     <li className={props.dragging ? `${styles.photoRow} ${styles.photoRowDragging}` : styles.photoRow} style={props.style} data-photo-row={item.id}>
       <div className={styles.photoLine}>
-        <div className={styles.thumb}>
+        {/* 사진 칸을 누르면 이 자리의 사진을 다른 사진으로 바꾼다. */}
+        <button
+          type="button"
+          className={pickAgain ? `${styles.thumb} ${styles.thumbAttention}` : styles.thumb}
+          disabled={busy}
+          aria-label={`${label} ${pickAgain ? "다시 고르기" : "다른 사진으로 바꾸기"}`}
+          onClick={() => replaceRef.current?.click()}
+        >
           {localFile ? <LocalThumbnail file={localFile} label={imageLabel} /> : item.assetId && !item.missing ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={ownerThumbnailUrl(item.assetId)} alt={imageLabel} width={item.width ?? undefined} height={item.height ?? undefined} draggable={false} />
@@ -83,7 +90,7 @@ function PhotoRow(props: RowProps) {
               <path d="M4 9h16v11H4zM3 6h18v3H3zM12 6v14M12 6H8.5A2 2 0 1 1 10 2.7L12 6Zm0 0h3.5A2 2 0 1 0 14 2.7L12 6Z" />
             </svg>
           )}
-        </div>
+        </button>
         <div className={styles.photoCaption}>
           <TextField
             id={`photo-caption-${item.id}`}
@@ -126,19 +133,20 @@ function PhotoRow(props: RowProps) {
         />
       </div>
 
-      {(status || busy || (item.missing && !item.upload) || failed || pickAgain) && (
+      {(status || busy || (item.missing && !item.upload) || failed) && (
         <div className={styles.photoStatus}>
           {status && <p className={styles.help}>{status}</p>}
           {busy && item.upload?.stage === "uploading" && (
             <progress className={styles.progress} max={1} value={item.upload.progress} aria-label={`${label} 올리는 중`} />
           )}
           {item.missing && !item.upload && (
-            <p className={styles.fieldError}>이 사진을 불러올 수 없어요. 사진을 다시 선택해 주세요.</p>
+            <p className={styles.fieldError}>이 사진을 불러올 수 없어요. 사진 칸을 눌러 다시 골라 주세요.</p>
           )}
           {failed && (
             <p className={styles.fieldError} role="alert">
               {failed.failure?.message ?? "사진을 올리지 못했어요."}
               {item.assetId ? " 기존 사진은 그대로 있어요." : ""}
+              {!canRetry ? " 사진 칸을 눌러 다시 골라 주세요." : ""}
             </p>
           )}
           {canRetry && (
@@ -146,11 +154,7 @@ function PhotoRow(props: RowProps) {
               다시 시도
             </button>
           )}
-          {pickAgain && (
-            <button type="button" className={styles.smallButton} aria-label={`${label} 다시 선택`} onClick={() => replaceRef.current?.click()}>
-              사진 다시 선택
-            </button>
-          )}
+
         </div>
       )}
     </li>

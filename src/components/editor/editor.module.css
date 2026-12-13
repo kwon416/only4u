@@ -331,6 +331,9 @@ textarea.input {
 .thumb {
   width: 44px;
   height: 44px;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
   display: grid;
   place-items: center;
   background: var(--color-paper-3);
@@ -344,6 +347,10 @@ textarea.input {
   object-fit: contain;
   pointer-events: none;
 }
+
+.thumb:disabled { cursor: default; }
+/* 다시 골라야 하는 사진 칸은 테두리로 알려 준다. */
+.thumbAttention { outline: 2px dashed var(--color-error); outline-offset: -2px; }
 
 .thumbEmpty {
   width: var(--space-md);
