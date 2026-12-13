@@ -464,7 +464,7 @@ export function Editor({ initial, isAnonymous }: Props) {
             </p>
             <p className={styles.summaryLinks}>
               {initial.firstPublishedAt && <Link href={`/share/${giftId}`}>보낸 링크 다시 보기</Link>}
-              {isAnonymous && <Link href="/start">구글 계정 연결하기</Link>}
+              {isAnonymous && <Link href="/start">구글로 저장하기</Link>}
             </p>
           </div>
 

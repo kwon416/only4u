@@ -159,7 +159,7 @@ export function MyGiftList({ gifts, isAnonymous }: { gifts: MyGift[]; isAnonymou
     <section aria-label="선물 목록">
       {visible.length > 0 && (canCreate ? <NewGiftButton /> : (
         <p className={styles.notice}>
-          로그인 없이는 선물을 하나만 만들 수 있어요. 더 만들려면 <Link href="/start">구글 계정을 연결</Link>해 주세요.
+          로그인 없이는 선물을 하나만 만들 수 있어요. 더 만들려면 <Link href="/start">구글로 저장</Link>해 주세요.
         </p>
       ))}
       {message && (

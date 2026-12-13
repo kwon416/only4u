@@ -33,12 +33,6 @@ function ErrorText({ message }: { message: string | null }) {
 
 const callbackUrl = () => `${window.location.origin}/auth/callback`;
 
-function markGoogleLink(linking: boolean) {
-  const secure = window.location.protocol === "https:" ? "; Secure" : "";
-  // 기존에 허용된 콜백 주소를 그대로 사용하면서 계정 연결의 복귀 경로를 전달한다.
-  document.cookie = `only4u-google-link=1; Path=/auth/callback; SameSite=Lax; Max-Age=${linking ? 3600 : 0}${secure}`;
-}
-
 export function GoogleSignIn() {
   const { busy, message, run } = useAction();
   return (
@@ -49,7 +43,6 @@ export function GoogleSignIn() {
         disabled={busy}
         onClick={() =>
           run(async () => {
-            markGoogleLink(false);
             const { error } = await createClient().auth.signInWithOAuth({
               provider: "google",
               options: { redirectTo: callbackUrl() },
@@ -60,39 +53,6 @@ export function GoogleSignIn() {
       >
         {busy ? "구글로 이동하는 중…" : "구글로 시작하기"}
       </button>
-      <ErrorText message={message} />
-    </>
-  );
-}
-
-export function GoogleLink() {
-  const { busy, message, run } = useAction();
-  return (
-    <>
-      <button
-        type="button"
-        className={styles.primaryButton}
-        disabled={busy}
-        onClick={() =>
-          run(async () => {
-            markGoogleLink(true);
-            let redirecting = false;
-            try {
-              const { data, error } = await createClient().auth.linkIdentity({
-                provider: "google",
-                options: { redirectTo: callbackUrl() },
-              });
-              redirecting = !error && Boolean(data?.url);
-              return redirecting ? null : "구글 계정을 연결하지 못했어요. 잠시 후 다시 시도해 주세요.";
-            } finally {
-              if (!redirecting) markGoogleLink(false);
-            }
-          })
-        }
-      >
-        {busy ? "구글로 이동하는 중…" : "구글 계정 연결하기"}
-      </button>
-      <p className={styles.muted}>만든 선물을 구글 계정으로 옮겨요. 만료일은 그대로예요.</p>
       <ErrorText message={message} />
     </>
   );
