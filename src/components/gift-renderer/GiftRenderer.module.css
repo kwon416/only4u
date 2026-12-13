@@ -12,6 +12,28 @@
   overflow-wrap: anywhere;
 }
 
+/* 선물 포장별 색. 표지·띠·버튼이 쓰는 토큰을 포장마다 바꿔 끼운다(snow-night는 기본 토큰 그대로). */
+.renderer {
+  --wrap-red: var(--color-ornament-red); --wrap-red-dark: var(--color-berry); --wrap-pine: var(--color-accent);
+  --wrap-fire: #e0793a; --wrap-brick: #7a3b2e; --wrap-wood: #5a3524; --wrap-soot: #1c0f0b;
+}
+.renderer[data-wrap="red-ribbon"] {
+  --color-night: #f8efe2; --color-night-2: #f1e2cc; --color-night-3: #ead7c0;
+  --color-night-ink: #3b1f1c; --color-night-muted: #6e4a40;
+  --color-snow: #f4e7d6; --color-snow-2: #ead7c0;
+  --color-accent: #a3262e; --color-accent-hover: #8a1f27; --color-accent-soft: #f6e3df; --color-focus: #a3262e;
+  --wrap-red: #b3283a; --wrap-red-dark: #861b2a; --wrap-pine: #2f6b4f;
+}
+.renderer[data-wrap="red-ribbon"] canvas { color: var(--color-gold); }
+.renderer[data-wrap="fireplace"] {
+  --color-night: #2b1712; --color-night-2: #4a2419; --color-night-3: #5e2f20;
+  --color-night-ink: #fdf2e4; --color-night-muted: #ecd3bb;
+  --color-snow: #efe0cc; --color-snow-2: #e2cdb4;
+  --color-accent: #9c3b22; --color-accent-hover: #823019; --color-accent-soft: #f6e6da; --color-focus: #9c3b22;
+  --wrap-pine: #3d6b4a;
+}
+.renderer[data-wrap="fireplace"] canvas { color: #ffd9a8; }
+
 .renderer *, .renderer *::before, .renderer *::after { box-sizing: border-box; }
 .renderer button, .renderer a { -webkit-tap-highlight-color: transparent; }
 .renderer :focus-visible {

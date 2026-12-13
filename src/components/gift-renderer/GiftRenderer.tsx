@@ -7,9 +7,8 @@ import { getPhotoAlt, getScenes, type Scene } from "./scenes";
 import { canAutoAdvance } from "./story";
 import { StoryProgress, StoryTapZone, usePageHidden, useReducedMotion } from "./StoryPhotos";
 import { motion } from "motion/react";
-import { Snowfall } from "@/components/winter/Snowfall";
 import { SnowToggle } from "@/components/winter/SnowToggle";
-import { WinterLand, WinterSky } from "@/components/winter/WinterScene";
+import { WrapBackdrop, WrapGround } from "./wraps/WrapScene";
 import styles from "./GiftRenderer.module.css";
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -137,6 +136,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const openAlert = useRef<HTMLParagraphElement>(null);
   const gift = "cover" in props ? (opening.status === "opened" ? opening.gift : undefined) : props.gift;
   const cover = "cover" in props ? props.cover : props.gift;
+  const wrap = gift?.wrap ?? cover.wrap;
   const scenes = gift ? getScenes(gift) : coverOnly;
   const [sceneKey, setSceneKey] = useState("cover");
   const currentIndex = Math.max(0, scenes.findIndex((scene) => scene.key === sceneKey));
@@ -300,13 +300,13 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const failure = opening.status === "failed" ? opening : null;
 
   return (
-    <section className={styles.renderer} aria-labelledby={titleId} onKeyDown={onStoryKey}>
+    <section className={styles.renderer} data-wrap={wrap} aria-labelledby={titleId} onKeyDown={onStoryKey}>
       <div ref={scene.kind === "photo" ? photoPaperRef : undefined} className={scene.kind === "photo" ? `${styles.paper} ${styles.photoPaper}` : scene.kind === "cover" ? `${styles.paper} ${styles.nightPaper}` : scene.kind === "letter" ? `${styles.paper} ${styles.letterPaper}` : styles.paper}>
-        {scene.kind === "cover" && <><WinterSky /><Snowfall density={0.7} /></>}
+        {scene.kind === "cover" && <WrapBackdrop wrap={wrap} variant="cover" />}
         <div ref={lightsRef} className={styles.lights} aria-hidden="true" />
         <header className={scene.kind === "cover" ? styles.header : `${styles.header} ${styles.nightHeader}`}>
           {/* 연 뒤에도 표지의 밤하늘을 위쪽 띠로 이어 같은 선물 안에 있다는 느낌을 준다 */}
-          {scene.kind !== "cover" && <WinterSky />}
+          {scene.kind !== "cover" && <WrapBackdrop wrap={wrap} variant="band" />}
           <span className={styles.brand}>only4u</span>
           {scene.kind === "photo" && (
             <StoryProgress total={photoCount} current={scene.index} playing={storyPlaying}
@@ -325,7 +325,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
           <h2 id={titleId} ref={titleRef} tabIndex={-1} className={styles.title}>{title}</h2>
           {scene.kind === "cover" && <>
             <p className={styles.sender}>보내는 사람: {sender}</p>
-            <WinterLand className={styles.coverLand} />
+            <WrapGround wrap={wrap} className={styles.coverLand} />
             <div className={styles.coverActions}>
               {failure && <p className={styles.openError} ref={openAlert} tabIndex={-1} role="alert">{failure.message}</p>}
               <div className={styles.coverButtons}>
