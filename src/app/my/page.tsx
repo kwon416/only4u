@@ -44,7 +44,6 @@ export default async function MyGiftsPage() {
   return (
     <WinterPage>
       <main className={styles.main}>
-        <Link className={styles.wordmark} href="/">only4u</Link>
         <h1 className={styles.title}>내 선물</h1>
 
         <MyGiftList gifts={gifts} isAnonymous={user.isAnonymous} />

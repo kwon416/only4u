@@ -27,6 +27,8 @@
   margin: 0 0 var(--space-xs);
 }
 
+.cardText { margin: 0 0 var(--space-md); }
+
 .notes {
   padding-left: calc(var(--space-md) + var(--space-2xs));
   margin: var(--space-xs) 0 var(--space-md);
