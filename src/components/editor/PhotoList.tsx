@@ -74,21 +74,6 @@ function PhotoRow(props: RowProps) {
   return (
     <li className={props.dragging ? `${styles.photoRow} ${styles.photoRowDragging}` : styles.photoRow} style={props.style} data-photo-row={item.id}>
       <div className={styles.photoLine}>
-        <button
-          type="button"
-          className={styles.dragHandle}
-          data-handle={item.id}
-          disabled={total < 2}
-          aria-label={`${label} 순서 바꾸기. 끌어서 옮기거나 위아래 화살표 키로 옮겨요`}
-          onPointerDown={(e) => props.onHandleDown(e, item.id, index)}
-          onKeyDown={(e) => props.onHandleKey(e, item.id, index)}
-        >
-          <svg aria-hidden="true" viewBox="0 0 12 20" width="12" height="20" fill="currentColor">
-            <circle cx="3" cy="4" r="1.6" /><circle cx="9" cy="4" r="1.6" />
-            <circle cx="3" cy="10" r="1.6" /><circle cx="9" cy="10" r="1.6" />
-            <circle cx="3" cy="16" r="1.6" /><circle cx="9" cy="16" r="1.6" />
-          </svg>
-        </button>
         <div className={styles.thumb}>
           {localFile ? <LocalThumbnail file={localFile} label={imageLabel} /> : item.assetId && !item.missing ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -106,38 +91,42 @@ function PhotoRow(props: RowProps) {
             value={item.caption}
             max={LIMITS.caption.max}
             onChange={(v) => props.onCaption(item.id, v)}
-            placeholder={`${label} 설명 (선택)`}
-            multiline
-            rows={2}
+            placeholder="설명 (선택)"
             compact
           />
         </div>
-        <div className={styles.photoActions}>
-          <button type="button" className={styles.iconButton} disabled={busy} aria-label={`${label} ${pickAgain ? "다시 선택" : "바꾸기"}`} title={pickAgain ? "다시 선택" : "바꾸기"} onClick={() => replaceRef.current?.click()}>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-              <path d="M20 11a8 8 0 0 0-14.5-4.5M4 4v3h3M4 13a8 8 0 0 0 14.5 4.5M20 20v-3h-3" />
-            </svg>
-          </button>
-          <button type="button" className={styles.iconDanger} id={`remove-photo-${item.id}`} aria-label={`${label} 빼기`} title="빼기" onClick={() => props.onRemove(item.id)}>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
-          </button>
-          <input
-            ref={replaceRef}
-            type="file"
-            accept={PHOTO_ACCEPT}
-            hidden
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              e.target.value = "";
-              if (file) props.onReplace(item.id, file);
-            }}
-          />
-        </div>
+        <button type="button" className={styles.removeX} id={`remove-photo-${item.id}`} aria-label={`${label} 빼기`} title="빼기" onClick={() => props.onRemove(item.id)}>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          className={styles.dragHandle}
+          data-handle={item.id}
+          disabled={total < 2}
+          aria-label={`${label} 순서 바꾸기. 끌어서 옮기거나 위아래 화살표 키로 옮겨요`}
+          onPointerDown={(e) => props.onHandleDown(e, item.id, index)}
+          onKeyDown={(e) => props.onHandleKey(e, item.id, index)}
+        >
+          <svg aria-hidden="true" viewBox="0 0 16 12" width="16" height="12" fill="currentColor">
+            <rect x="0" y="0" width="16" height="2" rx="1" /><rect x="0" y="5" width="16" height="2" rx="1" /><rect x="0" y="10" width="16" height="2" rx="1" />
+          </svg>
+        </button>
+        <input
+          ref={replaceRef}
+          type="file"
+          accept={PHOTO_ACCEPT}
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (file) props.onReplace(item.id, file);
+          }}
+        />
       </div>
 
-      {(status || busy || (item.missing && !item.upload) || failed) && (
+      {(status || busy || (item.missing && !item.upload) || failed || pickAgain) && (
         <div className={styles.photoStatus}>
           {status && <p className={styles.help}>{status}</p>}
           {busy && item.upload?.stage === "uploading" && (
@@ -155,6 +144,11 @@ function PhotoRow(props: RowProps) {
           {canRetry && (
             <button type="button" className={styles.smallButton} onClick={() => props.onRetry(item.id)}>
               다시 시도
+            </button>
+          )}
+          {pickAgain && (
+            <button type="button" className={styles.smallButton} aria-label={`${label} 다시 선택`} onClick={() => replaceRef.current?.click()}>
+              사진 다시 선택
             </button>
           )}
         </div>
@@ -249,7 +243,7 @@ export function PhotoList(props: Props) {
         </span>
       </div>
       <p className={styles.help}>
-        JPG·PNG·WebP, 장당 15MB까지. 위치 정보는 지우고 저장해요. 왼쪽 손잡이를 끌어 순서를 바꿔요.
+        JPG·PNG·WebP, 장당 15MB까지. 위치 정보는 지우고 저장해요. 오른쪽 손잡이를 끌어 순서를 바꿔요.
       </p>
 
       <p className={styles.srOnly} aria-live="polite">{announce}</p>
@@ -289,12 +283,12 @@ export function PhotoList(props: Props) {
 
       <button
         type="button"
-        className={styles.secondaryButton}
+        className={photos.length > 0 ? `${styles.addPhoto} ${styles.addPhotoAttached}` : styles.addPhoto}
         id="add-photos"
         disabled={slots <= 0}
         onClick={() => addRef.current?.click()}
       >
-        {slots > 0 ? "사진 추가" : "사진은 6장까지 넣을 수 있어요"}
+        {slots > 0 ? <><span aria-hidden="true">＋</span> 사진 추가</> : `사진은 ${LIMITS.photos.max}장까지 넣을 수 있어요`}
       </button>
       <input
         ref={addRef}
