@@ -4,6 +4,7 @@ import {
   draftFromFields,
   fieldsFromDraft,
   movePhoto,
+  needsPhotoConsent,
   remainingPhotoSlots,
   renderGiftFromFields,
   textForCopy,
@@ -109,4 +110,11 @@ test("포장은 초안 → 화면 → 초안·렌더러로 그대로 이어진�
   assert.equal(f.wrap, "fireplace");
   assert.equal(draftFromFields(f).wrap, "fireplace");
   assert.equal(renderGiftFromFields(f, (id) => id).wrap, "fireplace");
+});
+
+test("사진 사용 동의: 첫 발행이거나 공개본에 없던 사진이 있을 때만 다시 묻는다", () => {
+  assert.equal(needsPhotoConsent(["a"], []), true);
+  assert.equal(needsPhotoConsent(["a", "b"], ["a", "b", "c"]), false);
+  assert.equal(needsPhotoConsent(["a", "d"], ["a", "b"]), true);
+  assert.equal(needsPhotoConsent([], ["a"]), false);
 });

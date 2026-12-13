@@ -18,6 +18,7 @@ import {
   draftFromFields,
   fieldsFromDraft,
   movePhoto,
+  needsPhotoConsent,
   remainingPhotoSlots,
   renderGiftFromFields,
   sessionBytes,
@@ -28,6 +29,7 @@ import {
 } from "./model";
 import { PhotoList } from "./PhotoList";
 import { PublishPanel } from "./PublishPanel";
+import { WrapPicker } from "./WrapPicker";
 import { TextField } from "./TextField";
 import styles from "./editor.module.css";
 
@@ -498,21 +500,20 @@ export function Editor({ initial, isAnonymous }: Props) {
               max={LIMITS.letter.max} required multiline rows={10} sectionLabel />
           </div>
 
-          <section className={styles.section} aria-labelledby="hint-title">
-            <h2 id="hint-title" className={styles.sectionTitle}>
-              실물 선물 힌트
-            </h2>
+          <div className={styles.section}>
             <TextField
               id="draft-giftHint"
-              label="선물 힌트"
+              label="하나 더 전하는 말"
               value={fields.giftHint}
               onChange={setField("giftHint")}
               max={LIMITS.giftHint.max}
               multiline
               rows={3}
-              help="비워 두면 생략돼요. 주소나 비밀번호는 적지 마세요."
+              sectionLabel
+              placeholder="예: 25일에 케이크 들고 갈게"
+              help="선물 마지막 장면에 보여요. 주소나 비밀번호는 적지 마세요."
             />
-          </section>
+          </div>
 
           <button type="button" className={styles.primaryButton} onClick={previewForPublish}>
             미리보기 보고 발행하기
@@ -520,6 +521,7 @@ export function Editor({ initial, isAnonymous }: Props) {
         </form>
       ) : (
         <section ref={previewRef} className={styles.previewArea} aria-label="미리보기">
+          <WrapPicker value={fields.wrap} onChange={(wrap) => setFields((f) => ({ ...f, wrap }))} />
           <GiftRenderer key={rendererKey} gift={previewGift} mode="preview" />
           <PublishPanel
             giftId={giftId}
@@ -531,6 +533,7 @@ export function Editor({ initial, isAnonymous }: Props) {
             publishing={publishing}
             error={publishError}
             onPublish={publish}
+            needsConsent={needsPhotoConsent(fields.photos.flatMap((p) => (p.assetId ? [p.assetId] : [])), initial.publishedAssetIds)}
           />
           <button type="button" className={styles.secondaryButton} onClick={() => setView("edit")}>
             작성으로 돌아가기

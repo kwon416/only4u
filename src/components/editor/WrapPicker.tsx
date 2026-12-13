@@ -1,0 +1,28 @@
+"use client";
+
+import { WRAP_IDS, type WrapId } from "@/lib/draft/wrap";
+import styles from "./editor.module.css";
+
+// 미리보기 위의 선물 포장 고르기. 고르면 바로 미리보기가 바뀌고 자동 저장된다.
+const WRAP_LABELS: Record<WrapId, string> = {
+  "snow-night": "눈 내리는 밤",
+  "red-ribbon": "빨간 리본",
+  fireplace: "따뜻한 벽난로",
+};
+
+export function WrapPicker({ value, onChange }: { value: WrapId; onChange: (wrap: WrapId) => void }) {
+  return (
+    <fieldset className={styles.wrapPicker}>
+      <legend className={styles.wrapLegend}>선물 포장</legend>
+      <div className={styles.wrapOptions}>
+        {WRAP_IDS.map((id) => (
+          <label key={id} className={styles.wrapOption} data-wrap={id}>
+            <input type="radio" name="gift-wrap" value={id} checked={value === id} onChange={() => onChange(id)} />
+            <span className={styles.wrapSwatch} aria-hidden="true" />
+            <span>{WRAP_LABELS[id]}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}

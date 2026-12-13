@@ -123,3 +123,13 @@ export function textForCopy(f: EditorFields): string {
   if (f.giftHint) lines.push("", `하나 더 전하는 말: ${f.giftHint}`);
   return lines.join("\n");
 }
+
+/**
+ * 발행 전에 사진 사용 동의를 받아야 하는지. 첫 발행(공개본 없음)이거나,
+ * 지금 초안에 공개본에 없던 사진이 하나라도 있으면 다시 묻는다.
+ */
+export function needsPhotoConsent(currentAssetIds: string[], publishedAssetIds: string[]): boolean {
+  if (publishedAssetIds.length === 0) return true;
+  const published = new Set(publishedAssetIds);
+  return currentAssetIds.some((id) => !published.has(id));
+}
