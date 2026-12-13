@@ -258,7 +258,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const sender = <span className={mode === "preview" && !cover.senderName ? styles.placeholder : undefined}>{senderName}</span>;
   const title = scene.kind === "cover" ? <>{recipient}에게 온 크리스마스 선물</>
     : scene.kind === "photo" ? `사진 ${scene.index + 1} / ${gift?.photos.length}`
-      : scene.kind === "letter" ? <>{sender}의 편지</> : "선물 힌트";
+      : scene.kind === "letter" ? <>{sender}의 편지</> : "메리 크리스마스";
   const isLast = scene.kind !== "cover" && currentIndex === scenes.length - 1;
   const isOpening = opening.status === "loading";
   const failure = opening.status === "failed" ? opening : null;
@@ -305,7 +305,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
               <p className={styles.letterBody}>{gift.letter}</p>
             </div>
           )}
-          {gift && scene.kind === "hint" && <Hint text={gift.giftHint} />}
+          {gift && scene.kind === "ending" && gift.giftHint && <Hint text={gift.giftHint} />}
           {isLast && <p className={styles.farewell}>메리 크리스마스, {recipient}</p>}
         </div>
         {scene.kind !== "cover" && <nav className={styles.navigation} aria-label="선물 장면 이동">
