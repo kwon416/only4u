@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Snowfall } from "./Snowfall";
 import { WinterLand, WinterSky } from "./WinterScene";
 import styles from "./winter.module.css";
@@ -15,12 +16,15 @@ export function WinterBand() {
 
 /**
  * 소개 화면을 뺀 앱 화면 공통 틀: 겨울 밤 머리띠 + 그 위로 올라오는 종이 시트.
- * 시트 안 첫 줄 요소들은 차례로 떠오른다(동작 줄이기에서는 바로 보임).
+ * 머리띠 왼쪽 위의 only4u 로고가 모든 앱 화면에서 같은 자리의 소개 화면 링크다.
  */
 export function WinterPage({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <WinterBand />
+      <header className={styles.bandHeader}>
+        <WinterBand />
+        <Link className={styles.bandLogo} href="/" prefetch={false}>only4u</Link>
+      </header>
       <div className={styles.sheet}>{children}</div>
     </>
   );

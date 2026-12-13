@@ -31,7 +31,7 @@
   --color-berry: #9d303c; --color-ornament: #a77a37; --color-gold: #d8af57; --color-gold-2: #e3be70; --color-glow: #e6bd6b66;
 
   /* 글꼴: 제목은 명조, 본문은 시스템 고딕, 로고는 세리프 */
-  --font-display: "Batang", "AppleMyungjo", Georgia, ui-serif, serif;
+  --font-display: var(--font-gowun-batang), "AppleMyungjo", "Batang", Georgia, ui-serif, serif;
   --font-body: system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", ui-sans-serif, sans-serif;
   --font-brand: Georgia, ui-serif, serif;
   --font-outlier: var(--font-body);

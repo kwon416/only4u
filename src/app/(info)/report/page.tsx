@@ -9,7 +9,6 @@ export default function ReportPage() {
   return (
     <WinterPage>
       <main className={styles.guide}>
-        <Link className={styles.back} href="/">only4u 홈</Link>
         <h1>신고·노출 중지 요청</h1>
         <p>동의 없이 올라온 사진이나 개인정보 등 내려야 할 선물이 있다면 운영자에게 노출 중지를 요청할 수 있어요.</p>
         <section aria-labelledby="request">

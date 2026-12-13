@@ -140,7 +140,8 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   // 편집 중 선택한 사진/힌트가 사라지면 표지로 확정한다. 같은 항목을 복원해도 자동 개봉하지 않는다.
   if (sceneKey !== scene.key) setSceneKey(scene.key);
   const [hasNavigated, setHasNavigated] = useState(false);
-  const announcement = gift && hasNavigated ? `전체 ${scenes.length}장면 중 ${currentIndex + 1}번째 장면` : "";
+  // 표지를 뺀 차례(사진·편지·힌트)만 센다. 화면의 점 표시와 같은 기준이다.
+  const announcement = gift && hasNavigated && currentIndex > 0 ? `${scenes.length - 1}개 중 ${currentIndex}번째` : "";
   const titleRef = useRef<HTMLHeadingElement>(null);
   const photoPaperRef = useRef<HTMLDivElement>(null);
   const lightsRef = useRef<HTMLDivElement>(null);
@@ -256,7 +257,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const recipient = <span className={mode === "preview" && !cover.recipientName ? styles.placeholder : undefined}>{recipientName}</span>;
   const sender = <span className={mode === "preview" && !cover.senderName ? styles.placeholder : undefined}>{senderName}</span>;
   const title = scene.kind === "cover" ? <>{recipient}에게 온 크리스마스 선물</>
-    : scene.kind === "photo" ? `사진 ${scene.index + 1}/${gift?.photos.length}`
+    : scene.kind === "photo" ? `사진 ${scene.index + 1} / ${gift?.photos.length}`
       : scene.kind === "letter" ? <>{sender}의 편지</> : "선물 힌트";
   const isLast = scene.kind !== "cover" && currentIndex === scenes.length - 1;
   const isOpening = opening.status === "loading";
@@ -265,12 +266,18 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   return (
     <section className={styles.renderer} aria-labelledby={titleId}>
       {mode === "preview" && <p className={styles.preview}>미리보기: 아직 보내지 않았어요</p>}
-      <div ref={scene.kind === "photo" ? photoPaperRef : undefined} className={scene.kind === "photo" ? `${styles.paper} ${styles.photoPaper}` : scene.kind === "cover" ? `${styles.paper} ${styles.nightPaper}` : styles.paper}>
+      <div ref={scene.kind === "photo" ? photoPaperRef : undefined} className={scene.kind === "photo" ? `${styles.paper} ${styles.photoPaper}` : scene.kind === "cover" ? `${styles.paper} ${styles.nightPaper}` : scene.kind === "letter" ? `${styles.paper} ${styles.letterPaper}` : styles.paper}>
         {scene.kind === "cover" && <><WinterSky /><Snowfall density={0.7} /></>}
         <div ref={lightsRef} className={styles.lights} aria-hidden="true" />
-        <header className={styles.header}>
+        <header className={scene.kind === "cover" ? styles.header : `${styles.header} ${styles.nightHeader}`}>
+          {/* 연 뒤에도 표지의 밤하늘을 위쪽 띠로 이어 같은 선물 안에 있다는 느낌을 준다 */}
+          {scene.kind !== "cover" && <WinterSky />}
           <span className={styles.brand}>only4u</span>
-          {scene.kind !== "cover" && <span className={styles.progress} aria-hidden="true">{currentIndex + 1} / {scenes.length} 장면</span>}
+          {scene.kind !== "cover" && (
+            <span className={styles.progress} aria-hidden="true">
+              {scenes.slice(1).map((entry, i) => <i key={entry.key} className={i + 1 === currentIndex ? styles.current : i + 1 < currentIndex ? styles.seen : undefined} />)}
+            </span>
+          )}
         </header>
         <div key={scene.key} className={scene.kind === "cover" ? styles.cover : styles.scene}>
           {scene.kind === "cover" && <GiftBox lidRef={lidRef} />}
@@ -295,9 +302,8 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
           {gift && scene.kind === "photo" && <Photo key={`${scene.photo.id}:${scene.photo.src}`} photo={scene.photo} index={scene.index} total={gift.photos.length} />}
           {gift && scene.kind === "letter" && (
             <div className={styles.letter}>
-              <p className={styles.salutation}>{recipient}에게</p>
+              {/* 받는 사람·보내는 사람은 표지와 제목에 이미 있다. 편지에는 직접 쓴 글만 둔다. */}
               <p className={styles.letterBody}>{gift.letter}</p>
-              <p className={styles.signature}>from. {sender}</p>
             </div>
           )}
           {gift && scene.kind === "hint" && <Hint text={gift.giftHint} />}

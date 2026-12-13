@@ -5,6 +5,8 @@ import type { RenderGift } from "@/components/gift-renderer/types";
 import { Snowfall } from "@/components/winter/Snowfall";
 import { SnowToggle } from "@/components/winter/SnowToggle";
 import { WinterLand, WinterSky } from "@/components/winter/WinterScene";
+import { HomeTopLink } from "./HomeTopLink";
+import { StartGiftButton } from "./StartGiftButton";
 import styles from "./(info)/info.module.css";
 
 const description = "사진과 편지로 크리스마스 선물 페이지를 만들고 링크로 한 사람에게 전해요.";
@@ -34,6 +36,7 @@ export default function Home() {
         <Snowfall />
         <div className={styles.heroTop}>
           <span className={styles.wordmark}>only4u</span>
+          <HomeTopLink className={styles.topLink} />
         </div>
         <div className={styles.heroCopy}>
           <h1 id="hero-heading">크리스마스 마음을<br /> 한 사람에게</h1>
@@ -42,9 +45,8 @@ export default function Home() {
         <WinterLand className={styles.heroLand} />
         <div className={styles.heroActions}>
           <span />
-          {/* 로그인 여부와 관계없이 /my로 보낸다. 로그인하지 않았으면 /my가 /start로 안내한다.
-              덕분에 이 화면은 로그인 확인 없이 정적으로 만들어 바로 전달된다. */}
-          <Link className={styles.cta} href="/my" prefetch={false}>선물 만들기</Link>
+          {/* 로그인 확인은 브라우저에서 한다. 덕분에 이 화면은 정적으로 만들어 바로 전달된다. */}
+          <StartGiftButton />
           <SnowToggle />
         </div>
       </section>
@@ -64,7 +66,7 @@ export default function Home() {
           </section>
           <section className={styles.retention} aria-labelledby="retention-heading">
             <h2 id="retention-heading">보관 기간</h2>
-            <p>발행 후 구글 로그인은 30일, 로그인 없이는 7일 동안 열리고 그 뒤 자동으로 지워져요.</p>
+            <p>로그인 없이 만든 링크는 7일, 구글로 저장하면 30일 동안 열리고 그 뒤 자동으로 지워져요.</p>
           </section>
         </div>
         <footer className={styles.footer} role="contentinfo">
