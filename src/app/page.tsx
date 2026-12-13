@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getCurrentUser } from "@/lib/auth/current-user";
 import { GiftRenderer } from "@/components/gift-renderer/GiftRenderer";
 import type { RenderGift } from "@/components/gift-renderer/types";
 import { Snowfall } from "@/components/winter/Snowfall";
 import { SnowToggle } from "@/components/winter/SnowToggle";
 import { WinterLand, WinterSky } from "@/components/winter/WinterScene";
+import { HomeTopLink } from "./HomeTopLink";
 import { StartGiftButton } from "./StartGiftButton";
 import styles from "./(info)/info.module.css";
 
@@ -29,8 +29,7 @@ const sampleGift: RenderGift = {
   wrap: "snow-night",
 };
 
-export default async function Home() {
-  const user = await getCurrentUser();
+export default function Home() {
   return (
     <main className={styles.homePage}>
       <section className={styles.hero} aria-labelledby="hero-heading">
@@ -38,7 +37,7 @@ export default async function Home() {
         <Snowfall />
         <div className={styles.heroTop}>
           <span className={styles.wordmark}>only4u</span>
-          <Link className={styles.topLink} href={user ? "/my" : "/start"} prefetch={false}>{user ? "내 선물" : "로그인"}</Link>
+          <HomeTopLink className={styles.topLink} />
         </div>
         <div className={styles.heroCopy}>
           <h1 id="hero-heading">크리스마스 마음을<br /> 한 사람에게</h1>
@@ -47,7 +46,8 @@ export default async function Home() {
         <WinterLand className={styles.heroLand} />
         <div className={styles.heroActions}>
           <span />
-          {user ? <Link className={styles.cta} href="/my" prefetch={false}>선물 만들기</Link> : <StartGiftButton />}
+          {/* 로그인 확인은 브라우저에서 한다. 덕분에 이 화면은 정적으로 만들어 바로 전달된다. */}
+          <StartGiftButton />
           <SnowToggle />
         </div>
       </section>

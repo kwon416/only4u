@@ -38,7 +38,7 @@ test("필수값 누락을 필드별로 알린다", () => {
     { path: "recipientName", message: "받는 사람 별명을 입력해 주세요." },
     { path: "senderName", message: "보내는 사람 별명을 입력해 주세요." },
     { path: "photos", message: "사진을 1장 이상 넣어 주세요." },
-    { path: "letter", message: "편지를 입력해 주세요." },
+    { path: "letter", message: "전하고 싶은 마음을 입력해 주세요." },
   ]);
 });
 

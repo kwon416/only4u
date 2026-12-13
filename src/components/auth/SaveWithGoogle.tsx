@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { loadSupabase, useWarmSupabase } from "@/lib/supabase/lazy-client";
 
 type Props = {
   /** 저장(구글 로그인)이 끝난 뒤 돌아올 같은 사이트 경로 */
@@ -16,6 +16,7 @@ type Props = {
 export function SaveWithGoogle({ next, buttonClassName, errorClassName, label = "구글로 저장하기" }: Props) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  useWarmSupabase();
 
   const save = async () => {
     if (busy) return;
@@ -37,7 +38,7 @@ export function SaveWithGoogle({ next, buttonClassName, errorClassName, label = 
         window.location.reload();
         return;
       }
-      const { error } = await createClient().auth.signInWithOAuth({
+      const { error } = await (await loadSupabase()).auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo: `${window.location.origin}/auth/callback` },
       });

@@ -1,8 +1,8 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { processPhoto } from "@/lib/media/process";
+import { makeThumbnail, processPhoto } from "@/lib/media/process";
 import { PHOTO_FILE } from "@/lib/draft/limits";
-import { displayPath, PHOTO_BUCKET } from "./paths";
+import { displayPath, PHOTO_BUCKET, thumbnailPath } from "./paths";
 import type { PhotoFailureCode } from "./messages";
 
 // 업로드된 원본 한 장을 처리한다.
@@ -81,6 +81,18 @@ export async function processUploadedAsset(ownerId: string, assetId: string): Pr
     console.error("[process_asset] display upload failed");
     return reject("server_error");
   }
+  // 썸네일은 없어도 편집기가 표시용 사진으로 대신 보여 주므로 실패해도 진행한다.
+  const thumbnail = thumbnailPath(display);
+  try {
+    const thumbUploaded = await db.storage.from(PHOTO_BUCKET).upload(thumbnail, await makeThumbnail(processed.data), {
+      contentType: "image/webp",
+      upsert: true,
+      cacheControl: "0",
+    });
+    if (thumbUploaded.error) console.error("[process_asset] thumbnail upload failed");
+  } catch {
+    console.error("[process_asset] thumbnail failed");
+  }
 
   const error = await finish(ownerId, assetId, {
     display,
@@ -90,7 +102,7 @@ export async function processUploadedAsset(ownerId: string, assetId: string): Pr
   });
   if (error) {
     // 기록하지 못한 표시용 파일은 남기지 않는다(그 사이 선물이 삭제된 경우 포함).
-    await db.storage.from(PHOTO_BUCKET).remove([display]);
+    await db.storage.from(PHOTO_BUCKET).remove([display, thumbnail]);
     await removeOriginal(ownerId, assetId, originalPath);
     return { kind: "db_error", error };
   }

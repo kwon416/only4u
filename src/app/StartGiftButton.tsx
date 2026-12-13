@@ -2,29 +2,34 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { loadSupabase, useWarmSupabase } from "@/lib/supabase/lazy-client";
 import styles from "./(info)/info.module.css";
 
 // 로그인 선택 없이 바로 작성 화면으로 간다. 세션이 없으면 이 순간 익명 세션을 만든다.
+// 이미 세션(구글·익명)이 있으면 내 선물로 간다. 로그인 확인을 브라우저에서 해서 소개 화면은 정적으로 둔다.
 export function StartGiftButton() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  useWarmSupabase();
 
   const start = async () => {
     if (busy) return;
     setBusy(true);
     setMessage(null);
     try {
-      const supabase = createClient();
+      const supabase = await loadSupabase();
       const { data } = await supabase.auth.getSession();
-      if (!data.session) {
-        const { error } = await supabase.auth.signInAnonymously();
-        if (error) {
-          setMessage(error.status === 429 ? "지금 시작하는 사람이 많아요. 잠시 후 다시 시도해 주세요." : "시작하지 못했어요. 잠시 후 다시 시도해 주세요.");
-          setBusy(false);
-          return;
-        }
+      // 세션 확인은 /my가 서버에서 다시 한다.
+      if (data.session) {
+        router.push("/my");
+        return;
+      }
+      const { error } = await supabase.auth.signInAnonymously();
+      if (error) {
+        setMessage(error.status === 429 ? "지금 시작하는 사람이 많아요. 잠시 후 다시 시도해 주세요." : "시작하지 못했어요. 잠시 후 다시 시도해 주세요.");
+        setBusy(false);
+        return;
       }
       const response = await fetch("/api/gifts", { method: "POST" });
       const body = await response.json().catch(() => ({}));
