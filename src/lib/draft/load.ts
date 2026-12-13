@@ -1,4 +1,5 @@
 import "server-only";
+import { publishedIdsOrEmpty } from "./published-ids";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { GiftDraft } from "./types";
 import { wrapOrDefault } from "./wrap";
@@ -42,7 +43,6 @@ export async function loadOwnerDraft(ownerId: string, giftId: string): Promise<{
     db.rpc("get_published_asset_ids", { p_owner: ownerId, p_gift_id: giftId }),
     ...assetIds.map((id) => db.rpc("get_owner_asset", { p_owner: ownerId, p_asset_id: id })),
   ]);
-  if (published.error) return { draft: null, error: published.error };
   results.forEach((r, i) => {
     const a = !r.error && Array.isArray(r.data) ? r.data[0] : null;
     if (a) assets[assetIds[i]] = { state: a.state, width: a.width, height: a.height };
@@ -60,7 +60,7 @@ export async function loadOwnerDraft(ownerId: string, giftId: string): Promise<{
       isExpired: row.is_expired,
       publishedRevision: row.published_revision ?? null,
       assets,
-      publishedAssetIds: Array.isArray(published.data) ? (published.data as string[]) : [],
+      publishedAssetIds: publishedIdsOrEmpty(published),
     },
     error: null,
   };

@@ -8,3 +8,9 @@ export function shouldAutoCreate(input: {
   if (input.newParam !== "1" || input.isAnonymous) return false;
   return !input.gifts.some((g) => !g.isExpired && g.status !== "suspended");
 }
+
+// /my 진입 처리: 바로 만들기, new=1을 주소에서 지우고 목록 보기(삭제 뒤 새로고침이 새 선물을 만들지 않게), 그냥 목록.
+export function myPageEntry(input: Parameters<typeof shouldAutoCreate>[0]): "create" | "strip-param" | "list" {
+  if (shouldAutoCreate(input)) return "create";
+  return input.newParam !== undefined ? "strip-param" : "list";
+}

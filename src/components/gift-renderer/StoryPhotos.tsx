@@ -66,7 +66,17 @@ export function StoryTapZone({ onAction, onHoldChange, children }: {
   const holdTimer = useRef<number | undefined>(undefined);
   const [holding, setHolding] = useState(false);
 
-  useEffect(() => () => window.clearTimeout(holdTimer.current), []);
+  // 누른 채 다음 장면으로 바뀌어도 멈춤이 남지 않게 한다
+  const holdingRef = useRef(false);
+  const onHoldChangeRef = useRef(onHoldChange);
+  useEffect(() => {
+    holdingRef.current = holding;
+    onHoldChangeRef.current = onHoldChange;
+  });
+  useEffect(() => () => {
+    window.clearTimeout(holdTimer.current);
+    if (holdingRef.current) onHoldChangeRef.current(false);
+  }, []);
 
   const reset = () => {
     window.clearTimeout(holdTimer.current);
@@ -83,6 +93,8 @@ export function StoryTapZone({ onAction, onHoldChange, children }: {
       onPointerDown={(event) => {
         if (!event.isPrimary || (event.target as Element).closest("button, a")) return;
         start.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
+        // 영역 밖에서 손을 떼도 pointerup을 받는다
+        event.currentTarget.setPointerCapture?.(event.pointerId);
         window.clearTimeout(holdTimer.current);
         holdTimer.current = window.setTimeout(() => { setHolding(true); onHoldChange(true); }, HOLD_MS);
       }}
@@ -102,6 +114,7 @@ export function StoryTapZone({ onAction, onHoldChange, children }: {
         onAction(tapAction(event.clientX - box.left, box.width));
       }}
       onPointerCancel={reset}
+      onLostPointerCapture={reset}
       onContextMenu={(event) => { if (holding) event.preventDefault(); }}
     >
       {children}
