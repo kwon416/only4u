@@ -9,12 +9,12 @@
 - 운영 연락처 `bbbggg111@naver.com`, 개인정보 안내 시행일 2026-12-07 반영
 - 정리 작업 cron 하루 2회(03:00·15:00 KST)
 - 검증 기록
-  - `docs/qa/completion.md` — 완료 기준 1~12 (12/12 실기기 확인 후 1~12 통과, 6번 버전 기록 남음)
+  - `docs/qa/completion.md` — 완료 기준 1~12 (12/12 실기기 확인 후 1~12 통과)
   - `docs/qa/ux-review.md` — iPhone 17 크기 UI/UX 점검 P1 7개·P2 11개
   - `docs/qa/smoke.md` — 자동 점검 실행법(운영 50단계 통과)
   - `docs/qa/device-checklist.md` — 실기기 점검표
 - 사용자 실기기 1차: iPhone 17(iOS 최신)에서 제작·발행·링크 열기 정상
-- 사용자 실기기 2차(12/12): device-checklist 전 항목 통과 보고(iPhone Safari·Android Chrome·양쪽 카카오톡 인앱). 기기·OS·카카오톡 버전 기록 남음
+- 사용자 실기기 2차(12/12): device-checklist 전 항목 통과 보고(iPhone Safari·Android Chrome·양쪽 카카오톡 인앱). 버전 기록은 생략(12/13 결정)
 
 ## 내일 시작하는 방법
 
@@ -38,11 +38,11 @@
 | 7 | Codex | **X11** — 운영자 노출 중지 명령 + 사진 저장 공간 한도. 병합(`b94b3af`, 12/9) | 완료(12/9 운영 DB 적용, `status` 확인) |
 | 8 | Codex | **X12** — restyle 후 회귀·접근성 점검과 작은 정리. 아래 지시서 6 | 진행 중 |
 | — | 사용자 | 아이폰에서 써 보며 불편한 점 메모(X9에 반영) | 수시 |
-| — | 사용자 | 카카오톡 확인: 미리보기 카드 → 경고 없이 열기 → 사진·편지·힌트 → 삭제 후 같은 링크 차단. iOS·카카오톡 버전 기록. Android Chrome도 한 번 | 남음 |
+| — | 사용자 | 카카오톡 확인: 미리보기 카드 → 경고 없이 열기 → 사진·편지·힌트 → 삭제 후 같은 링크 차단. Android Chrome도 한 번 | 완료(12/12) |
 | — | 사용자 | Google OAuth 동의 화면 프로덕션 전환(지원 이메일 = 운영 이메일) | 완료(12/13, In production) |
 | — | 사용자 | Vercel → Settings → Cron Jobs에 항목 2개인지 확인 | 남음 |
 
-출시 차단 항목: 실기기 확인 버전 기록(항목은 12/12 통과). Google OAuth 프로덕션 전환은 12/13 완료. (운영 연락처는 12/7 `/report`·`/privacy`에 반영됨)
+출시 차단 항목: 없음. 실기기 확인(12/12)·Google OAuth 프로덕션 전환(12/13) 완료. (운영 연락처는 12/7 `/report`·`/privacy`에 반영됨)
 
 ## 작업 원칙(요약)
 
