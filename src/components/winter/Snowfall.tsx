@@ -4,7 +4,11 @@ import { useEffect, useRef } from "react";
 import { useSnowEnabled } from "./snow-preference";
 import styles from "./winter.module.css";
 
-type Flake = { x: number; y: number; r: number; speed: number; sway: number; phase: number; alpha: number };
+type Flake = { x: number; y: number; r: number; speed: number; sway: number; phase: number; layer: number };
+
+// 눈송이는 흐린 점이라 고해상도로 그려도 차이가 거의 없다. 캔버스 픽셀 수와 프레임을 줄여 휴대폰 부담을 낮춘다.
+const MAX_PIXEL_RATIO = 1;
+const FRAME_MS = 1000 / 30;
 
 // 먼 눈(작고 또렷), 중간 눈, 가까운 눈(크고 흐림) 세 겹. 크기는 CSS 픽셀 기준.
 const LAYERS = [
@@ -20,7 +24,7 @@ function makeFlakes(width: number, height: number, density: number): Flake[] {
   const limit = width < 640 ? 45 : 90;
   const count = Math.round(Math.min(limit, (width * height) / 9000) * density);
   const flakes: Flake[] = [];
-  for (const layer of LAYERS) {
+  LAYERS.forEach((layer, index) => {
     const n = Math.round(count * layer.share);
     for (let i = 0; i < n; i += 1) {
       flakes.push({
@@ -30,10 +34,10 @@ function makeFlakes(width: number, height: number, density: number): Flake[] {
         speed: between(layer.speed[0], layer.speed[1]),
         sway: between(6, 18),
         phase: Math.random() * Math.PI * 2,
-        alpha: layer.alpha,
+        layer: index,
       });
     }
-  }
+  });
   return flakes;
 }
 
@@ -62,35 +66,44 @@ export function Snowfall({ density = 1 }: { density?: number }) {
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      // 휴대폰 주소창이 접히며 높이만 바뀔 때는 눈송이를 다시 만들지 않는다.
+      const widthChanged = rect.width !== width;
+      const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
       width = rect.width;
       height = rect.height;
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      flakes = makeFlakes(width, height, density);
+      if (widthChanged || flakes.length === 0) flakes = makeFlakes(width, height, density);
     };
 
     const draw = (time: number) => {
+      frame = requestAnimationFrame(draw);
+      // 30fps로 충분하다. 화면 주사율이 높아도 그 이상 그리지 않는다.
+      if (last && time - last < FRAME_MS - 1) return;
       // 탭 전환 뒤 한꺼번에 떨어지지 않도록 한 프레임 간격을 제한한다.
-      const dt = last ? Math.min((time - last) / 1000, 0.05) : 0;
+      const dt = last ? Math.min((time - last) / 1000, 0.1) : 0;
       last = time;
       context.clearRect(0, 0, width, height);
       context.fillStyle = color;
-      for (const flake of flakes) {
-        flake.y += flake.speed * dt;
-        flake.phase += dt * 0.8;
-        if (flake.y - flake.r > height) {
-          flake.y = -flake.r;
-          flake.x = Math.random() * width;
-        }
-        const x = flake.x + Math.sin(flake.phase) * flake.sway;
-        context.globalAlpha = flake.alpha;
+      // 겹마다 경로 하나로 모아 한 번에 채운다.
+      LAYERS.forEach((layer, index) => {
+        context.globalAlpha = layer.alpha;
         context.beginPath();
-        context.arc(x, flake.y, flake.r, 0, Math.PI * 2);
+        for (const flake of flakes) {
+          if (flake.layer !== index) continue;
+          flake.y += flake.speed * dt;
+          flake.phase += dt * 0.8;
+          if (flake.y - flake.r > height) {
+            flake.y = -flake.r;
+            flake.x = Math.random() * width;
+          }
+          const x = flake.x + Math.sin(flake.phase) * flake.sway;
+          context.moveTo(x + flake.r, flake.y);
+          context.arc(x, flake.y, flake.r, 0, Math.PI * 2);
+        }
         context.fill();
-      }
-      frame = requestAnimationFrame(draw);
+      });
     };
 
     const run = () => {

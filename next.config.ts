@@ -24,7 +24,8 @@ const nextConfig: NextConfig = {
       { source: "/g", headers: recipientHeaders },
       { source: "/g/:path*", headers: recipientHeaders },
       // API 응답(초안·개인 데이터)은 어디에도 캐시하지 않는다.
-      { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
+      // 제작자 본인 사진(/api/assets/:id/image)만 경로 응답이 정한 private 캐시를 쓴다(설정 헤더가 응답 헤더를 덮어쓰므로 여기서 뺀다).
+      { source: "/api/:path((?!assets/[^/]+/image$).*)", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
     ];
   },
 };

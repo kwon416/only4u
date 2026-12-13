@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ownerImageUrl } from "@/lib/upload/client";
+import { ownerThumbnailUrl } from "@/lib/upload/client";
 import { PHOTO_ACCEPT } from "@/lib/upload/precheck";
 import { LIMITS } from "@/lib/draft/limits";
 import type { PhotoItem } from "./model";
@@ -67,7 +67,7 @@ function PhotoRow(props: { item: PhotoItem; index: number; total: number } & Omi
         <div className={styles.thumb}>
           {localFile ? <LocalThumbnail file={localFile} label={imageLabel} /> : item.assetId && !item.missing ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={ownerImageUrl(item.assetId)} alt={imageLabel} width={item.width ?? undefined} height={item.height ?? undefined} />
+            <img src={ownerThumbnailUrl(item.assetId)} alt={imageLabel} width={item.width ?? undefined} height={item.height ?? undefined} />
           ) : (
             <svg className={styles.thumbEmpty} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 9h16v11H4zM3 6h18v3H3zM12 6v14M12 6H8.5A2 2 0 1 1 10 2.7L12 6Zm0 0h3.5A2 2 0 1 0 14 2.7L12 6Z" />

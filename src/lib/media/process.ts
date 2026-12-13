@@ -35,6 +35,16 @@ function isAnimatedWebp(input: Buffer): boolean {
   return false;
 }
 
+const THUMBNAIL_EDGE = 192;
+
+/** 편집기 목록(56px 칸)용 썸네일. 이미 검증·축소된 표시용 WebP에서 만든다. */
+export async function makeThumbnail(display: Buffer): Promise<Buffer> {
+  return sharp(display, { limitInputPixels: 4_000_000 })
+    .resize({ width: THUMBNAIL_EDGE, height: THUMBNAIL_EDGE, fit: "inside", withoutEnlargement: true })
+    .webp({ quality: 70 })
+    .toBuffer();
+}
+
 export const processPhoto: ProcessPhoto = async (input, options = {}) => {
   const started = performance.now();
   let timer: ReturnType<typeof setTimeout> | undefined;

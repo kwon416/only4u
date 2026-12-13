@@ -103,3 +103,8 @@ export async function uploadPhoto(giftId: string, file: File, options: UploadPho
 export function ownerImageUrl(assetId: string): string {
   return `/api/assets/${assetId}/image`;
 }
+
+/** 편집기 사진 목록(작은 칸)용 썸네일 주소 */
+export function ownerThumbnailUrl(assetId: string): string {
+  return `/api/assets/${assetId}/image?size=thumb`;
+}

@@ -76,7 +76,7 @@ test("정리: 전체 순서와 개수", async () => {
   assert.deepEqual(calls.removed[0], ["originals/g1/x"]);
   assert.deepEqual(calls.removed[1], ["display/g1/x.webp"]);
   // 쓰지 않는 사진은 DB가 실제로 지운 a1의 파일만
-  assert.deepEqual(calls.removed[2], ["originals/g9/a1", "display/g9/a1.webp"]);
+  assert.deepEqual(calls.removed[2], ["originals/g9/a1", "display/g9/a1.webp", "display/g9/a1.thumb.webp"]);
   assert.deepEqual(calls.removed[3], ["originals/g8/a3"]);
   // 선물이 남은 사용자·최근 사용자는 남김
   assert.deepEqual(calls.deletedUsers, ["u-old"]);

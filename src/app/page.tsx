@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getCurrentUser } from "@/lib/auth/current-user";
 import { GiftRenderer } from "@/components/gift-renderer/GiftRenderer";
 import type { RenderGift } from "@/components/gift-renderer/types";
 import { Snowfall } from "@/components/winter/Snowfall";
@@ -27,8 +26,7 @@ const sampleGift: RenderGift = {
   giftHint: "별이 그려진 종이봉투 안을 열어 봐.",
 };
 
-export default async function Home() {
-  const user = await getCurrentUser();
+export default function Home() {
   return (
     <main className={styles.homePage}>
       <section className={styles.hero} aria-labelledby="hero-heading">
@@ -44,7 +42,9 @@ export default async function Home() {
         <WinterLand className={styles.heroLand} />
         <div className={styles.heroActions}>
           <span />
-          <Link className={styles.cta} href={user ? "/my" : "/start"} prefetch={false}>선물 만들기</Link>
+          {/* 로그인 여부와 관계없이 /my로 보낸다. 로그인하지 않았으면 /my가 /start로 안내한다.
+              덕분에 이 화면은 로그인 확인 없이 정적으로 만들어 바로 전달된다. */}
+          <Link className={styles.cta} href="/my" prefetch={false}>선물 만들기</Link>
           <SnowToggle />
         </div>
       </section>

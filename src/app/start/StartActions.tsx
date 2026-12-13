@@ -1,10 +1,33 @@
 "use client";
 
-import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useEffect, useState } from "react";
 import styles from "./start.module.css";
 
+// Supabase 브라우저 라이브러리(약 70KB, gzip)는 첫 화면에 필요 없다.
+// 화면이 뜬 뒤 한가할 때 미리 받아 두고, 버튼을 누르면 그것을 쓴다.
+let supabaseModule: Promise<typeof import("@/lib/supabase/client")> | null = null;
+async function createClient() {
+  supabaseModule ??= import("@/lib/supabase/client");
+  try {
+    return (await supabaseModule).createClient();
+  } catch (error) {
+    // 받기에 실패했으면 다음 누름에서 다시 받는다.
+    supabaseModule = null;
+    throw error;
+  }
+}
+
 function useAction() {
+  useEffect(() => {
+    const warm = () => { supabaseModule ??= import("@/lib/supabase/client"); supabaseModule.catch(() => { supabaseModule = null; }); };
+    // 일부 iOS Safari에는 requestIdleCallback이 없다.
+    if (typeof window.requestIdleCallback !== "function") {
+      const timer = window.setTimeout(warm, 300);
+      return () => window.clearTimeout(timer);
+    }
+    const idle = window.requestIdleCallback(warm, { timeout: 2000 });
+    return () => window.cancelIdleCallback(idle);
+  }, []);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   async function run(fn: () => Promise<string | null>) {
@@ -50,7 +73,7 @@ export function GoogleSignIn() {
         onClick={() =>
           run(async () => {
             markGoogleLink(false);
-            const { error } = await createClient().auth.signInWithOAuth({
+            const { error } = await (await createClient()).auth.signInWithOAuth({
               provider: "google",
               options: { redirectTo: callbackUrl() },
             });
@@ -78,7 +101,7 @@ export function GoogleLink() {
             markGoogleLink(true);
             let redirecting = false;
             try {
-              const { data, error } = await createClient().auth.linkIdentity({
+              const { data, error } = await (await createClient()).auth.linkIdentity({
                 provider: "google",
                 options: { redirectTo: callbackUrl() },
               });
@@ -108,7 +131,7 @@ export function AnonymousStart() {
         disabled={busy}
         onClick={() =>
           run(async () => {
-            const { error } = await createClient().auth.signInAnonymously();
+            const { error } = await (await createClient()).auth.signInAnonymously();
             if (error) {
               return error.status === 429
                 ? "지금 시작하는 사람이 많아요. 잠시 후 다시 시도해 주세요."
@@ -132,7 +155,7 @@ export function SignOut({ isAnonymous }: { isAnonymous: boolean }) {
 
   const signOut = () =>
     run(async () => {
-      const { error } = await createClient().auth.signOut();
+      const { error } = await (await createClient()).auth.signOut();
       if (error) return "로그아웃하지 못했어요. 다시 시도해 주세요.";
       window.location.replace("/start");
       return null;

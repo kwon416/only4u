@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import sharp from "sharp";
-import { processPhoto } from "./process.ts";
+import { makeThumbnail, processPhoto } from "./process.ts";
 
 function picture(width = 2400, height = 1200) {
   return sharp({ create: { width, height, channels: 3, background: "#326854" } });
@@ -208,4 +208,13 @@ test("잘못된 옵션도 예외를 밖으로 던지지 않는다", async () => 
   for (const options of [{ maxPixels: 0 }, { maxPixels: NaN }, { maxEdge: -1 }, { timeoutMs: Infinity }]) {
     assert.deepEqual(await processPhoto(input, options), { ok: false, code: "decode_failed" });
   }
+});
+
+test("편집기 썸네일은 긴 변 192px 이하의 작은 WebP다", async () => {
+  const display = await sharp({ create: { width: 1600, height: 900, channels: 3, background: "#7a4" } }).webp().toBuffer();
+  const thumb = await makeThumbnail(display);
+  const meta = await sharp(thumb).metadata();
+  assert.equal(meta.format, "webp");
+  assert.equal(meta.width, 192);
+  assert.equal(meta.height, 108);
 });
