@@ -57,8 +57,8 @@ export default async function StartPage() {
         {!user && (
           <>
             <section className={styles.card} aria-labelledby="opt-google">
-              <h2 id="opt-google" className={styles.cardTitle}>구글로 시작하기</h2>
-              <p>30일 보관, 다른 기기에서도 관리할 수 있어요.</p>
+              <h2 id="opt-google" className={styles.cardTitle}>구글 계정으로</h2>
+              <p className={styles.cardText}>30일 보관, 다른 기기에서도 관리할 수 있어요.</p>
               {inApp ? (
                 <div className={styles.notice} role="note">
                   <p>앱 안 브라우저에서는 구글 로그인이 안 돼요. 기본 브라우저로 열어 주세요.</p>
@@ -76,18 +76,13 @@ export default async function StartPage() {
             </section>
 
             <section className={styles.card} aria-labelledby="opt-anon">
-              <h2 id="opt-anon" className={styles.cardTitle}>로그인 없이 시작하기</h2>
-              <ul className={styles.notes}>
-                <li>7일 보관, 이 브라우저에서만 관리할 수 있어요.</li>
-              </ul>
+              <h2 id="opt-anon" className={styles.cardTitle}>로그인 없이</h2>
+              <p className={styles.cardText}>7일 보관, 이 브라우저에서만 관리할 수 있어요.</p>
               <AnonymousStart />
             </section>
           </>
         )}
 
-        <p className={styles.footer}>
-          <Link href="/">처음으로</Link>
-        </p>
       </main>
     </WinterPage>
   );

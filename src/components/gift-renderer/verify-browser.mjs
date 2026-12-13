@@ -128,7 +128,7 @@ try {
   await evaluate(`window.progressUpdates = []; new MutationObserver(() => window.progressUpdates.push(${renderer(0)}.querySelector('[aria-live]').textContent)).observe(${renderer(0)}.querySelector('[aria-live]'), { childList: true, characterData: true, subtree: true })`);
   await key("Enter", "Enter", 13);
   await heading(0, "사진 1/1");
-  assert.deepEqual(await evaluate("window.progressUpdates"), ["전체 4장면 중 2번째 장면"], "한 번의 진행 알림");
+  assert.deepEqual(await evaluate("window.progressUpdates"), ["3개 중 1번째"], "한 번의 진행 알림");
   await until(() => evaluate(`${renderer(0)}.querySelector('img').naturalWidth > 0`), "첫 사진 로드");
   assert.equal(await evaluate(`getComputedStyle(${renderer(0)}.querySelector('img')).objectFit`), "contain");
   await evaluate(`${renderer(0)}.querySelectorAll('nav button')[1].focus()`);
@@ -210,7 +210,7 @@ try {
   await click(0, "다음");
   await evaluate("document.querySelector('input[type=checkbox]').click()");
   await delay(80);
-  assert.equal(await evaluate(`${renderer(0)}.querySelector('[aria-live]').textContent`), "전체 3장면 중 2번째 장면", "사진 삭제 뒤 현재 진행 총수 반영");
+  assert.equal(await evaluate(`${renderer(0)}.querySelector('[aria-live]').textContent`), "2개 중 1번째", "사진 삭제 뒤 현재 진행 총수 반영");
 
   const lazy = renderer(4);
   const lazyCalls = () => evaluate("Number(document.getElementById('lazy-call-count').textContent)");

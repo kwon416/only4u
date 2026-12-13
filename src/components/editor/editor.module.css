@@ -140,8 +140,8 @@
 }
 
 .tabActive {
-  background: var(--color-ink);
-  border: var(--rule-hair) solid var(--color-ink);
+  background: var(--color-accent);
+  border: var(--rule-hair) solid var(--color-accent);
   color: var(--color-accent-ink);
 }
 

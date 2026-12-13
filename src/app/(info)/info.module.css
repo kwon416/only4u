@@ -6,7 +6,6 @@
 }
 .guide h1 {
   margin-block: var(--space-sm);
-  color: var(--color-accent);
   font-family: var(--font-display);
   line-height: 1.27;
   text-wrap: balance;

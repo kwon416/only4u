@@ -18,7 +18,7 @@
   --color-rule: #eadfd6;  --color-rule-2: #d7ded2;
   --color-accent: #174b3b;  --color-accent-ink: #fffdf7;  --color-accent-hover: #24644e;  --color-focus: #174b3b;
   --color-error: #a1160f;  --color-success: #1d5b33;
-  --font-display: "Batang", "AppleMyungjo", Georgia, serif;  --font-body: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;  --font-brand: Georgia, serif;
+  --font-display: var(--font-gowun-batang), "AppleMyungjo", "Batang", Georgia, serif;  --font-body: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;  --font-brand: Georgia, serif;
   --radius-card: 12px;  --radius-control: 8px;  --rule-hair: 1px;  --shadow-card: none;
 }
 ```
@@ -27,12 +27,19 @@
 ## Rules
 - 컴포넌트 CSS에 색·글꼴 값을 직접 쓰지 않는다. 순수 흰색(#fff)을 쓰지 않는다. 카드·입력 바탕은 `--color-paper-2`
 - 빨강(`--color-error` 계열)은 오류·삭제·저장 실패에만. 주 버튼·링크·포커스는 `--color-accent`
-- 제목(h1·h2)은 `--font-display`, 본문·라벨·버튼은 `--font-body`, 로고 only4u는 `--font-brand`
+- 제목(h1·h2)과 선물의 편지·힌트 본문은 `--font-display`(고운바탕, `src/app/layout.tsx`에서 next/font로 자체 호스팅. 휴대폰에 한글 명조가 기본으로 없어서 2026-12-13 도입), 본문·라벨·버튼은 `--font-body`, 로고 only4u는 `--font-brand`
+- 앱 화면 제목 색은 모두 `--color-ink`(초록 제목을 쓰지 않는다)
 - 라벨은 본문 글꼴로 한 단계 작게. 대문자 자간 라벨·이모지 아이콘·문구 속 대시(—, –)를 쓰지 않는다
 - 간격·여백은 `--space-*`만 쓴다
 - 장식(불빛·오너먼트·상자·마을 그림)은 소개 히어로와 선물 화면에. 나머지 앱 화면(시작·내 선물·편집·공유·안내·오류)은 `WinterPage`: 눈 내리는 밤하늘 머리띠 위로 종이 시트가 올라오고, 입력·본문은 시트 안 종이색 그대로. 글과 사진을 가리지 않게
+- 홈 링크는 `WinterPage` 머리띠 왼쪽 위의 only4u 로고 하나뿐이다. 화면 안에 따로 로고나 `홈` 링크를 두지 않는다
+- 앱 화면(시트 안) 버튼은 모두 `--radius-control`. 알약형은 소개 히어로·선물 표지에만
 
 ## Winter night (소개 히어로·선물 표지)
+- 선물을 연 뒤 장면(사진·편지·힌트)에도 표지의 밤하늘이 위쪽 띠(`nightHeader`)로 남는다. 진행은 표지를 뺀 차례를 점으로(지금은 금색 막대) 보여 주고 `장면` 같은 말은 쓰지 않는다
+- 사진은 종이 가장자리까지 넓히고, 사진 장면 제목(`사진 1 / 2`)은 작은 본문 글자로 둔다
+- 편지 장면은 렌더러가 받는 사람·보내는 사람 줄을 붙이지 않는다(제목 `○○의 편지`와 표지가 이미 말함). 본문은 명조 `--text-lg`, 줄간격 2
+- 열린 힌트는 상자 자리에 큰 명조로 보여 준다(바탕 상자 없음)
 - 컴포넌트: `src/components/winter/`. `WinterSky`(밤하늘·별, 뒤에 깔림) → `Snowfall`(눈 캔버스) → 글 → `WinterLand`(마을 그림, 흐름 안) → 눈 영역(`--color-snow`, 버튼 자리)
 - 마을 그림은 글 아래 흐름 안에 둔다. 글자와 겹치지 않으므로 큰 글자·200% 확대에서도 대비가 유지된다
 - 밤 위 글자는 `--color-night-ink`(본문 대비 9:1 이상), 보조 글은 `--color-night-muted`. 밤 위 포커스는 `--color-gold-2`

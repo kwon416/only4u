@@ -9,7 +9,6 @@ export default function PrivacyPage() {
   return (
     <WinterPage>
       <main className={styles.guide}>
-        <Link className={styles.back} href="/">only4u 홈</Link>
         <h1>개인정보 안내</h1>
         <section aria-labelledby="information">
           <h2 id="information">어떤 정보를 사용하나요?</h2>

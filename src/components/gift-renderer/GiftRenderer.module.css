@@ -19,7 +19,7 @@
   outline-offset: var(--space-2xs);
 }
 .preview { margin: 0; padding: var(--space-sm) var(--space-md); text-align: center; color: var(--color-accent-ink); background: var(--color-accent); }
-.paper { position: relative; isolation: isolate; overflow: hidden; padding: clamp(var(--space-md), 4vw, var(--space-xl)); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule-2); border-top: 5px solid var(--color-accent); border-radius: var(--radius-card); box-shadow: var(--shadow-frame); }
+.paper { position: relative; isolation: isolate; overflow: hidden; padding: clamp(var(--space-md), 4vw, var(--space-xl)); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-frame); box-shadow: var(--shadow-frame); }
 /* 표지: 밤하늘 카드. 글자는 하늘 위, 버튼은 눈 둔덕 위에 둔다 */
 .nightPaper { padding-block-end: 0; color: var(--color-night-ink); background: var(--color-night); border: 0; border-radius: var(--radius-frame); }
 .nightPaper .header { border-bottom-color: color-mix(in oklab, var(--color-night-ink) 18%, transparent); }
@@ -31,7 +31,25 @@
 .nightPaper .title:focus-visible { outline-color: var(--color-gold-2); }
 .header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-xs) var(--space-md); padding-block-end: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule-2); }
 .brand { color: var(--color-accent); font-family: var(--font-brand); font-size: var(--text-xl); font-weight: 700; }
-.progress, .smallText { color: var(--color-muted-2); font-size: var(--text-sm); }
+.smallText { color: var(--color-muted-2); font-size: var(--text-sm); }
+/* 연 뒤 장면: 표지의 밤하늘이 위쪽 띠로 남는다. 종이 안쪽 여백만큼 바깥으로 넓혀 가장자리까지 채운다 */
+.nightHeader {
+  --bleed: clamp(var(--space-md), 4vw, var(--space-xl));
+  position: relative;
+  isolation: isolate;
+  align-items: center;
+  margin: calc(-1 * var(--bleed)) calc(-1 * var(--bleed)) 0;
+  padding: var(--space-md) var(--bleed);
+  border-bottom: 0;
+  color: var(--color-night-ink);
+}
+.nightHeader .brand { color: var(--color-night-ink); }
+.photoPaper .nightHeader { margin-block-start: calc(-1 * var(--space-sm)); padding-block: var(--space-sm); }
+/* 진행 점: 사진·편지·힌트 차례. 지난 것은 눈색, 지금은 금색 */
+.progress { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
+.progress i { inline-size: 6px; block-size: 6px; border-radius: 50%; background: color-mix(in oklab, var(--color-night-ink) 35%, transparent); }
+.progress i.seen { background: var(--color-night-muted); }
+.progress i.current { inline-size: 18px; border-radius: 3px; background: var(--color-gold-2); }
 .lights { position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: radial-gradient(circle at 8% 30%, var(--color-glow) 0 2px, transparent 3px), radial-gradient(circle at 93% 62%, var(--color-glow) 0 3px, transparent 4px), radial-gradient(circle at 85% 18%, var(--color-glow) 0 2px, transparent 3px); animation: glimmer 4s ease-in-out 1; }
 @keyframes glimmer { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
 .cover {
@@ -92,7 +110,8 @@
 }
 .photoPaper .header { padding-block-end: var(--space-xs); }
 .photoPaper .scene { padding-block: var(--space-2xs) var(--space-sm); }
-.photoPaper .title { margin-block: var(--space-2xs) var(--space-xs); }
+/* 사진 장면의 제목은 번호만 작게. 사진이 주인공이다 */
+.photoPaper .title { margin-block: var(--space-xs); color: var(--color-muted-2); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600; letter-spacing: 0; line-height: 1.5; }
 .photoPaper .navigation { padding-block-start: var(--space-sm); }
 .photoFrame {
   display: grid;
@@ -101,17 +120,19 @@
   aspect-ratio: var(--photo-ratio);
   margin-inline: auto;
   background: var(--color-accent-soft);
-  outline: var(--rule-hair) solid var(--color-rule-2);
 }
+/* 사진은 종이 가장자리까지 넓힌다(세로 사진은 높이에 맞춰 가운데) */
+.photo { margin-inline: calc(-1 * clamp(var(--space-md), 4vw, var(--space-xl))); }
+.caption { padding-inline: clamp(var(--space-md), 4vw, var(--space-xl)); }
 .photoFrame img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .photoFrame img[hidden] { display: none; }
 .failedFrame { inline-size: 100%; aspect-ratio: auto; }
 .photoError { padding: var(--space-lg); text-align: center; }
-.caption { padding: var(--space-xs) var(--space-2xs) 0; line-height: 1.45; white-space: pre-wrap; }
-.letter { max-inline-size: 36em; margin-inline: auto; padding-block: var(--space-xs) var(--space-md); font-size: var(--text-title); line-height: 1.8; }
-.letterBody { margin: 1em 0; white-space: pre-wrap; }
-.salutation, .signature { margin: 0; color: var(--color-accent); font-weight: 600; }
-.signature { text-align: end; }
+.caption { padding-block: var(--space-xs) 0; line-height: 1.45; white-space: pre-wrap; }
+/* 편지: 이 선물에서 가장 오래 머무는 장면. 명조로, 한 단계 크게, 줄 사이를 넉넉히 */
+.letter { max-inline-size: 30em; margin-inline: auto; padding-block: var(--space-2xs) var(--space-md); color: var(--color-ink); font-family: var(--font-display); font-size: var(--text-lg); line-height: 2; }
+.letterBody { margin: 0; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+.letterPaper .title { margin-block-end: var(--space-md); }
 .placeholder { color: var(--color-muted-2); }
 .farewell { margin: var(--space-md) 0 0; color: var(--color-accent); font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; text-align: center; }
 .navigation { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); padding-block-start: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule-2); }
@@ -129,7 +150,8 @@
 .sparkles i:nth-child(5) { --to: translate(-2rem, -4.5rem); animation-delay: 160ms; }
 .sparkles i:nth-child(6) { --to: translate(2.5rem, 4rem); animation-delay: 100ms; }
 @keyframes sparkle { 0% { opacity: 0; transform: scale(.2); } 30% { opacity: 1; } 100% { opacity: 0; transform: var(--to) scale(1.2) rotate(90deg); } }
-.hintText { margin: 0; padding: var(--space-lg); text-align: start; background: var(--color-accent-soft); border-radius: var(--radius-card); white-space: pre-wrap; scroll-margin-block: var(--space-lg); }
+/* 열린 힌트: 이 선물의 마지막 한 줄. 상자 자리에 큰 명조로 */
+.hintText { margin: 0 auto; max-inline-size: 22em; padding: var(--space-lg) 0; color: var(--color-ink); font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; line-height: 1.7; text-align: center; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; scroll-margin-block: var(--space-lg); }
 .parcel { position: relative; width: 5rem; height: 4rem; margin: var(--space-sm) auto var(--space-xl); background: var(--color-accent); border: 4px solid var(--color-accent); border-top: 8px solid var(--color-accent-hover); border-radius: var(--space-2xs); }
 .parcel::before { content: ""; position: absolute; inset: -8px auto -4px 1.8rem; width: .8rem; background: var(--color-gold-2); }
 .parcel span { position: absolute; width: 2.4rem; height: 1.5rem; left: 1rem; top: -1.8rem; border: 4px solid var(--color-ornament); border-radius: 50% 50% 0 50%; transform: rotate(-10deg); }
