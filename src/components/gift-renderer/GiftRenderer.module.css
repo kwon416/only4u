@@ -133,6 +133,11 @@
 .placeholder { color: var(--color-muted-2); }
 .farewell { margin: var(--space-md) 0 0; color: var(--color-accent); font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; text-align: center; }
 .navigation { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); padding-block-start: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule-2); }
+/* 사진 장면: 이전 · 일시정지 · 다음을 한 줄에. 좁은 화면에서도 줄바꿈하지 않는다 */
+.storyNavigation { display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--space-xs); }
+.storyNavigation > :first-child { justify-self: start; }
+.storyNavigation > :last-child { justify-self: end; }
+.storyNavigation button { padding-inline: var(--space-md); }
 .hint { padding-block: var(--space-md); text-align: center; }
 .hintReveal { position: relative; }
 .hintText:not([hidden]) { animation: hintIn var(--dur-reveal) var(--ease-out) both; }

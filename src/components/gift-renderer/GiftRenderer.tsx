@@ -4,6 +4,9 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { GiftRendererProps, LazyGiftRendererProps, RenderPhoto } from "./types";
 import { beginOpening, finishOpening, openError, type OpeningState } from "./gift-opening";
 import { getPhotoAlt, getScenes, type Scene } from "./scenes";
+import { canAutoAdvance } from "./story";
+import { StoryProgress, StoryTapZone, usePageHidden, useReducedMotion } from "./StoryPhotos";
+import { motion } from "motion/react";
 import { Snowfall } from "@/components/winter/Snowfall";
 import { SnowToggle } from "@/components/winter/SnowToggle";
 import { WinterLand, WinterSky } from "@/components/winter/WinterScene";
@@ -30,7 +33,7 @@ function GiftBox({ lidRef }: { lidRef: React.Ref<SVGGElement> }) {
   );
 }
 
-function Photo({ photo, index, total }: { photo: RenderPhoto; index: number; total: number }) {
+function Photo({ photo, index, total, onReady }: { photo: RenderPhoto; index: number; total: number; onReady?: (ready: boolean) => void }) {
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const retryRef = useRef<HTMLButtonElement>(null);
@@ -62,12 +65,13 @@ function Photo({ photo, index, total }: { photo: RenderPhoto; index: number; tot
           alt={getPhotoAlt(photo, index, total)}
           hidden={failed}
           referrerPolicy="no-referrer"
-          onError={() => { setFailed(true); setRetrying(false); }}
+          onError={() => { setFailed(true); setRetrying(false); onReady?.(false); }}
           tabIndex={-1}
           onLoad={() => {
             focusImageAfterRetry.current = document.activeElement === retryRef.current;
             setFailed(false);
             setRetrying(false);
+            onReady?.(true);
           }}
         />
         {failed && (
@@ -148,6 +152,19 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const lidRef = useRef<SVGGElement>(null);
   const focusRequested = useRef(false);
   const titleId = useId();
+  // 사진 스토리: 자동 넘김 상태. 넘김 여부는 story.ts의 canAutoAdvance가 정한다.
+  const reducedMotionSetting = useReducedMotion();
+  const pageHidden = usePageHidden();
+  const [readyPhotoKey, setReadyPhotoKey] = useState<string | null>(null);
+  const [userPaused, setUserPaused] = useState(false);
+  const [holding, setHolding] = useState(false);
+  const [manualControl, setManualControl] = useState(false);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const storyPlaying = canAutoAdvance({
+    mode, sceneKind: scene.kind, reducedMotion: reducedMotionSetting, hidden: pageHidden,
+    userPaused, holding, photoReady: readyPhotoKey === scene.key, manualControl,
+  });
+  const storyPaused = userPaused || manualControl;
 
   useLayoutEffect(() => {
     mounted.current = true;
@@ -200,9 +217,12 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
     else openAlert.current?.focus();
   }, [opening]);
 
-  function goTo(nextScene: Scene | undefined) {
+  /** auto: 자동 넘김(포커스를 옮기지 않는다). manual: 버튼·키보드 조작(이후 자동 넘김을 멈춘다). */
+  function goTo(nextScene: Scene | undefined, how: { auto?: boolean; manual?: boolean } = {}) {
     if (!nextScene || nextScene.key === scene.key) return;
-    focusRequested.current = true;
+    focusRequested.current = !how.auto;
+    if (how.manual) setManualControl(true);
+    setDirection(scenes.indexOf(nextScene) < currentIndex ? -1 : 1);
     setSceneKey(nextScene.key);
     // 제목은 포커스로 읽으므로 라이브 영역에는 진행 번호만 한 번 알린다.
     setHasNavigated(true);
@@ -261,10 +281,26 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
       : scene.kind === "letter" ? <>{sender}의 편지</> : "메리 크리스마스";
   const isLast = scene.kind !== "cover" && currentIndex === scenes.length - 1;
   const isOpening = opening.status === "loading";
+  const prevScene = scenes[currentIndex - 1];
+  const nextScene = isLast ? scenes.find((entry) => entry.kind === "photo") ?? scenes[0] : scenes[currentIndex + 1];
+  const photoCount = gift?.photos.length ?? 0;
+
+  function onStoryKey(event: React.KeyboardEvent) {
+    if (scene.kind !== "photo" || event.altKey || event.ctrlKey || event.metaKey) return;
+    if ((event.target as Element).closest("input, textarea, select, button, a")) return;
+    if (event.key === "ArrowLeft") { event.preventDefault(); goTo(prevScene, { manual: true }); }
+    else if (event.key === "ArrowRight") { event.preventDefault(); goTo(nextScene, { manual: true }); }
+    else if (event.key === " ") { event.preventDefault(); toggleStoryPause(); }
+  }
+
+  function toggleStoryPause() {
+    if (storyPaused) { setUserPaused(false); setManualControl(false); }
+    else setUserPaused(true);
+  }
   const failure = opening.status === "failed" ? opening : null;
 
   return (
-    <section className={styles.renderer} aria-labelledby={titleId}>
+    <section className={styles.renderer} aria-labelledby={titleId} onKeyDown={onStoryKey}>
       <div ref={scene.kind === "photo" ? photoPaperRef : undefined} className={scene.kind === "photo" ? `${styles.paper} ${styles.photoPaper}` : scene.kind === "cover" ? `${styles.paper} ${styles.nightPaper}` : scene.kind === "letter" ? `${styles.paper} ${styles.letterPaper}` : styles.paper}>
         {scene.kind === "cover" && <><WinterSky /><Snowfall density={0.7} /></>}
         <div ref={lightsRef} className={styles.lights} aria-hidden="true" />
@@ -272,13 +308,19 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
           {/* 연 뒤에도 표지의 밤하늘을 위쪽 띠로 이어 같은 선물 안에 있다는 느낌을 준다 */}
           {scene.kind !== "cover" && <WinterSky />}
           <span className={styles.brand}>only4u</span>
-          {scene.kind !== "cover" && (
+          {scene.kind === "photo" && (
+            <StoryProgress total={photoCount} current={scene.index} playing={storyPlaying}
+              onComplete={() => goTo(scenes[currentIndex + 1], { auto: true })} />
+          )}
+          {scene.kind !== "cover" && scene.kind !== "photo" && (
             <span className={styles.progress} aria-hidden="true">
               {scenes.slice(1).map((entry, i) => <i key={entry.key} className={i + 1 === currentIndex ? styles.current : i + 1 < currentIndex ? styles.seen : undefined} />)}
             </span>
           )}
         </header>
-        <div key={scene.key} className={scene.kind === "cover" ? styles.cover : styles.scene}>
+        <motion.div key={scene.key} className={scene.kind === "cover" ? styles.cover : styles.scene}
+          initial={scene.kind === "photo" && !reducedMotionSetting ? { opacity: 0, x: 28 * direction } : false}
+          animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25, ease: "easeOut" }}>
           {scene.kind === "cover" && <GiftBox lidRef={lidRef} />}
           <h2 id={titleId} ref={titleRef} tabIndex={-1} className={styles.title}>{title}</h2>
           {scene.kind === "cover" && <>
@@ -298,7 +340,13 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
               </div>
             </div>
           </>}
-          {gift && scene.kind === "photo" && <Photo key={`${scene.photo.id}:${scene.photo.src}`} photo={scene.photo} index={scene.index} total={gift.photos.length} />}
+          {gift && scene.kind === "photo" && (
+            <StoryTapZone onHoldChange={setHolding}
+              onAction={(action) => goTo(action === "next" ? scenes[currentIndex + 1] : prevScene?.kind === "photo" ? prevScene : undefined)}>
+              <Photo key={`${scene.photo.id}:${scene.photo.src}`} photo={scene.photo} index={scene.index} total={gift.photos.length}
+                onReady={(ready) => setReadyPhotoKey(ready ? scene.key : null)} />
+            </StoryTapZone>
+          )}
           {gift && scene.kind === "letter" && (
             <div className={styles.letter}>
               {/* 받는 사람·보내는 사람은 표지와 제목에 이미 있다. 편지에는 직접 쓴 글만 둔다. */}
@@ -307,10 +355,15 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
           )}
           {gift && scene.kind === "ending" && gift.giftHint && <Hint text={gift.giftHint} />}
           {isLast && <p className={styles.farewell}>메리 크리스마스, {recipient}</p>}
-        </div>
-        {scene.kind !== "cover" && <nav className={styles.navigation} aria-label="선물 장면 이동">
-          <button type="button" className={styles.secondaryButton} onClick={() => goTo(scenes[currentIndex - 1])}>이전</button>
-          <button type="button" className={styles.primaryButton} onClick={() => goTo(isLast ? scenes.find((entry) => entry.kind === "photo") ?? scenes[0] : scenes[currentIndex + 1])}>
+        </motion.div>
+        {scene.kind !== "cover" && <nav className={scene.kind === "photo" ? `${styles.navigation} ${styles.storyNavigation}` : styles.navigation} aria-label="선물 장면 이동">
+          <button type="button" className={styles.secondaryButton} onClick={() => goTo(prevScene, { manual: true })}>이전</button>
+          {scene.kind === "photo" && mode === "recipient" && !reducedMotionSetting && (
+            <button type="button" className={styles.secondaryButton} onClick={toggleStoryPause}>
+              {storyPaused ? "자동 넘김" : "일시정지"}
+            </button>
+          )}
+          <button type="button" className={styles.primaryButton} onClick={() => goTo(nextScene, { manual: true })}>
             {isLast ? "처음부터 다시 보기" : "다음"}
           </button>
         </nav>}
