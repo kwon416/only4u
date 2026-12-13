@@ -9,6 +9,7 @@ import { StoryProgress, StoryTapZone, usePageHidden, useReducedMotion } from "./
 import { motion } from "motion/react";
 import { SnowToggle } from "@/components/winter/SnowToggle";
 import { WrapBackdrop, WrapGround } from "./wraps/WrapScene";
+import { Ending } from "./endings/Ending";
 import styles from "./GiftRenderer.module.css";
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -94,33 +95,6 @@ function Photo({ photo, index, total, onReady }: { photo: RenderPhoto; index: nu
       </div>
       {photo.caption && <figcaption className={styles.caption}>{photo.caption}</figcaption>}
     </figure>
-  );
-}
-
-function Hint({ text }: { text: string }) {
-  const [revealed, setRevealed] = useState(false);
-  const hintId = useId();
-  const contentRef = useRef<HTMLParagraphElement>(null);
-
-  useEffect(() => {
-    if (revealed) contentRef.current?.focus();
-  }, [revealed]);
-
-  return (
-    <div className={styles.hint}>
-      {!revealed && <>
-        <div className={styles.parcel} aria-hidden="true"><span /></div>
-        <p>마지막으로 남겨 둔 작은 힌트가 있어요.</p>
-        <button type="button" className={styles.primaryButton} aria-expanded={false} aria-controls={hintId}
-          onClick={() => setRevealed(true)}>선물 힌트 보기</button>
-      </>}
-      <div className={styles.hintReveal}>
-        {revealed && <span className={styles.sparkles} aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>}
-        <p id={hintId} ref={contentRef} tabIndex={-1} hidden={!revealed} className={styles.hintText}>
-          {revealed ? text : ""}
-        </p>
-      </div>
-    </div>
   );
 }
 
@@ -278,7 +252,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const sender = <span className={mode === "preview" && !cover.senderName ? styles.placeholder : undefined}>{senderName}</span>;
   const title = scene.kind === "cover" ? <>{recipient}에게 온 크리스마스 선물</>
     : scene.kind === "photo" ? `사진 ${scene.index + 1} / ${gift?.photos.length}`
-      : scene.kind === "letter" ? <>{sender}의 편지</> : "메리 크리스마스";
+      : scene.kind === "letter" ? <>{sender}의 편지</> : <>메리 크리스마스, {recipient}</>;
   const isLast = scene.kind !== "cover" && currentIndex === scenes.length - 1;
   const isOpening = opening.status === "loading";
   const prevScene = scenes[currentIndex - 1];
@@ -353,8 +327,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
               <p className={styles.letterBody}>{gift.letter}</p>
             </div>
           )}
-          {gift && scene.kind === "ending" && gift.giftHint && <Hint text={gift.giftHint} />}
-          {isLast && <p className={styles.farewell}>메리 크리스마스, {recipient}</p>}
+          {gift && scene.kind === "ending" && <Ending wrap={wrap} sender={sender} message={gift.giftHint} reducedMotion={reducedMotionSetting} />}
         </motion.div>
         {scene.kind !== "cover" && <nav className={scene.kind === "photo" ? `${styles.navigation} ${styles.storyNavigation}` : styles.navigation} aria-label="선물 장면 이동">
           <button type="button" className={styles.secondaryButton} onClick={() => goTo(prevScene, { manual: true })}>이전</button>
@@ -364,7 +337,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
             </button>
           )}
           <button type="button" className={styles.primaryButton} onClick={() => goTo(nextScene, { manual: true })}>
-            {isLast ? "처음부터 다시 보기" : "다음"}
+            {isLast ? "처음부터 다시 보기" : nextScene?.kind === "ending" ? "선물 마저 열기" : "다음"}
           </button>
         </nav>}
         <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{announcement}</p>
