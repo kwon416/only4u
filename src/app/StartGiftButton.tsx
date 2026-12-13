@@ -21,8 +21,9 @@ export function StartGiftButton() {
       const supabase = await loadSupabase();
       const { data } = await supabase.auth.getSession();
       // 세션 확인은 /my가 서버에서 다시 한다.
+      // 선물이 하나도 없는 구글 사용자는 /my가 바로 새 선물을 만들어 작성 화면으로 보낸다(new=1).
       if (data.session) {
-        router.push("/my");
+        router.push("/my?new=1");
         return;
       }
       const { error } = await supabase.auth.signInAnonymously();
