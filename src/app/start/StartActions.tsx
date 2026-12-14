@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { loadSupabase, useWarmSupabase } from "@/lib/supabase/lazy-client";
 import styles from "./start.module.css";
 
@@ -89,6 +89,11 @@ export function AnonymousStart() {
 
 export function SignOut({ isAnonymous }: { isAnonymous: boolean }) {
   const [confirming, setConfirming] = useState(false);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const signOutRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (confirming) cancelRef.current?.focus();
+  }, [confirming]);
   const { busy, message, run } = useAction();
 
   const signOut = () =>
@@ -101,7 +106,7 @@ export function SignOut({ isAnonymous }: { isAnonymous: boolean }) {
 
   if (isAnonymous && confirming) {
     return (
-      <div className={styles.notice} role="alertdialog" aria-labelledby="signout-warn">
+      <div className={styles.notice} role="group" aria-labelledby="signout-warn">
         <p id="signout-warn">
           로그아웃하면 로그인 없이 만든 선물을 다시 수정하거나 삭제할 수 없어요. 이미 보낸 링크는 보관 기간 동안 계속
           열려요.
@@ -110,7 +115,11 @@ export function SignOut({ isAnonymous }: { isAnonymous: boolean }) {
           <button type="button" className={styles.dangerButton} disabled={busy} onClick={signOut}>
             그래도 로그아웃
           </button>
-          <button type="button" className={styles.secondaryButton} onClick={() => setConfirming(false)}>
+          <button ref={cancelRef} type="button" className={styles.secondaryButton} disabled={busy}
+            onClick={() => {
+              setConfirming(false);
+              requestAnimationFrame(() => signOutRef.current?.focus());
+            }}>
             취소
           </button>
         </div>
@@ -124,6 +133,7 @@ export function SignOut({ isAnonymous }: { isAnonymous: boolean }) {
       <button
         type="button"
         className={styles.textButton}
+        ref={signOutRef}
         disabled={busy}
         onClick={() => (isAnonymous ? setConfirming(true) : signOut())}
       >

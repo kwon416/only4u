@@ -63,6 +63,7 @@ export default async function SharePage({ params, searchParams }: PageProps<"/sh
 
   const query = await searchParams;
   const justPublished = query.published === "1";
+  const justUpdated = query.published === "updated";
   const justSaved = query.saved === "1" && !user.isAnonymous;
   const inApp = user.isAnonymous ? detectInAppBrowser((await headers()).get("user-agent")) : null;
   const expiresAt = new Date(row.expires_at);
@@ -73,9 +74,9 @@ export default async function SharePage({ params, searchParams }: PageProps<"/sh
       <main className={styles.main}>
         <h1 className={justPublished ? `${styles.title} ${styles.celebrate}` : styles.title}>
           {justPublished && <Celebrate />}
-          {justPublished ? "선물을 발행했어요" : "선물 링크"}
+          {justPublished ? "선물이 완성됐어요" : justUpdated ? "수정 내용을 반영했어요" : "선물 링크"}
         </h1>
-        <p>받는 사람은 로그인 없이 열 수 있어요.</p>
+        <p>{justUpdated ? "받는 사람은 같은 링크에서 수정 내용을 볼 수 있어요." : "받는 사람은 로그인 없이 선물을 열 수 있어요."}</p>
 
         <ShareActions token={row.share_token} />
 
@@ -84,9 +85,9 @@ export default async function SharePage({ params, searchParams }: PageProps<"/sh
         )}
 
         {user.isAnonymous ? (
-          <section className={styles.notice} aria-labelledby="save-title">
+          <section className={styles.shareNotice} aria-labelledby="save-title">
             <p id="save-title" suppressHydrationWarning>
-              임시 링크예요. <strong>{dateFormat.format(expiresAt)}</strong>까지 열려요.
+              <strong>{dateFormat.format(expiresAt)}</strong>까지 열 수 있어요.
             </p>
             {inApp ? (
               <p>구글로 저장하면 30일 동안 열려요. 앱 안 브라우저에서는 구글 로그인이 안 돼요.</p>
@@ -97,7 +98,7 @@ export default async function SharePage({ params, searchParams }: PageProps<"/sh
                 </p>
                 <SaveWithGoogle
                   next={`/share/${giftId.toLowerCase()}`}
-                  buttonClassName={styles.primaryButton}
+                  buttonClassName={styles.secondaryButton}
                   errorClassName={styles.error}
                 />
               </>
@@ -105,7 +106,7 @@ export default async function SharePage({ params, searchParams }: PageProps<"/sh
             <p>링크를 받은 사람은 다른 사람에게 전달할 수 있어요.</p>
           </section>
         ) : (
-          <div className={styles.notice}>
+          <div className={styles.shareNotice}>
             <p suppressHydrationWarning>
               <strong>{dateFormat.format(expiresAt)}</strong>까지 열리고 그 뒤 자동으로 지워져요.
             </p>
@@ -119,12 +120,12 @@ export default async function SharePage({ params, searchParams }: PageProps<"/sh
           </p>
         )}
 
-        <div className={styles.stack}>
-          <Link className={styles.secondaryButton} href={`/create/${giftId.toLowerCase()}`}>
-            {changed ? "고친 내용 확인하고 다시 발행하기" : "선물 고치기"}
+        <div className={styles.shareLinks}>
+          <Link href={`/create/${giftId.toLowerCase()}`}>
+            {changed ? "고친 내용 확인하고 다시 발행하기" : "선물 수정하기"}
           </Link>
-          <Link className={styles.secondaryButton} href="/my">
-            내 선물로 가기
+          <Link href="/my">
+            내 선물
           </Link>
         </div>
       </main>

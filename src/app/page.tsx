@@ -40,8 +40,8 @@ export default function Home() {
           <HomeTopLink className={styles.topLink} />
         </div>
         <div className={styles.heroCopy}>
-          <h1 id="hero-heading">크리스마스 마음을<br /> 한 사람에게</h1>
-          <p>사진과 편지로 만든 선물을 링크로 전해요.</p>
+          <h1 id="hero-heading">한 사람을 위한<br /> 크리스마스 선물</h1>
+          <p>사진과 편지에 마음을 담아 링크로 전해요.</p>
         </div>
         <WinterLand className={styles.heroLand} />
         <div className={styles.heroActions}>
@@ -49,11 +49,12 @@ export default function Home() {
           {/* 로그인 확인은 브라우저에서 한다. 덕분에 이 화면은 정적으로 만들어 바로 전달된다. */}
           <StartGiftButton />
           <SnowToggle />
+          <a className={styles.sampleLink} href="#sample-heading">샘플 선물 열어보기 <span aria-hidden="true">↓</span></a>
         </div>
       </section>
       <div className={styles.home}>
         <section className={styles.sample} aria-labelledby="sample-heading">
-          <h2 id="sample-heading">샘플 선물 열어보기</h2>
+          <h2 id="sample-heading" tabIndex={-1}>이런 선물이 도착해요</h2>
           <GiftRenderer gift={sampleGift} mode="recipient" />
         </section>
         <div className={styles.info}>

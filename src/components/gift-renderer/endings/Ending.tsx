@@ -20,22 +20,23 @@ type Props = {
   reducedMotion: boolean;
 };
 
-type Burst = (fire: confetti.CreateTypes) => void;
+type Burst = (fire: confetti.CreateTypes) => number | undefined;
 
 const BURSTS: Record<WrapId, Burst> = {
   // 위에서 별빛이 쏟아진다
   "snow-night": (fire) => {
     fire({ particleCount: 70, spread: 160, startVelocity: 18, gravity: 0.55, ticks: 260, origin: { x: 0.5, y: -0.05 },
       shapes: ["star"], colors: ["#e3be70", "#fffdf7", "#d8af57"], scalar: 1.1 });
+    return undefined;
   },
   // 상자에서 꽃잎이 터져 오른다
   "red-ribbon": (fire) => {
-    window.setTimeout(() => fire({ particleCount: 60, spread: 80, startVelocity: 32, gravity: 0.8, ticks: 220, origin: { x: 0.5, y: 0.62 },
+    return window.setTimeout(() => fire({ particleCount: 60, spread: 80, startVelocity: 32, gravity: 0.8, ticks: 220, origin: { x: 0.5, y: 0.62 },
       shapes: ["circle"], colors: ["#b3283a", "#f2a7b3", "#fffdf7", "#e3be70"], scalar: 0.9 }), 900);
   },
   // 하트가 완성되면 따뜻한 불티가 흩어진다
   fireplace: (fire) => {
-    window.setTimeout(() => fire({ particleCount: 50, spread: 360, startVelocity: 14, gravity: 0.4, ticks: 220, origin: { x: 0.5, y: 0.42 },
+    return window.setTimeout(() => fire({ particleCount: 50, spread: 360, startVelocity: 14, gravity: 0.4, ticks: 220, origin: { x: 0.5, y: 0.42 },
       shapes: ["circle"], colors: ["#ffd9a8", "#e0793a", "#e3be70"], scalar: 0.8 }), 1500);
   },
 };
@@ -47,8 +48,11 @@ export function Ending({ wrap, sender, message, reducedMotion }: Props) {
     const canvas = canvasRef.current;
     if (reducedMotion || !canvas) return;
     const fire = confetti.create(canvas, { resize: true, disableForReducedMotion: true });
-    BURSTS[wrap](fire);
-    return () => fire.reset();
+    const timer = BURSTS[wrap](fire);
+    return () => {
+      window.clearTimeout(timer);
+      fire.reset();
+    };
   }, [wrap, reducedMotion]);
 
   const reveal = reducedMotion ? {} : {

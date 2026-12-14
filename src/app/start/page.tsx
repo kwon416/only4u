@@ -21,12 +21,14 @@ export default async function StartPage() {
   return (
     <WinterPage>
       <main className={styles.main}>
-        <h1 className={styles.title}>선물 만들기 시작</h1>
+        <h1 className={styles.title}>
+          {user ? (user.isAnonymous ? "선물 보관과 관리" : "내 계정") : "선물 시작하기"}
+        </h1>
 
         {user && (
           <p>
-            <Link className={styles.primaryButton} href="/my">
-              선물 만들러 가기
+            <Link className={user.isAnonymous ? styles.secondaryButton : styles.primaryButton} href="/my">
+              내 선물
             </Link>
           </p>
         )}
@@ -59,7 +61,7 @@ export default async function StartPage() {
           <>
             <section className={styles.card} aria-labelledby="opt-google">
               <h2 id="opt-google" className={styles.cardTitle}>구글 계정으로</h2>
-              <p className={styles.cardText}>30일 보관, 다른 기기에서도 관리할 수 있어요.</p>
+              <p className={styles.cardText}>보관 30일 · 다른 기기에서도 관리</p>
               {inApp ? (
                 <div className={styles.notice} role="note">
                   <p>앱 안 브라우저에서는 구글 로그인이 안 돼요. 기본 브라우저로 열어 주세요.</p>
@@ -78,7 +80,7 @@ export default async function StartPage() {
 
             <section className={styles.card} aria-labelledby="opt-anon">
               <h2 id="opt-anon" className={styles.cardTitle}>로그인 없이</h2>
-              <p className={styles.cardText}>7일 보관, 이 브라우저에서만 관리할 수 있어요.</p>
+              <p className={styles.cardText}>보관 7일 · 이 브라우저에서만 관리</p>
               <AnonymousStart />
             </section>
           </>

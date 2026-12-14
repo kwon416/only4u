@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import styles from "./editor.module.css";
 
 type Props = {
@@ -17,6 +17,7 @@ type Props = {
   publishing: boolean;
   error: string | null;
   onPublish: () => void;
+  onNavigateShare: (event: { preventDefault: () => void }) => void;
   /** false면 이미 동의받은 사진만 있어 다시 묻지 않는다(재발행). */
   needsConsent: boolean;
 };
@@ -35,40 +36,50 @@ const dateFormat = new Intl.DateTimeFormat("ko-KR", {
 });
 
 // 미리보기 아래의 발행 영역. 만료일·접근 범위·업로드 권한 확인을 발행 전에 보여 준다.
-export function PublishPanel(props: Props) {
-  const { giftId, isAnonymous, expiresAt, blockers, onResolve, upToDate, publishing, error, onPublish, needsConsent } = props;
+export function PublishPanel({ giftId, isAnonymous, expiresAt, blockers, onResolve, upToDate, publishing, error, onPublish, onNavigateShare, needsConsent }: Props) {
   const [agreed, setAgreed] = useState(false);
-  // 이 영역이 열린 시각 기준 예상 만료일. 실제 만료일은 서버가 발행 시각으로 정한다.
-  const [openedAt] = useState(() => Date.now());
+  // 첫 발행 전에는 예상 시각을 표시한다. 정확한 기한은 서버가 발행 시각으로 확정한다.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (expiresAt) return;
+    const update = () => setNow(Date.now());
+    const timer = window.setInterval(update, 30_000);
+    window.addEventListener("focus", update);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", update);
+    };
+  }, [expiresAt]);
   const days = isAnonymous ? 7 : 30;
   const republish = expiresAt !== null;
   const canPublish = blockers.length === 0 && (agreed || !needsConsent) && !publishing;
 
   return (
     <section className={styles.section} aria-labelledby="publish-title">
-      <h2 id="publish-title" className={styles.sectionTitle}>
-        {republish ? "고친 내용 다시 보내기" : "발행하고 링크 받기"}
+      <h2 id="publish-title" className={styles.sectionTitle} tabIndex={-1}>
+        발행 전 확인
       </h2>
 
       <div className={styles.notice}>
-        {republish ? (
-          <>
-            <p>
-              같은 링크에 고친 내용이 보여요. <strong>{dateFormat.format(new Date(expiresAt))}</strong>까지 열려요.
-            </p>
-          </>
-        ) : (
-          <p>
-            <strong>{dateFormat.format(new Date(openedAt + days * DAY_MS))}</strong>쯤까지 열리고 그 뒤 자동으로 지워져요. 고쳐도 늘어나지 않아요.
-          </p>
-        )}
+        <dl className={styles.publishFacts}>
+          <div>
+            <dt>{republish ? "보관 기한" : "예상 보관 기한"}</dt>
+            <dd suppressHydrationWarning>{dateFormat.format(expiresAt ? new Date(expiresAt) : new Date(now + days * DAY_MS))}까지</dd>
+          </div>
+          <div>
+            <dt>공유 범위</dt>
+            <dd>링크를 아는 사람</dd>
+          </div>
+          {isAnonymous && <div><dt>관리 방법</dt><dd>이 브라우저에서만</dd></div>}
+        </dl>
+        <p>{republish ? "같은 링크에 수정 내용이 반영돼요." : "발행하면 기한이 확정되고 수정해도 늘어나지 않아요."}</p>
         <p>링크를 받은 사람은 다른 사람에게 전달할 수 있어요.</p>
-        {isAnonymous && <p>이 브라우저에서만 고치거나 지울 수 있어요. 브라우저 기록을 지우면 관리할 수 없어요.</p>}
+        {isAnonymous && <p>브라우저 기록을 지우면 고치거나 지울 수 없어요.</p>}
       </div>
 
       {republish && upToDate && blockers.length === 0 && (
         <p className={styles.help}>
-          고친 내용이 없어요. <Link href={`/share/${giftId}`}>링크 보기</Link>
+          고친 내용이 없어요. <Link href={`/share/${giftId}`} onNavigate={onNavigateShare}>링크 보기</Link>
         </p>
       )}
 
@@ -101,11 +112,11 @@ export function PublishPanel(props: Props) {
       )}
 
       <button type="button" className={styles.primaryButton} disabled={!canPublish} aria-disabled={!canPublish} onClick={onPublish}>
-        {publishing ? "발행하는 중…" : republish ? "다시 발행하기" : "발행하고 링크 받기"}
+        {publishing ? "발행하는 중…" : republish ? "수정 내용 반영하기" : "발행하고 링크 받기"}
       </button>
       {republish && (
         <p className={styles.help}>
-          <Link href={`/share/${giftId}`}>지금 보낸 링크 다시 보기</Link>
+          <Link href={`/share/${giftId}`} onNavigate={onNavigateShare}>지금 보낸 링크 다시 보기</Link>
         </p>
       )}
     </section>

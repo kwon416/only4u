@@ -40,7 +40,7 @@ export default async function EditGiftPage({ params }: PageProps<"/create/[giftI
 
   // 선물이 바뀌면 편집기 상태를 새로 만든다.
   return (
-    <WinterPage>
+    <WinterPage editing>
       <Editor key={draft.giftId} initial={draft} isAnonymous={user.isAnonymous} />
     </WinterPage>
   );

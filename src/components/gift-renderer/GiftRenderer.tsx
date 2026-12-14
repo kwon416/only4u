@@ -35,7 +35,15 @@ function GiftBox({ lidRef }: { lidRef: React.Ref<SVGGElement> }) {
   );
 }
 
-function Photo({ photo, index, total, onReady }: { photo: RenderPhoto; index: number; total: number; onReady?: (ready: boolean) => void }) {
+function Photo({ photo, index, total, onReady, onSkip, onAction, onHoldChange }: {
+  photo: RenderPhoto;
+  index: number;
+  total: number;
+  onReady: (ready: boolean) => void;
+  onSkip: () => void;
+  onAction: (action: "prev" | "next") => void;
+  onHoldChange: (holding: boolean) => void;
+}) {
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const retryRef = useRef<HTMLButtonElement>(null);
@@ -52,48 +60,48 @@ function Photo({ photo, index, total, onReady }: { photo: RenderPhoto; index: nu
 
   return (
     <figure className={styles.photo}>
-      <div
-        className={failed ? `${styles.photoFrame} ${styles.failedFrame}` : styles.photoFrame}
-      >
-        {/* 쿠키 기반 서버 프록시 주소를 그대로 요청한다. Next 이미지 캐시를 거치지 않는다. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          ref={imageRef}
-          key={attempt}
-          src={photo.src}
-          width={photo.width}
-          height={photo.height}
-          alt={getPhotoAlt(photo, index, total)}
-          hidden={failed}
-          referrerPolicy="no-referrer"
-          onError={() => { setFailed(true); setRetrying(false); onReady?.(false); }}
-          tabIndex={-1}
-          onLoad={() => {
-            focusImageAfterRetry.current = document.activeElement === retryRef.current;
-            setFailed(false);
-            setRetrying(false);
-            onReady?.(true);
-          }}
-        />
-        {failed && (
-          <div className={styles.photoError}>
-            <p>사진을 불러오지 못했어요. 글은 계속 볼 수 있어요.</p>
-            <button
-              ref={retryRef}
-              type="button"
-              className={styles.secondaryButton}
-              aria-disabled={retrying}
-              onClick={() => {
-                if (retrying) return;
-                // 실패 안내와 버튼을 유지해 재시도 도중 키보드 포커스가 사라지지 않는다.
-                setRetrying(true);
-                setAttempt((value) => value + 1);
-              }}
-            >{retrying ? "다시 불러오는 중…" : "다시 시도"}</button>
-            <p className={styles.smallText}>화면 오른쪽을 누르거나 왼쪽으로 밀면 다음으로 넘어가요.</p>
-          </div>
-        )}
-      </div>
+      <StoryTapZone onAction={onAction} onHoldChange={onHoldChange}>
+        <div className={failed ? `${styles.photoFrame} ${styles.failedFrame}` : styles.photoFrame}>
+          {/* 쿠키 기반 서버 프록시 주소를 그대로 요청한다. Next 이미지 캐시를 거치지 않는다. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            ref={imageRef}
+            key={attempt}
+            src={photo.src}
+            width={photo.width}
+            height={photo.height}
+            alt={getPhotoAlt(photo, index, total)}
+            hidden={failed}
+            referrerPolicy="no-referrer"
+            onError={() => { setFailed(true); setRetrying(false); onReady(false); }}
+            tabIndex={-1}
+            onLoad={() => {
+              focusImageAfterRetry.current = document.activeElement === retryRef.current;
+              setFailed(false);
+              setRetrying(false);
+              onReady(true);
+            }}
+          />
+          {failed && (
+            <div className={styles.photoError}>
+              <p>사진을 불러오지 못했어요. 글은 계속 볼 수 있어요.</p>
+              <button
+                ref={retryRef}
+                type="button"
+                className={styles.secondaryButton}
+                aria-disabled={retrying}
+                onClick={() => {
+                  if (retrying) return;
+                  // 실패 안내와 버튼을 유지해 재시도 도중 키보드 포커스가 사라지지 않는다.
+                  setRetrying(true);
+                  setAttempt((value) => value + 1);
+                }}
+              >{retrying ? "다시 불러오는 중…" : "다시 시도"}</button>
+              <button type="button" className={styles.secondaryButton} onClick={onSkip}>편지 읽기</button>
+            </div>
+          )}
+        </div>
+      </StoryTapZone>
       {photo.caption && <figcaption className={styles.caption}>{photo.caption}</figcaption>}
     </figure>
   );
@@ -109,6 +117,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const mounted = useRef(false);
   const openButton = useRef<HTMLButtonElement>(null);
   const openAlert = useRef<HTMLParagraphElement>(null);
+  const autoAdvanceControl = useRef<HTMLButtonElement>(null);
   const gift = "cover" in props ? (opening.status === "opened" ? opening.gift : undefined) : props.gift;
   const cover = "cover" in props ? props.cover : props.gift;
   // 응답에 포장이 빠져도(예: 배포 전후가 섞인 경우) 기본 포장으로 그린다.
@@ -133,10 +142,11 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const pageHidden = usePageHidden();
   const [readyPhotoKey, setReadyPhotoKey] = useState<string | null>(null);
   const [holding, setHolding] = useState(false);
+  const [autoAdvance, setAutoAdvance] = useState(true);
   const [direction, setDirection] = useState<1 | -1>(1);
   const storyPlaying = canAutoAdvance({
     mode, sceneKind: scene.kind, reducedMotion: reducedMotionSetting, hidden: pageHidden,
-    holding, photoReady: readyPhotoKey === scene.key,
+    holding, autoAdvance, photoReady: readyPhotoKey === scene.key,
   });
 
   useLayoutEffect(() => {
@@ -153,7 +163,9 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
     // 받는 화면은 아래 신고 링크와 바깥 여백까지 한 화면에 들어가게 맞춰 스크롤바가 생기지 않게 한다.
     const outer = mode === "recipient" && paper.parentElement ? paper.parentElement : paper;
     const fitPhoto = () => {
-      const chromeHeight = outer.getBoundingClientRect().height - frame.getBoundingClientRect().height;
+      // 설명은 사진 틀 아래에서 읽는다. 길이가 달라도 같은 화면의 사진 틀은 유지한다.
+      const captionHeight = paper.querySelector(`.${styles.caption}`)?.getBoundingClientRect().height ?? 0;
+      const chromeHeight = outer.getBoundingClientRect().height - frame.getBoundingClientRect().height - captionHeight;
       const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
       let reserved: number;
       if (outer !== paper && outer.parentElement) {
@@ -202,7 +214,9 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   /** auto: 자동 넘김·터치(포커스를 옮기지 않는다). 키보드·스크린리더 버튼은 제목으로 포커스를 옮긴다. */
   function goTo(nextScene: Scene | undefined, how: { auto?: boolean } = {}) {
     if (!nextScene || nextScene.key === scene.key) return;
-    focusRequested.current = !how.auto;
+    const active = document.activeElement;
+    focusRequested.current = !how.auto || (nextScene.kind === "letter"
+      && (active === titleRef.current || active === autoAdvanceControl.current));
     setDirection(scenes.indexOf(nextScene) < currentIndex ? -1 : 1);
     setSceneKey(nextScene.key);
     // 제목은 포커스로 읽으므로 라이브 영역에는 진행 번호만 한 번 알린다.
@@ -257,7 +271,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const senderName = cover.senderName || (mode === "preview" ? "보내는 사람" : "");
   const recipient = <span className={mode === "preview" && !cover.recipientName ? styles.placeholder : undefined}>{recipientName}</span>;
   const sender = <span className={mode === "preview" && !cover.senderName ? styles.placeholder : undefined}>{senderName}</span>;
-  const title = scene.kind === "cover" ? <>{recipient}에게 온 크리스마스 선물</>
+  const title = scene.kind === "cover" ? <><span className={styles.dedication}>{recipient}에게</span>크리스마스 선물이 도착했어요</>
     : scene.kind === "photo" ? `사진 ${scene.index + 1} / ${gift?.photos.length}`
       : scene.kind === "letter" ? <>{sender}의 편지</> : <>메리 크리스마스, {recipient}</>;
   const isLast = scene.kind !== "cover" && currentIndex === scenes.length - 1;
@@ -265,12 +279,20 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const prevScene = scenes[currentIndex - 1];
   const nextScene = isLast ? scenes.find((entry) => entry.kind === "photo") ?? scenes[0] : scenes[currentIndex + 1];
   const photoCount = gift?.photos.length ?? 0;
+  const replayLabel = photoCount > 0 ? "사진부터 다시 보기" : "처음부터 다시 보기";
+  const letterScene = scenes.find((entry) => entry.kind === "letter");
+  const coverCanOpen = scene.kind === "cover" && (opening.status !== "failed" || opening.retryable);
+  const canToggleAuto = mode === "recipient" && !reducedMotionSetting && (scene.kind === "photo" || coverCanOpen);
 
   function onStoryKey(event: React.KeyboardEvent | KeyboardEvent) {
     if (scene.kind !== "photo" || event.altKey || event.ctrlKey || event.metaKey) return;
     if ((event.target as Element | null)?.closest?.("input, textarea, select, button, a")) return;
     if (event.key === "ArrowLeft") { event.preventDefault(); goTo(prevScene); }
     else if (event.key === "ArrowRight") { event.preventDefault(); goTo(nextScene); }
+    else if (event.key === " " && canToggleAuto) {
+      event.preventDefault();
+      if (!event.repeat) setAutoAdvance((playing) => !playing);
+    }
   }
   // 받는 화면은 사진을 터치한 뒤(포커스가 페이지 밖)에도 ←/→가 먹도록 문서 전체에서 받는다.
   const storyKeyRef = useRef(onStoryKey);
@@ -295,6 +317,12 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
           {mode === "recipient"
             ? <Link className={styles.brand} href="/" prefetch={false}>only4u</Link>
             : <span className={styles.brand}>only4u</span>}
+          {canToggleAuto && (
+            <button ref={autoAdvanceControl} type="button" className={styles.autoAdvance} aria-pressed={autoAdvance}
+              onClick={() => setAutoAdvance((playing) => !playing)}>
+              사진 자동 넘김 <span aria-hidden="true">· {autoAdvance ? "켬" : "끔"}</span>
+            </button>
+          )}
           {scene.kind === "photo" && (
             <StoryProgress total={photoCount} current={scene.index} playing={storyPlaying}
               onComplete={() => goTo(scenes[currentIndex + 1], { auto: true })} />
@@ -328,11 +356,11 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
             </div>
           </>}
           {gift && scene.kind === "photo" && (
-            <StoryTapZone onHoldChange={setHolding}
-              onAction={(action) => goTo(action === "next" ? scenes[currentIndex + 1] : prevScene?.kind === "photo" ? prevScene : undefined, { auto: true })}>
-              <Photo key={`${scene.photo.id}:${scene.photo.src}`} photo={scene.photo} index={scene.index} total={gift.photos.length}
-                onReady={(ready) => setReadyPhotoKey(ready ? scene.key : null)} />
-            </StoryTapZone>
+            <Photo key={`${scene.photo.id}:${scene.photo.src}`} photo={scene.photo} index={scene.index} total={gift.photos.length}
+              onReady={(ready) => setReadyPhotoKey(ready ? scene.key : null)}
+              onSkip={() => goTo(letterScene)}
+              onHoldChange={setHolding}
+              onAction={(action) => goTo(action === "next" ? nextScene : prevScene?.kind === "photo" ? prevScene : undefined, { auto: true })} />
           )}
           {gift && scene.kind === "letter" && (
             // 편지는 읽는 중이라 탭으로는 넘기지 않는다. 오른쪽으로 밀면 마지막 사진으로 돌아간다.
@@ -353,7 +381,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
         </nav>}
         {(scene.kind === "letter" || scene.kind === "ending") && <nav className={styles.navigation} aria-label="선물 장면 이동">
           <button type="button" className={styles.primaryButton} onClick={() => goTo(nextScene)}>
-            {isLast ? "처음부터 다시 보기" : "선물 마저 열기"}
+            {isLast ? replayLabel : "선물 마저 열기"}
           </button>
         </nav>}
         <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{announcement}</p>

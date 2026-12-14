@@ -94,7 +94,7 @@ function PhotoRow(props: RowProps) {
           )}
         </button>
         <div className={styles.photoCaption}>
-          <TextField
+          {item.assetId ? <TextField
             id={`photo-caption-${item.id}`}
             label={`${label} 설명`}
             value={item.caption}
@@ -102,7 +102,7 @@ function PhotoRow(props: RowProps) {
             onChange={(v) => props.onCaption(item.id, v)}
             placeholder="설명 (선택)"
             compact
-          />
+          /> : <p className={styles.help}>사진이 준비되면 설명을 쓸 수 있어요.</p>}
         </div>
         <button type="button" className={styles.removeX} id={`remove-photo-${item.id}`} aria-label={`${label} 빼기`} title="빼기" onClick={() => props.onRemove(item.id)}>
           <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
@@ -240,13 +240,14 @@ export function PhotoList(props: Props) {
     <section className={styles.section} aria-labelledby="photos-title">
       <div className={styles.labelRow}>
         <h2 id="photos-title" className={styles.sectionTitle} tabIndex={-1}>
-          함께한 추억 <span className={styles.required}>(필수, 1~{LIMITS.photos.max}장)</span>
+          함께한 순간 <span className={styles.required}>(필수, 1~{LIMITS.photos.max}장)</span>
         </h2>
         <span className={styles.count}>
           {photos.length}/{LIMITS.photos.max}
         </span>
       </div>
-      {props.missingError && <p className={styles.fieldError}>{props.missingError}</p>}
+      <p id="photo-format-help" className={styles.help}>JPG·PNG·WebP · 한 장에 최대 15MB</p>
+      {props.missingError && <p id="photos-required-error" className={styles.fieldError}>{props.missingError}</p>}
 
       <p className={styles.srOnly} aria-live="polite">{announce}</p>
 
@@ -288,6 +289,8 @@ export function PhotoList(props: Props) {
         className={photos.length > 0 ? `${styles.addPhoto} ${styles.addPhotoAttached}` : styles.addPhoto}
         id="add-photos"
         disabled={slots <= 0}
+        aria-describedby={props.missingError ? "photos-required-error photo-format-help" : "photo-format-help"}
+        data-invalid={!!props.missingError || undefined}
         onClick={() => addRef.current?.click()}
       >
         {slots > 0 ? <><span aria-hidden="true">＋</span> 사진 추가</> : `사진은 ${LIMITS.photos.max}장까지 넣을 수 있어요`}
@@ -296,6 +299,7 @@ export function PhotoList(props: Props) {
         ref={addRef}
         type="file"
         accept={PHOTO_ACCEPT}
+        aria-invalid={!!props.missingError || undefined}
         multiple
         hidden
         onChange={(e) => {
