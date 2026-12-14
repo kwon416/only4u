@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { loadSupabase, useWarmSupabase } from "@/lib/supabase/lazy-client";
+import { createGiftAndOpen } from "./actions/create-gift";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 import styles from "./(info)/info.module.css";
 
 // 로그인 선택 없이 바로 작성 화면으로 간다. 세션이 없으면 이 순간 익명 세션을 만든다.
@@ -32,19 +34,12 @@ export function StartGiftButton() {
         setBusy(false);
         return;
       }
-      const response = await fetch("/api/gifts", { method: "POST" });
-      const body = await response.json().catch(() => ({}));
-      if (response.ok && typeof body.giftId === "string") {
-        router.push(`/create/${body.giftId}`);
-        return;
-      }
-      // 이미 만든 선물이 있으면(비로그인 1개 제한) 내 선물에서 이어 쓴다.
-      if (body.code === "anonymous_gift_limit") {
-        router.push("/my");
-        return;
-      }
-      setMessage(typeof body.message === "string" ? body.message : "선물을 만들지 못했어요. 잠시 후 다시 시도해 주세요.");
-    } catch {
+      // 만들기와 작성 화면 열기를 한 번의 요청으로 한다(성공하면 이 함수는 돌아오지 않고 화면이 바뀐다).
+      const result = await createGiftAndOpen();
+      setMessage(result.message);
+    } catch (error) {
+      // redirect는 내부적으로 예외로 전달된다. 화면 이동이면 그대로 둔다.
+      if (isRedirectError(error)) throw error;
       setMessage("인터넷 연결을 확인하고 다시 시도해 주세요.");
     }
     setBusy(false);
