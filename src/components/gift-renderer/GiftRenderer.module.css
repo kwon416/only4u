@@ -69,16 +69,6 @@ a.brand { display: inline-flex; align-items: center; min-height: 44px; }
 .renderer:not([data-wrap="red-ribbon"]) :is(.nightPaper > .header, .nightHeader) :focus-visible {
   outline-color: var(--color-gold-2);
 }
-.autoAdvance {
-  min-block-size: 44px;
-  padding: var(--space-2xs) var(--space-xs);
-  color: var(--color-night-ink);
-  background: var(--color-night);
-  border: 1px solid currentColor;
-  border-radius: var(--radius-control);
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
 .photoPaper .nightHeader { margin-block-start: calc(-1 * var(--space-sm)); padding-block: var(--space-sm); }
 /* 진행 점: 편지·마무리 차례. 지난 것은 눈색, 지금은 금색 */
 .progress { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
@@ -184,7 +174,7 @@ a.brand { display: inline-flex; align-items: center; min-height: 44px; }
 .placeholder { color: var(--color-muted-2); }
 .navigation { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); padding-block-start: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule-2); }
 /* 사진 장면의 이전·다음은 키보드·스크린리더용. 포커스를 받을 때만 보인다 */
-.storyKeys button:not(:focus-visible), .photoPaper .autoAdvance:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-width: 0; min-height: 0; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.storyKeys button:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-width: 0; min-height: 0; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .storyKeys { display: flex; justify-content: space-between; gap: var(--space-xs); }
 .navigation:has(> :only-child) { justify-content: center; }
 .storyNavigation button { padding-inline: var(--space-md); }

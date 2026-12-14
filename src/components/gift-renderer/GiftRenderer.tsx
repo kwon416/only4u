@@ -117,7 +117,6 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const mounted = useRef(false);
   const openButton = useRef<HTMLButtonElement>(null);
   const openAlert = useRef<HTMLParagraphElement>(null);
-  const autoAdvanceControl = useRef<HTMLButtonElement>(null);
   const gift = "cover" in props ? (opening.status === "opened" ? opening.gift : undefined) : props.gift;
   const cover = "cover" in props ? props.cover : props.gift;
   // 응답에 포장이 빠져도(예: 배포 전후가 섞인 경우) 기본 포장으로 그린다.
@@ -142,11 +141,10 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const pageHidden = usePageHidden();
   const [readyPhotoKey, setReadyPhotoKey] = useState<string | null>(null);
   const [holding, setHolding] = useState(false);
-  const [autoAdvance, setAutoAdvance] = useState(true);
   const [direction, setDirection] = useState<1 | -1>(1);
   const storyPlaying = canAutoAdvance({
     mode, sceneKind: scene.kind, reducedMotion: reducedMotionSetting, hidden: pageHidden,
-    holding, autoAdvance, photoReady: readyPhotoKey === scene.key,
+    holding, photoReady: readyPhotoKey === scene.key,
   });
 
   useLayoutEffect(() => {
@@ -216,7 +214,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
     if (!nextScene || nextScene.key === scene.key) return;
     const active = document.activeElement;
     focusRequested.current = !how.auto || (nextScene.kind === "letter"
-      && (active === titleRef.current || active === autoAdvanceControl.current));
+      && active === titleRef.current);
     setDirection(scenes.indexOf(nextScene) < currentIndex ? -1 : 1);
     setSceneKey(nextScene.key);
     // 제목은 포커스로 읽으므로 라이브 영역에는 진행 번호만 한 번 알린다.
@@ -281,18 +279,12 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const photoCount = gift?.photos.length ?? 0;
   const replayLabel = photoCount > 0 ? "사진부터 다시 보기" : "처음부터 다시 보기";
   const letterScene = scenes.find((entry) => entry.kind === "letter");
-  const coverCanOpen = scene.kind === "cover" && (opening.status !== "failed" || opening.retryable);
-  const canToggleAuto = mode === "recipient" && !reducedMotionSetting && (scene.kind === "photo" || coverCanOpen);
 
   function onStoryKey(event: React.KeyboardEvent | KeyboardEvent) {
     if (scene.kind !== "photo" || event.altKey || event.ctrlKey || event.metaKey) return;
     if ((event.target as Element | null)?.closest?.("input, textarea, select, button, a")) return;
     if (event.key === "ArrowLeft") { event.preventDefault(); goTo(prevScene); }
     else if (event.key === "ArrowRight") { event.preventDefault(); goTo(nextScene); }
-    else if (event.key === " " && canToggleAuto) {
-      event.preventDefault();
-      if (!event.repeat) setAutoAdvance((playing) => !playing);
-    }
   }
   // 받는 화면은 사진을 터치한 뒤(포커스가 페이지 밖)에도 ←/→가 먹도록 문서 전체에서 받는다.
   const storyKeyRef = useRef(onStoryKey);
@@ -317,12 +309,6 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
           {mode === "recipient"
             ? <Link className={styles.brand} href="/" prefetch={false}>only4u</Link>
             : <span className={styles.brand}>only4u</span>}
-          {canToggleAuto && (
-            <button ref={autoAdvanceControl} type="button" className={styles.autoAdvance} aria-pressed={autoAdvance}
-              onClick={() => setAutoAdvance((playing) => !playing)}>
-              사진 자동 넘김 <span aria-hidden="true">· {autoAdvance ? "켬" : "끔"}</span>
-            </button>
-          )}
           {scene.kind === "photo" && (
             <StoryProgress total={photoCount} current={scene.index} playing={storyPlaying}
               onComplete={() => goTo(scenes[currentIndex + 1], { auto: true })} />

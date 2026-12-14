@@ -61,20 +61,17 @@ export function PublishPanel({ giftId, isAnonymous, expiresAt, blockers, onResol
       </h2>
 
       <div className={styles.notice}>
-        <dl className={styles.publishFacts}>
-          <div>
-            <dt>{republish ? "보관 기한" : "예상 보관 기한"}</dt>
-            <dd suppressHydrationWarning>{dateFormat.format(expiresAt ? new Date(expiresAt) : new Date(now + days * DAY_MS))}까지</dd>
-          </div>
-          <div>
-            <dt>공유 범위</dt>
-            <dd>링크를 아는 사람</dd>
-          </div>
-          {isAnonymous && <div><dt>관리 방법</dt><dd>이 브라우저에서만</dd></div>}
-        </dl>
-        <p>{republish ? "같은 링크에 수정 내용이 반영돼요." : "발행하면 기한이 확정되고 수정해도 늘어나지 않아요."}</p>
+        {republish ? (
+          <p>
+            같은 링크에 수정 내용이 보여요. <strong suppressHydrationWarning>{dateFormat.format(new Date(expiresAt))}</strong>까지 열려요.
+          </p>
+        ) : (
+          <p>
+            <strong suppressHydrationWarning>{dateFormat.format(new Date(now + days * DAY_MS))}</strong>쯤까지 열리고 그 뒤 자동으로 지워져요. 고쳐도 늘어나지 않아요.
+          </p>
+        )}
         <p>링크를 받은 사람은 다른 사람에게 전달할 수 있어요.</p>
-        {isAnonymous && <p>브라우저 기록을 지우면 고치거나 지울 수 없어요.</p>}
+        {isAnonymous && <p>이 브라우저에서만 고치거나 지울 수 있어요. 브라우저 기록을 지우면 관리할 수 없어요.</p>}
       </div>
 
       {republish && upToDate && blockers.length === 0 && (

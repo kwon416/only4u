@@ -40,8 +40,8 @@ export default function Home() {
           <HomeTopLink className={styles.topLink} />
         </div>
         <div className={styles.heroCopy}>
-          <h1 id="hero-heading">한 사람을 위한<br /> 크리스마스 선물</h1>
-          <p>사진과 편지에 마음을 담아 링크로 전해요.</p>
+          <h1 id="hero-heading">크리스마스 마음을<br /> 한 사람에게</h1>
+          <p>사진과 편지로 만든 선물을 링크로 전해요.</p>
         </div>
         <WinterLand className={styles.heroLand} />
         <div className={styles.heroActions}>

@@ -240,13 +240,12 @@ export function PhotoList(props: Props) {
     <section className={styles.section} aria-labelledby="photos-title">
       <div className={styles.labelRow}>
         <h2 id="photos-title" className={styles.sectionTitle} tabIndex={-1}>
-          함께한 순간 <span className={styles.required}>(필수, 1~{LIMITS.photos.max}장)</span>
+          함께한 추억 <span className={styles.required}>(필수, 1~{LIMITS.photos.max}장)</span>
         </h2>
         <span className={styles.count}>
           {photos.length}/{LIMITS.photos.max}
         </span>
       </div>
-      <p id="photo-format-help" className={styles.help}>JPG·PNG·WebP · 한 장에 최대 15MB</p>
       {props.missingError && <p id="photos-required-error" className={styles.fieldError}>{props.missingError}</p>}
 
       <p className={styles.srOnly} aria-live="polite">{announce}</p>
@@ -289,7 +288,7 @@ export function PhotoList(props: Props) {
         className={photos.length > 0 ? `${styles.addPhoto} ${styles.addPhotoAttached}` : styles.addPhoto}
         id="add-photos"
         disabled={slots <= 0}
-        aria-describedby={props.missingError ? "photos-required-error photo-format-help" : "photo-format-help"}
+        aria-describedby={props.missingError ? "photos-required-error" : undefined}
         data-invalid={!!props.missingError || undefined}
         onClick={() => addRef.current?.click()}
       >
