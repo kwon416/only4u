@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { toast } from "@/components/toast/store";
+import { useRef, useSyncExternalStore } from "react";
 import styles from "@/app/my/my.module.css";
 
 const noopSubscribe = () => () => {};
@@ -29,17 +30,16 @@ export function ShareActions({ token }: { token: string }) {
   const url = useShareUrl(token);
   const canShare = useCanShare();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [message, setMessage] = useState<{ text: string; tone: "ok" | "bad" } | null>(null);
 
   const copy = async () => {
     if (!url) return;
     try {
       await navigator.clipboard.writeText(url);
-      setMessage({ text: "링크를 복사했어요. 메신저에 붙여 넣어 보내 주세요.", tone: "ok" });
+      toast("링크를 복사했어요. 메신저에 붙여 넣어 보내 주세요.");
     } catch {
       inputRef.current?.focus();
       inputRef.current?.select();
-      setMessage({ text: "자동 복사가 되지 않았어요. 위 링크를 길게 눌러 직접 복사해 주세요.", tone: "bad" });
+      toast("자동 복사가 되지 않았어요. 위 링크를 길게 눌러 직접 복사해 주세요.", "bad");
     }
   };
 
@@ -48,10 +48,9 @@ export function ShareActions({ token }: { token: string }) {
     try {
       await navigator.share({ title: "only4u", text: SHARE_TEXT, url });
       // 공유 창에서 실제로 보냈는지는 알 수 없으므로 "보냈어요"라고 하지 않는다.
-      setMessage(null);
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
-      setMessage({ text: "공유 창을 열지 못했어요. 링크 복사로 보내 주세요.", tone: "bad" });
+      toast("공유 창을 열지 못했어요. 링크 복사로 보내 주세요.", "bad");
     }
   };
 
@@ -76,9 +75,6 @@ export function ShareActions({ token }: { token: string }) {
           다른 앱으로 공유
         </button>
       )}
-      <p className={message?.tone === "bad" ? styles.error : styles.help} role="status" aria-live="polite">
-        {message?.text ?? ""}
-      </p>
     </div>
   );
 }

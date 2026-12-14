@@ -1,3 +1,4 @@
+import { ToastOnMount } from "@/components/toast/Toaster";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -57,9 +58,7 @@ export default async function MyGiftsPage({ searchParams }: PageProps<"/my">) {
         <h1 className={styles.title}>내 선물</h1>
 
         {saved === "1" && !user.isAnonymous && (
-          <p className={styles.status} role="status">
-            구글 계정에 저장했어요.
-          </p>
+          <ToastOnMount message="구글 계정에 저장했어요." />
         )}
         {saved === "failed" && (
           <p className={styles.notice} role="alert">

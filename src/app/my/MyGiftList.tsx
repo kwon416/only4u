@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/toast/store";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -138,19 +139,13 @@ function GiftCard({ gift, onDeleted }: { gift: MyGift; onDeleted: (giftId: strin
 export function MyGiftList({ gifts, isAnonymous }: { gifts: MyGift[]; isAnonymous: boolean }) {
   const router = useRouter();
   const [removed, setRemoved] = useState<Set<string>>(() => new Set());
-  const [message, setMessage] = useState<string | null>(null);
-  const statusRef = useRef<HTMLParagraphElement>(null);
   const visible = gifts.filter((g) => !removed.has(g.giftId));
   // 서버의 만료 판정을 사용하고, 삭제가 확인된 선물은 즉시 한도에서 뺀다.
   const canCreate = !isAnonymous || visible.every((gift) => gift.isExpired);
 
-  useEffect(() => {
-    if (message) statusRef.current?.focus();
-  }, [message]);
-
   const onDeleted = (giftId: string) => {
     setRemoved((prev) => new Set(prev).add(giftId));
-    setMessage("선물을 삭제했어요. 보낸 링크와 사진은 이제 열리지 않아요.");
+    toast("선물을 삭제했어요. 보낸 링크와 사진은 이제 열리지 않아요.");
     // 새 선물 만들기 가능 여부(비로그인 1개 제한) 등을 서버 기준으로 다시 그린다.
     router.refresh();
   };
@@ -162,11 +157,6 @@ export function MyGiftList({ gifts, isAnonymous }: { gifts: MyGift[]; isAnonymou
           로그인 없이는 선물을 하나만 만들 수 있어요. 더 만들려면 <Link href="/start">구글로 저장</Link>해 주세요.
         </p>
       ))}
-      {message && (
-        <p ref={statusRef} className={styles.status} role="status" tabIndex={-1}>
-          {message}
-        </p>
-      )}
       {visible.length === 0 ? (
         <div className={styles.emptyList}>
           <p>아직 만든 선물이 없어요.</p>

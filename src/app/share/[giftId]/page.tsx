@@ -1,3 +1,4 @@
+import { ToastOnMount } from "@/components/toast/Toaster";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -79,9 +80,7 @@ export default async function SharePage({ params, searchParams }: PageProps<"/sh
         <ShareActions token={row.share_token} />
 
         {justSaved && (
-          <p className={styles.status} role="status">
-            구글 계정에 저장했어요.
-          </p>
+          <ToastOnMount message="구글 계정에 저장했어요." />
         )}
 
         {user.isAnonymous ? (
