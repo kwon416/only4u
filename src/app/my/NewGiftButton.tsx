@@ -1,11 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import styles from "./my.module.css";
+import { createGiftAndOpen } from "../actions/create-gift";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 
 export function NewGiftButton() {
-  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -14,14 +14,11 @@ export function NewGiftButton() {
     setBusy(true);
     setMessage(null);
     try {
-      const response = await fetch("/api/gifts", { method: "POST" });
-      const body = await response.json().catch(() => ({}));
-      if (response.ok && typeof body.giftId === "string") {
-        router.push(`/create/${body.giftId}`);
-        return;
-      }
-      setMessage(typeof body.message === "string" ? body.message : "선물을 만들지 못했어요. 잠시 후 다시 시도해 주세요.");
-    } catch {
+      // 만들기와 작성 화면 열기를 한 번의 요청으로 한다(성공하면 화면이 바뀐다).
+      const result = await createGiftAndOpen();
+      setMessage(result.message);
+    } catch (error) {
+      if (isRedirectError(error)) throw error;
       setMessage("인터넷 연결을 확인하고 다시 시도해 주세요.");
     }
     setBusy(false);

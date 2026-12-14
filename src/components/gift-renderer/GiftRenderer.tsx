@@ -6,6 +6,7 @@ import { beginOpening, finishOpening, openError, type OpeningState } from "./gif
 import { getPhotoAlt, getScenes, type Scene } from "./scenes";
 import { canAutoAdvance } from "./story";
 import { StoryProgress, StoryTapZone, usePageHidden, useReducedMotion } from "./StoryPhotos";
+import Link from "next/link";
 import { motion } from "motion/react";
 import { SnowToggle } from "@/components/winter/SnowToggle";
 import { WrapBackdrop, WrapGround } from "./wraps/WrapScene";
@@ -53,7 +54,6 @@ function Photo({ photo, index, total, onReady }: { photo: RenderPhoto; index: nu
     <figure className={styles.photo}>
       <div
         className={failed ? `${styles.photoFrame} ${styles.failedFrame}` : styles.photoFrame}
-        style={{ "--photo-ratio": photo.width / photo.height } as React.CSSProperties}
       >
         {/* 쿠키 기반 서버 프록시 주소를 그대로 요청한다. Next 이미지 캐시를 거치지 않는다. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -90,7 +90,7 @@ function Photo({ photo, index, total, onReady }: { photo: RenderPhoto; index: nu
                 setAttempt((value) => value + 1);
               }}
             >{retrying ? "다시 불러오는 중…" : "다시 시도"}</button>
-            <p className={styles.smallText}>아래의 다음 버튼으로 계속 읽을 수 있어요.</p>
+            <p className={styles.smallText}>화면 오른쪽을 누르거나 왼쪽으로 밀면 다음으로 넘어가요.</p>
           </div>
         )}
       </div>
@@ -132,15 +132,12 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const reducedMotionSetting = useReducedMotion();
   const pageHidden = usePageHidden();
   const [readyPhotoKey, setReadyPhotoKey] = useState<string | null>(null);
-  const [userPaused, setUserPaused] = useState(false);
   const [holding, setHolding] = useState(false);
-  const [manualControl, setManualControl] = useState(false);
   const [direction, setDirection] = useState<1 | -1>(1);
   const storyPlaying = canAutoAdvance({
     mode, sceneKind: scene.kind, reducedMotion: reducedMotionSetting, hidden: pageHidden,
-    userPaused, holding, photoReady: readyPhotoKey === scene.key, manualControl,
+    holding, photoReady: readyPhotoKey === scene.key,
   });
-  const storyPaused = userPaused || manualControl;
 
   useLayoutEffect(() => {
     mounted.current = true;
@@ -153,11 +150,20 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
     const frame = paper.querySelector<HTMLElement>(`.${styles.photoFrame}`);
     if (!frame) return;
 
+    // 받는 화면은 아래 신고 링크와 바깥 여백까지 한 화면에 들어가게 맞춰 스크롤바가 생기지 않게 한다.
+    const outer = mode === "recipient" && paper.parentElement ? paper.parentElement : paper;
     const fitPhoto = () => {
-      const chromeHeight = paper.getBoundingClientRect().height - frame.getBoundingClientRect().height;
-      const scrollMargin = parseFloat(getComputedStyle(paper).scrollMarginBlockStart) || 0;
+      const chromeHeight = outer.getBoundingClientRect().height - frame.getBoundingClientRect().height;
       const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
-      const remaining = viewportHeight - Math.max(16, scrollMargin) - Math.ceil(chromeHeight) - 8;
+      let reserved: number;
+      if (outer !== paper && outer.parentElement) {
+        const page = getComputedStyle(outer.parentElement);
+        reserved = (parseFloat(page.paddingTop) || 0) + (parseFloat(page.paddingBottom) || 0) + 1;
+      } else {
+        const scrollMargin = parseFloat(getComputedStyle(paper).scrollMarginBlockStart) || 0;
+        reserved = Math.max(16, scrollMargin) + 8;
+      }
+      const remaining = viewportHeight - reserved - Math.ceil(chromeHeight);
       paper.style.setProperty("--photo-space", `${Math.max(0, remaining)}px`);
     };
     const observer = new ResizeObserver(fitPhoto);
@@ -171,7 +177,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
       window.visualViewport?.removeEventListener("resize", fitPhoto);
       paper.style.removeProperty("--photo-space");
     };
-  }, [scene.key]);
+  }, [scene.key, mode]);
 
   useEffect(() => {
     // 외부 편집에 따른 장면 변경은 편집기의 입력 포커스를 빼앗지 않는다.
@@ -193,11 +199,10 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
     else openAlert.current?.focus();
   }, [opening]);
 
-  /** auto: 자동 넘김(포커스를 옮기지 않는다). manual: 버튼·키보드 조작(이후 자동 넘김을 멈춘다). */
-  function goTo(nextScene: Scene | undefined, how: { auto?: boolean; manual?: boolean } = {}) {
+  /** auto: 자동 넘김·터치(포커스를 옮기지 않는다). 키보드·스크린리더 버튼은 제목으로 포커스를 옮긴다. */
+  function goTo(nextScene: Scene | undefined, how: { auto?: boolean } = {}) {
     if (!nextScene || nextScene.key === scene.key) return;
     focusRequested.current = !how.auto;
-    if (how.manual) setManualControl(true);
     setDirection(scenes.indexOf(nextScene) < currentIndex ? -1 : 1);
     setSceneKey(nextScene.key);
     // 제목은 포커스로 읽으므로 라이브 영역에는 진행 번호만 한 번 알린다.
@@ -261,29 +266,35 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const nextScene = isLast ? scenes.find((entry) => entry.kind === "photo") ?? scenes[0] : scenes[currentIndex + 1];
   const photoCount = gift?.photos.length ?? 0;
 
-  function onStoryKey(event: React.KeyboardEvent) {
+  function onStoryKey(event: React.KeyboardEvent | KeyboardEvent) {
     if (scene.kind !== "photo" || event.altKey || event.ctrlKey || event.metaKey) return;
-    if ((event.target as Element).closest("input, textarea, select, button, a")) return;
-    if (event.key === "ArrowLeft") { event.preventDefault(); goTo(prevScene, { manual: true }); }
-    else if (event.key === "ArrowRight") { event.preventDefault(); goTo(nextScene, { manual: true }); }
-    else if (event.key === " ") { event.preventDefault(); toggleStoryPause(); }
+    if ((event.target as Element | null)?.closest?.("input, textarea, select, button, a")) return;
+    if (event.key === "ArrowLeft") { event.preventDefault(); goTo(prevScene); }
+    else if (event.key === "ArrowRight") { event.preventDefault(); goTo(nextScene); }
   }
-
-  function toggleStoryPause() {
-    if (storyPaused) { setUserPaused(false); setManualControl(false); }
-    else setUserPaused(true);
-  }
+  // 받는 화면은 사진을 터치한 뒤(포커스가 페이지 밖)에도 ←/→가 먹도록 문서 전체에서 받는다.
+  const storyKeyRef = useRef(onStoryKey);
+  useEffect(() => { storyKeyRef.current = onStoryKey; });
+  useEffect(() => {
+    if (mode !== "recipient") return;
+    const listener = (event: KeyboardEvent) => storyKeyRef.current(event);
+    document.addEventListener("keydown", listener);
+    return () => document.removeEventListener("keydown", listener);
+  }, [mode]);
   const failure = opening.status === "failed" ? opening : null;
 
   return (
-    <section className={styles.renderer} data-wrap={wrap} aria-labelledby={titleId} onKeyDown={onStoryKey}>
+    <section className={styles.renderer} data-wrap={wrap} aria-labelledby={titleId} onKeyDown={mode === "preview" ? onStoryKey : undefined}>
       <div ref={scene.kind === "photo" ? photoPaperRef : undefined} className={scene.kind === "photo" ? `${styles.paper} ${styles.photoPaper}` : scene.kind === "cover" ? `${styles.paper} ${styles.nightPaper}` : scene.kind === "letter" ? `${styles.paper} ${styles.letterPaper}` : styles.paper}>
         {scene.kind === "cover" && <WrapBackdrop wrap={wrap} variant="cover" />}
         <div ref={lightsRef} className={styles.lights} aria-hidden="true" />
         <header className={scene.kind === "cover" ? styles.header : `${styles.header} ${styles.nightHeader}`}>
           {/* 연 뒤에도 표지의 밤하늘을 위쪽 띠로 이어 같은 선물 안에 있다는 느낌을 준다 */}
           {scene.kind !== "cover" && <WrapBackdrop wrap={wrap} variant="band" />}
-          <span className={styles.brand}>only4u</span>
+          {/* 받는 화면의 로고는 소개 화면으로 가는 링크다. 편집 미리보기에서는 작성 중인 화면을 떠나지 않게 글자만 둔다. */}
+          {mode === "recipient"
+            ? <Link className={styles.brand} href="/" prefetch={false}>only4u</Link>
+            : <span className={styles.brand}>only4u</span>}
           {scene.kind === "photo" && (
             <StoryProgress total={photoCount} current={scene.index} playing={storyPlaying}
               onComplete={() => goTo(scenes[currentIndex + 1], { auto: true })} />
@@ -318,28 +329,31 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
           </>}
           {gift && scene.kind === "photo" && (
             <StoryTapZone onHoldChange={setHolding}
-              onAction={(action) => goTo(action === "next" ? scenes[currentIndex + 1] : prevScene?.kind === "photo" ? prevScene : undefined)}>
+              onAction={(action) => goTo(action === "next" ? scenes[currentIndex + 1] : prevScene?.kind === "photo" ? prevScene : undefined, { auto: true })}>
               <Photo key={`${scene.photo.id}:${scene.photo.src}`} photo={scene.photo} index={scene.index} total={gift.photos.length}
                 onReady={(ready) => setReadyPhotoKey(ready ? scene.key : null)} />
             </StoryTapZone>
           )}
           {gift && scene.kind === "letter" && (
-            <div className={styles.letter}>
-              {/* 받는 사람·보내는 사람은 표지와 제목에 이미 있다. 편지에는 직접 쓴 글만 둔다. */}
-              <p className={styles.letterBody}>{gift.letter}</p>
-            </div>
+            // 편지는 읽는 중이라 탭으로는 넘기지 않는다. 오른쪽으로 밀면 마지막 사진으로 돌아간다.
+            <StoryTapZone tap={false} onHoldChange={() => {}}
+              onAction={(action) => goTo(action === "prev" ? prevScene : nextScene, { auto: true })}>
+              <div className={styles.letter}>
+                {/* 받는 사람·보내는 사람은 표지와 제목에 이미 있다. 편지에는 직접 쓴 글만 둔다. */}
+                <p className={styles.letterBody}>{gift.letter}</p>
+              </div>
+            </StoryTapZone>
           )}
           {gift && scene.kind === "ending" && <Ending wrap={wrap} sender={sender} message={gift.giftHint} reducedMotion={reducedMotionSetting} />}
         </motion.div>
-        {scene.kind !== "cover" && <nav className={scene.kind === "photo" ? `${styles.navigation} ${styles.storyNavigation}` : styles.navigation} aria-label="선물 장면 이동">
-          <button type="button" className={styles.secondaryButton} onClick={() => goTo(prevScene, { manual: true })}>이전</button>
-          {scene.kind === "photo" && mode === "recipient" && !reducedMotionSetting && (
-            <button type="button" className={styles.secondaryButton} onClick={toggleStoryPause}>
-              {storyPaused ? "자동 넘김" : "일시정지"}
-            </button>
-          )}
-          <button type="button" className={styles.primaryButton} onClick={() => goTo(nextScene, { manual: true })}>
-            {isLast ? "처음부터 다시 보기" : nextScene?.kind === "ending" ? "선물 마저 열기" : "다음"}
+        {/* 사진은 터치·스와이프(키보드는 ←/→)로만 넘긴다. 스크린리더·키보드 사용자를 위해 화면에 보이지 않는 이전·다음 버튼을 둔다(포커스를 받으면 보인다). */}
+        {scene.kind === "photo" && <nav className={styles.storyKeys} aria-label="사진 넘기기">
+          <button type="button" className={styles.secondaryButton} onClick={() => goTo(prevScene)}>이전</button>
+          <button type="button" className={styles.secondaryButton} onClick={() => goTo(nextScene)}>다음</button>
+        </nav>}
+        {(scene.kind === "letter" || scene.kind === "ending") && <nav className={styles.navigation} aria-label="선물 장면 이동">
+          <button type="button" className={styles.primaryButton} onClick={() => goTo(nextScene)}>
+            {isLast ? "처음부터 다시 보기" : "선물 마저 열기"}
           </button>
         </nav>}
         <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{announcement}</p>

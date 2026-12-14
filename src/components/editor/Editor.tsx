@@ -31,6 +31,7 @@ import { PhotoList } from "./PhotoList";
 import { PublishPanel } from "./PublishPanel";
 import { WrapPicker } from "./WrapPicker";
 import { TextField } from "./TextField";
+import { useMediaQuery } from "./useMediaQuery";
 import styles from "./editor.module.css";
 
 type Props = { initial: LoadedDraft; isAnonymous: boolean };
@@ -78,8 +79,11 @@ export function Editor({ initial, isAnonymous }: Props) {
     extra: { draftExpiresAt: initial.draftExpiresAt },
   });
   const [view, setView] = useState<"edit" | "preview">("edit");
+  // 넓은 화면(PC)은 작성과 미리보기를 좌우로 함께 보여 준다. 휴대폰은 탭으로 바꾼다.
+  const wide = useMediaQuery("(min-width: 1024px)");
+  const [showFloating, setShowFloating] = useState(false);
   const [showMissing, setShowMissing] = useState(false);
-  const [focusRequest, setFocusRequest] = useState<{ id: string; showSummary?: boolean } | null>(null);
+  const [focusRequest, setFocusRequest] = useState<{ id: string } | null>(null);
   const [selectMessages, setSelectMessages] = useState<string[]>([]);
   const [copyText, setCopyText] = useState<string | null>(null);
   const [copyResult, setCopyResult] = useState<string | null>(null);
@@ -102,27 +106,43 @@ export function Editor({ initial, isAnonymous }: Props) {
   const pageRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLElement>(null);
   const previewRef = useRef<HTMLElement>(null);
-  const missingSummaryRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (view === "preview") {
+    if (view === "preview" && !wide) {
       previewRef.current?.querySelector("h2")?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     } else if (focusRequest) {
+      // 채워야 할 칸을 화면 가운데로 옮기고 바로 쓸 수 있게 포커스를 준다.
       const target = document.getElementById(focusRequest.id);
       target?.focus({ preventScroll: true });
-      const summary = focusRequest.showSummary ? missingSummaryRef.current : null;
-      (summary ?? target)?.scrollIntoView({ block: "start" });
-      if (summary && target && target.getBoundingClientRect().bottom > window.innerHeight) {
-        target.scrollIntoView({ block: "start" });
-      }
+      target?.scrollIntoView({ block: "center" });
     }
-  }, [view, focusRequest]);
+  }, [view, focusRequest, wide]);
 
   const focusInput = (id: string) => {
+    setShowMissing(true);
     setFocusRequest({ id });
     setView("edit");
   };
+
+  // 휴대폰: 살짝 내려 쓰기 시작하면 아래에 '미리보기 보고 발행하기'가 떠 있게 한다. 입력 중(키보드)에는 숨긴다.
+  useEffect(() => {
+    if (wide || view !== "edit") return;
+    const update = () => {
+      const active = document.activeElement;
+      const typing = active instanceof HTMLElement && active.matches("input:not([type=checkbox]):not([type=file]), textarea");
+      setShowFloating(window.scrollY > 120 && !typing);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    document.addEventListener("focusin", update);
+    document.addEventListener("focusout", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      document.removeEventListener("focusin", update);
+      document.removeEventListener("focusout", update);
+    };
+  }, [wide, view]);
 
   const openPreview = () => {
     if (view === "preview") window.scrollTo(0, 0);
@@ -155,11 +175,21 @@ export function Editor({ initial, isAnonymous }: Props) {
     };
     // 충돌 시에는 기존의 충돌 안내 스크롤을 우선한다.
     if (saveState.status !== "conflict") keepFocusVisible();
+    // 휴대폰에서 위로 스크롤하면 주소창이 나타나며 화면 높이가 바뀐다. 그때 입력 칸으로 끌어내리지 않도록
+    // 화면이 크게 줄어들 때(키보드가 올라올 때)만 다시 맞춘다.
+    const viewport = window.visualViewport;
+    let lastHeight = viewport?.height ?? window.innerHeight;
+    const onViewportResize = () => {
+      const height = viewport?.height ?? window.innerHeight;
+      const keyboardOpened = height < lastHeight - 120;
+      lastHeight = height;
+      if (keyboardOpened) keepFocusVisible();
+    };
     page.addEventListener("focusin", keepFocusVisible);
-    window.addEventListener("resize", keepFocusVisible);
+    (viewport ?? window).addEventListener("resize", onViewportResize);
     return () => {
       page.removeEventListener("focusin", keepFocusVisible);
-      window.removeEventListener("resize", keepFocusVisible);
+      (viewport ?? window).removeEventListener("resize", onViewportResize);
     };
   }, [saveState.status]);
 
@@ -325,8 +355,6 @@ export function Editor({ initial, isAnonymous }: Props) {
     }
   };
 
-  const retentionDays = isAnonymous ? 7 : 30;
-
   const previewGift = useMemo(() => renderGiftFromFields(fields, ownerImageUrl), [fields]);
   const draft = useMemo(() => draftFromFields(fields), [fields]);
   const publishIssues = useMemo(() => validateForPublish(draft), [draft]);
@@ -348,10 +376,13 @@ export function Editor({ initial, isAnonymous }: Props) {
     letter: isBlank(draft.letter),
   };
   const missingIssues = publishIssues.filter(({ path }) => missingPaths[path as keyof typeof missingPaths]);
+  // 비어 있는 필수 칸 안내(발행·미리보기를 누른 뒤부터 보인다). 채우면 바로 사라진다.
+  const missingError = (path: keyof typeof missingPaths) =>
+    showMissing && missingPaths[path] ? missingIssues.find((issue) => issue.path === path)?.message ?? null : null;
   const previewForPublish = () => {
     if (missingIssues.length) {
       setShowMissing(true);
-      setFocusRequest({ id: issueTarget(missingIssues[0].path), showSummary: true });
+      setFocusRequest({ id: issueTarget(missingIssues[0].path) });
       return;
     }
     setShowMissing(false);
@@ -409,7 +440,7 @@ export function Editor({ initial, isAnonymous }: Props) {
   }
 
   return (
-    <div className={styles.page} role="main" ref={pageRef}>
+    <div className={wide ? `${styles.page} ${styles.pageWide}` : styles.page} role="main" ref={pageRef}>
       <header className={styles.top} ref={topRef}>
         <Link href="/my" className={styles.back}>
           ← 내 선물
@@ -443,7 +474,7 @@ export function Editor({ initial, isAnonymous }: Props) {
         </div>
       )}
 
-      <div className={styles.tabs} role="group" aria-label="화면 전환">
+      {!wide && <div className={styles.tabs} role="group" aria-label="화면 전환">
         <button type="button" className={view === "edit" ? styles.tabActive : styles.tab} aria-pressed={view === "edit"} onClick={() => setView("edit")}>
           작성
         </button>
@@ -455,38 +486,32 @@ export function Editor({ initial, isAnonymous }: Props) {
         >
           미리보기
         </button>
-      </div>
+      </div>}
 
-      {view === "edit" ? (
+      <div className={wide ? styles.split : undefined}>
+      {(wide || view === "edit") && (
         <form className={styles.form} onSubmit={(e) => e.preventDefault()} noValidate>
           <h1 className={styles.title}>크리스마스 선물 만들기</h1>
-          <div className={styles.editSummary}>
-            <p>{initial.firstPublishedAt ? "고친 내용은 다시 발행해야 보여요." : `초안은 ${retentionDays}일 동안 보관돼요.`}
-              {isAnonymous && " 이 브라우저에서만 고칠 수 있어요."}
-            </p>
-            <p className={styles.summaryLinks}>
-              {initial.firstPublishedAt && <Link href={`/share/${giftId}`}>보낸 링크 다시 보기</Link>}
-            </p>
-          </div>
-
-          {showMissing && missingIssues.length > 0 && (
-            <div ref={missingSummaryRef} className={styles.alert} role="alert">
-              <p><strong>미리보기 전에 필수 항목을 채워 주세요.</strong></p>
-              <ul>{missingIssues.map(({ path, message }) => <li key={path}>{message}</li>)}</ul>
+          {initial.firstPublishedAt && (
+            <div className={styles.editSummary}>
+              <p>고친 내용은 다시 발행해야 보여요. <Link href={`/share/${giftId}`}>보낸 링크 다시 보기</Link></p>
             </div>
           )}
+          {/* 비어 있는 칸은 각 칸 아래에 안내한다. 화면 읽기 프로그램에는 한 번에 알린다. */}
+          <p className={styles.srOnly} role="alert">{showMissing && missingIssues.length > 0 ? `필수 항목 ${missingIssues.length}개를 채워 주세요.` : ""}</p>
 
           <section className={styles.section} aria-labelledby="names-title">
             <h2 id="names-title" className={styles.sectionTitle}>
               누구에게 보내나요?
             </h2>
-            <TextField id="draft-recipientName" label="받는 사람 별명" value={fields.recipientName} onChange={setField("recipientName")} max={LIMITS.name.max} required placeholder="예: 눈사람" />
-            <TextField id="draft-senderName" label="보내는 사람 별명" value={fields.senderName} onChange={setField("senderName")} max={LIMITS.name.max} required placeholder="예: 루돌프" />
+            <TextField id="draft-recipientName" label="받는 사람 별명" value={fields.recipientName} onChange={setField("recipientName")} max={LIMITS.name.max} required placeholder="예: 눈사람" error={missingError("recipientName")} />
+            <TextField id="draft-senderName" label="보내는 사람 별명" value={fields.senderName} onChange={setField("senderName")} max={LIMITS.name.max} required placeholder="예: 루돌프" error={missingError("senderName")} />
           </section>
 
           <PhotoList
             photos={fields.photos}
             selectMessages={selectMessages}
+            missingError={missingError("photos")}
             onAddFiles={addFiles}
             onReplace={replacePhoto}
             onRetry={retryPhoto}
@@ -497,7 +522,7 @@ export function Editor({ initial, isAnonymous }: Props) {
 
           <div className={styles.section}>
             <TextField id="draft-letter" label="전하고 싶은 마음" value={fields.letter} onChange={setField("letter")}
-              max={LIMITS.letter.max} required multiline rows={10} sectionLabel />
+              max={LIMITS.letter.max} required multiline rows={10} sectionLabel error={missingError("letter")} />
           </div>
 
           <div className={styles.section}>
@@ -515,11 +540,17 @@ export function Editor({ initial, isAnonymous }: Props) {
             />
           </div>
 
-          <button type="button" className={styles.primaryButton} onClick={previewForPublish}>
-            미리보기 보고 발행하기
-          </button>
+          {!wide && (
+            // 맨 아래 대신 화면 아래에 떠 있는 버튼. 살짝 내려 쓰기 시작하면 나타난다.
+            <div className={showFloating ? `${styles.floatingAction} ${styles.floatingVisible}` : styles.floatingAction}>
+              <button type="button" className={styles.primaryButton} onClick={previewForPublish}>
+                미리보기 보고 발행하기
+              </button>
+            </div>
+          )}
         </form>
-      ) : (
+      )}
+      {(wide || view === "preview") && (
         <section ref={previewRef} className={styles.previewArea} aria-label="미리보기">
           <WrapPicker value={fields.wrap} onChange={(wrap) => setFields((f) => ({ ...f, wrap }))} />
           <GiftRenderer key={rendererKey} gift={previewGift} mode="preview" />
@@ -535,11 +566,14 @@ export function Editor({ initial, isAnonymous }: Props) {
             onPublish={publish}
             needsConsent={needsPhotoConsent(fields.photos.flatMap((p) => (p.assetId ? [p.assetId] : [])), initial.publishedAssetIds)}
           />
-          <button type="button" className={styles.secondaryButton} onClick={() => setView("edit")}>
-            작성으로 돌아가기
-          </button>
+          {!wide && (
+            <button type="button" className={styles.secondaryButton} onClick={() => setView("edit")}>
+              작성으로 돌아가기
+            </button>
+          )}
         </section>
       )}
+      </div>
     </div>
   );
 }

@@ -1,0 +1,29 @@
+/* 화면 아래 가운데에 잠깐 떴다 사라지는 알림 */
+.region {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: max(var(--space-lg), calc(env(safe-area-inset-bottom) + var(--space-sm)));
+  z-index: 100;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-xs);
+  padding-inline: var(--space-md);
+  pointer-events: none;
+}
+.toast {
+  max-inline-size: min(32rem, 100%);
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-pill);
+  background: var(--color-night);
+  color: var(--color-night-ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  box-shadow: 0 12px 28px -12px rgb(0 0 0 / .55);
+  animation: toastIn .22s ease-out both;
+}
+.bad { background: var(--color-error); color: #fff; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }

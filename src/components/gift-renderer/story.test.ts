@@ -4,7 +4,7 @@ import { STORY_PHOTO_MS, canAutoAdvance, swipeAction, tapAction, type AutoAdvanc
 
 const base: AutoAdvanceInput = {
   mode: "recipient", sceneKind: "photo", reducedMotion: false, hidden: false,
-  userPaused: false, holding: false, photoReady: true, manualControl: false,
+  holding: false, photoReady: true,
 };
 
 test("사진당 5초", () => {
@@ -21,10 +21,8 @@ const blockers: [string, Partial<AutoAdvanceInput>][] = [
   ["마무리 장면", { sceneKind: "ending" }],
   ["동작 줄이기", { reducedMotion: true }],
   ["탭이 숨겨짐", { hidden: true }],
-  ["일시정지", { userPaused: true }],
   ["길게 누르는 중", { holding: true }],
   ["사진 불러오는 중·실패", { photoReady: false }],
-  ["버튼·키보드로 직접 조작함", { manualControl: true }],
 ];
 for (const [label, change] of blockers) {
   test(`자동 넘김 멈춤: ${label}`, () => {
@@ -43,4 +41,9 @@ test("왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전, 짧으면 무�
   assert.equal(swipeAction(60), "prev");
   assert.equal(swipeAction(20), null);
   assert.equal(swipeAction(-48), "next");
+});
+
+test("직접 넘긴 뒤에도 인스타 스토리처럼 계속 자동으로 넘어간다(멈춤 입력이 없다)", () => {
+  assert.deepEqual(Object.keys(base).sort(), ["hidden", "holding", "mode", "photoReady", "reducedMotion", "sceneKind"]);
+  assert.equal(canAutoAdvance({ ...base, manualControl: true, userPaused: true } as AutoAdvanceInput), true);
 });

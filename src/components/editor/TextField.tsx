@@ -19,16 +19,19 @@ type Props = {
   compact?: boolean;
   /** 이 칸 하나로 이루어진 구역: 라벨을 다른 구역 제목과 같은 모양(명조)으로 보인다. */
   sectionLabel?: boolean;
+  /** 비어 있는 필수 칸 등: 테두리를 강조하고 아래에 안내를 보여 준다. */
+  error?: string | null;
 };
 
 // 글자 수는 사용자 인지 문자 기준. 한글 조합 중 입력이 잘리지 않도록 maxLength로 자르지 않고,
 // 넘으면 안내만 한다(발행 때 서버가 다시 검사한다).
-export function TextField({ id: fieldId, label, value, onChange, max, required, multiline, rows = 4, placeholder, help, compact, sectionLabel }: Props) {
+export function TextField({ id: fieldId, label, value, onChange, max, required, multiline, rows = 4, placeholder, help, compact, sectionLabel, error }: Props) {
   const generatedId = useId();
   const id = fieldId ?? generatedId;
   const count = graphemeLength(value);
   const over = count > max;
-  const describedBy = [`${id}-count`, help ? `${id}-help` : null, over ? `${id}-over` : null].filter(Boolean).join(" ");
+  const describedBy = [`${id}-count`, help ? `${id}-help` : null, over ? `${id}-over` : null, error ? `${id}-error` : null].filter(Boolean).join(" ");
+  const invalid = over || !!error || undefined;
 
   return (
     <div className={compact ? styles.compactField : styles.field}>
@@ -54,7 +57,7 @@ export function TextField({ id: fieldId, label, value, onChange, max, required, 
           value={value}
           rows={rows}
           placeholder={placeholder}
-          aria-invalid={over || undefined}
+          aria-invalid={invalid}
           aria-describedby={describedBy}
           onChange={(e) => onChange(e.target.value)}
         />
@@ -64,11 +67,16 @@ export function TextField({ id: fieldId, label, value, onChange, max, required, 
           className={styles.input}
           value={value}
           placeholder={placeholder}
-          aria-invalid={over || undefined}
+          aria-invalid={invalid}
           aria-describedby={describedBy}
           autoComplete="off"
           onChange={(e) => onChange(e.target.value)}
         />
+      )}
+      {error && !over && (
+        <p id={`${id}-error`} className={styles.fieldError}>
+          {error}
+        </p>
       )}
       {over && (
         <p id={`${id}-over`} className={styles.fieldError}>

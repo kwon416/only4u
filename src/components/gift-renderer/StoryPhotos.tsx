@@ -57,8 +57,10 @@ const HOLD_MS = 300;
  * 사진 위 터치 영역. 왼쪽 1/3 탭은 이전, 나머지 탭은 다음, 좌우로 밀면 넘기고, 길게 누르면 잠시 멈춘다.
  * 안쪽의 버튼(사진 다시 시도 등)을 누른 것은 넘김으로 보지 않는다.
  */
-export function StoryTapZone({ onAction, onHoldChange, children }: {
+export function StoryTapZone({ onAction, onHoldChange, children, tap = true }: {
   onAction: (action: "prev" | "next") => void;
+  /** false면 좌우로 밀기만 받는다(편지처럼 읽는 장면). 탭·길게 누르기는 무시한다. */
+  tap?: boolean;
   onHoldChange: (holding: boolean) => void;
   children: React.ReactNode;
 }) {
@@ -89,14 +91,14 @@ export function StoryTapZone({ onAction, onHoldChange, children }: {
 
   return (
     <div
-      className={styles.tapZone}
+      className={tap ? styles.tapZone : styles.swipeZone}
       onPointerDown={(event) => {
         if (!event.isPrimary || (event.target as Element).closest("button, a")) return;
         start.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
         // 영역 밖에서 손을 떼도 pointerup을 받는다
-        event.currentTarget.setPointerCapture?.(event.pointerId);
+        if (tap) event.currentTarget.setPointerCapture?.(event.pointerId);
         window.clearTimeout(holdTimer.current);
-        holdTimer.current = window.setTimeout(() => { setHolding(true); onHoldChange(true); }, HOLD_MS);
+        if (tap) holdTimer.current = window.setTimeout(() => { setHolding(true); onHoldChange(true); }, HOLD_MS);
       }}
       onPointerUp={(event) => {
         const s = start.current;
@@ -109,13 +111,15 @@ export function StoryTapZone({ onAction, onHoldChange, children }: {
         if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 12) return;
         const swipe = swipeAction(dx);
         if (swipe) return onAction(swipe);
-        if (Math.abs(dx) > 12) return;
+        if (Math.abs(dx) > 12 || !tap) return;
         const box = event.currentTarget.getBoundingClientRect();
         onAction(tapAction(event.clientX - box.left, box.width));
       }}
       onPointerCancel={reset}
       onLostPointerCapture={reset}
       onContextMenu={(event) => { if (holding) event.preventDefault(); }}
+      // 마우스로 사진을 끌면 브라우저의 이미지 끌기가 시작돼 밀어 넘기기가 끊긴다
+      onDragStart={(event) => event.preventDefault()}
     >
       {children}
     </div>

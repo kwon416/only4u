@@ -17,6 +17,8 @@ type Props = {
   onMove: (index: number, delta: -1 | 1) => void;
   onCaption: (id: string, caption: string) => void;
   selectMessages: string[];
+  /** 사진이 한 장도 없을 때 발행·미리보기를 누르면 보이는 안내 */
+  missingError?: string | null;
 };
 
 // 순서를 바꾸면 행이 옮겨져 포커스가 사라지므로, 옮긴 사진의 손잡이로 포커스를 돌려준다.
@@ -35,8 +37,8 @@ type Drag = { id: string; from: number; to: number; dy: number; startY: number; 
 function stageText(item: PhotoItem): string | null {
   const u = item.upload;
   if (!u) return null;
-  if (u.stage === "uploading") return `올리는 중 ${Math.round(u.progress * 100)}%`;
-  if (u.stage === "processing") return "사진 정리하는 중…";
+  if (u.stage === "uploading") return `불러오는 중 ${Math.round(u.progress * 100)}%`;
+  if (u.stage === "processing") return "불러오는 중";
   return null;
 }
 
@@ -56,7 +58,7 @@ function LocalThumbnail({ file, label }: { file: File; label: string }) {
 type RowProps = { item: PhotoItem; index: number; total: number; style?: React.CSSProperties; dragging: boolean;
   onHandleDown: (e: React.PointerEvent<HTMLButtonElement>, id: string, index: number) => void;
   onHandleKey: (e: React.KeyboardEvent<HTMLButtonElement>, id: string, index: number) => void;
-} & Omit<Props, "photos" | "onAddFiles" | "selectMessages">;
+} & Omit<Props, "photos" | "onAddFiles" | "selectMessages" | "missingError">;
 
 function PhotoRow(props: RowProps) {
   const { item, index, total } = props;
@@ -77,7 +79,7 @@ function PhotoRow(props: RowProps) {
         {/* 사진 칸을 누르면 이 자리의 사진을 다른 사진으로 바꾼다. */}
         <button
           type="button"
-          className={pickAgain ? `${styles.thumb} ${styles.thumbAttention}` : styles.thumb}
+          className={pickAgain ? `${styles.thumb} ${styles.thumbAttention}` : busy ? `${styles.thumb} ${styles.thumbLoading}` : styles.thumb}
           disabled={busy}
           aria-label={`${label} ${pickAgain ? "다시 고르기" : "다른 사진으로 바꾸기"}`}
           onClick={() => replaceRef.current?.click()}
@@ -133,12 +135,10 @@ function PhotoRow(props: RowProps) {
         />
       </div>
 
-      {(status || busy || (item.missing && !item.upload) || failed) && (
+      {/* 올리는 중·정리하는 중은 글 대신 사진 칸의 반짝이는 자리 표시로 보여 준다(화면 읽기 프로그램에는 글로). */}
+      {status && <p className={styles.srOnly}>{`${label} ${status}`}</p>}
+      {((item.missing && !item.upload) || failed) && (
         <div className={styles.photoStatus}>
-          {status && <p className={styles.help}>{status}</p>}
-          {busy && item.upload?.stage === "uploading" && (
-            <progress className={styles.progress} max={1} value={item.upload.progress} aria-label={`${label} 올리는 중`} />
-          )}
           {item.missing && !item.upload && (
             <p className={styles.fieldError}>이 사진을 불러올 수 없어요. 사진 칸을 눌러 다시 골라 주세요.</p>
           )}
@@ -246,9 +246,7 @@ export function PhotoList(props: Props) {
           {photos.length}/{LIMITS.photos.max}
         </span>
       </div>
-      <p className={styles.help}>
-        JPG·PNG·WebP, 장당 15MB까지. 위치 정보는 지우고 저장해요. 오른쪽 손잡이를 끌어 순서를 바꿔요.
-      </p>
+      {props.missingError && <p className={styles.fieldError}>{props.missingError}</p>}
 
       <p className={styles.srOnly} aria-live="polite">{announce}</p>
 
