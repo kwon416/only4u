@@ -20,6 +20,7 @@ export function WrapPicker({ value, onChange }: { value: WrapId; onChange: (wrap
             <input type="radio" name="gift-wrap" value={id} checked={value === id} onChange={() => onChange(id)} />
             <span className={styles.wrapSwatch} aria-hidden="true" />
             <span>{WRAP_LABELS[id]}</span>
+            <span className={styles.wrapCheck} aria-hidden="true">{value === id ? "✓" : ""}</span>
           </label>
         ))}
       </div>

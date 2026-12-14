@@ -36,14 +36,14 @@ import styles from "./editor.module.css";
 
 type Props = { initial: LoadedDraft; isAnonymous: boolean };
 
-function SaveStatus({ state, uploading, onRetry }: { state: AutosaveState<SaveExtra>; uploading: number; onRetry: () => void }) {
+function SaveStatus({ state, uploading, failedPhotos, onRetry }: { state: AutosaveState<SaveExtra>; uploading: number; failedPhotos: number; onRetry: () => void }) {
   // 올리는 중인 사진은 아직 초안에 들어가지 않았으므로 "저장됨"으로 보이지 않게 한다.
   const busyUpload = state.status === "saved" && uploading > 0;
   const text =
     busyUpload
       ? "사진 올리는 중…"
       : state.status === "saved"
-      ? "저장됨"
+      ? (failedPhotos > 0 ? `사진 ${failedPhotos}장을 확인해 주세요` : "저장됨")
       : state.status === "pending" || state.status === "saving"
         ? "저장 중…"
         : state.status === "error"
@@ -51,7 +51,7 @@ function SaveStatus({ state, uploading, onRetry }: { state: AutosaveState<SaveEx
           : state.status === "conflict"
             ? "저장 멈춤"
             : "저장할 수 없음";
-  const tone = busyUpload ? styles.statusBusy : state.status === "saved" ? styles.statusOk : state.status === "error" || state.status === "conflict" || state.status === "gone" ? styles.statusBad : styles.statusBusy;
+  const tone = busyUpload ? styles.statusBusy : state.status === "saved" ? (failedPhotos > 0 ? styles.statusBad : styles.statusOk) : state.status === "error" || state.status === "conflict" || state.status === "gone" ? styles.statusBad : styles.statusBusy;
   return (
     <div className={styles.statusBar}>
       <p className={`${styles.status} ${tone}`} role="status" aria-live="polite" aria-atomic="true">
@@ -125,7 +125,7 @@ export function Editor({ initial, isAnonymous }: Props) {
     setView("edit");
   };
 
-  // 휴대폰: 살짝 내려 쓰기 시작하면 아래에 '미리보기 보고 발행하기'가 떠 있게 한다. 입력 중(키보드)에는 숨긴다.
+  // 휴대폰: 살짝 내려 쓰기 시작하면 아래에 '미리보기'가 떠 있게 한다. 입력 중(키보드)에는 숨긴다.
   useEffect(() => {
     if (wide || view !== "edit") return;
     const update = () => {
@@ -222,8 +222,8 @@ export function Editor({ initial, isAnonymous }: Props) {
   // 저장되지 않은 내용이나 올리는 중인 사진이 있으면 페이지를 떠나기 전에 확인한다.
   useEffect(() => {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      const uploading = fieldsRef.current.photos.some((p) => p.upload && p.upload.stage !== "failed");
-      if (controller.hasUnsavedChanges() || uploading) {
+      const hasLocalPhotos = fieldsRef.current.photos.some((p) => p.upload !== null);
+      if (controller.hasUnsavedChanges() || hasLocalPhotos) {
         e.preventDefault();
         e.returnValue = "";
       }
@@ -236,6 +236,29 @@ export function Editor({ initial, isAnonymous }: Props) {
       window.removeEventListener("online", onOnline);
     };
   }, [controller]);
+
+  const navigating = useRef(false);
+  const navigateAfterSave = async (href: string, event: { preventDefault: () => void }) => {
+    const hasLocalPhotos = () => fieldsRef.current.photos.some((photo) => photo.upload !== null);
+    if (!navigating.current && !controller.hasUnsavedChanges() && !hasLocalPhotos()) return;
+
+    event.preventDefault();
+    if (navigating.current) return;
+    navigating.current = true;
+    const alreadyGone = controller.getState().status === "gone";
+    try {
+      const saved = await controller.flush();
+      // 저장 도중 권한을 잃으면 복사 화면을 먼저 보여 준다.
+      if (!alreadyGone && controller.getState().status === "gone") return;
+      if (saved && !hasLocalPhotos()) {
+        router.push(href);
+      } else if (window.confirm("아직 저장되지 않은 내용이나 사진이 있어요. 이 화면을 나갈까요?")) {
+        router.push(href);
+      }
+    } finally {
+      navigating.current = false;
+    }
+  };
 
   const setField = (key: "recipientName" | "senderName" | "letter" | "giftHint") => (value: string) =>
     setFields((f) => ({ ...f, [key]: value }));
@@ -349,7 +372,7 @@ export function Editor({ initial, isAnonymous }: Props) {
     setCopyText(text);
     try {
       await navigator.clipboard.writeText(text);
-      setCopyResult("내 글을 복사했어요. 서버 버전을 불러온 뒤 필요한 부분을 붙여 넣어 주세요.");
+      setCopyResult("내 글을 복사했어요.");
     } catch {
       setCopyResult("자동 복사가 되지 않았어요. 아래 글을 길게 눌러 직접 복사해 주세요.");
     }
@@ -417,7 +440,7 @@ export function Editor({ initial, isAnonymous }: Props) {
     const result = await publishGift(giftId, revision, publishKey.current.key);
     if (result.ok) {
       // 공유 화면으로 이동하는 동안 버튼은 계속 막아 둔다.
-      router.push(`/share/${giftId}?published=1`);
+      router.push(`/share/${giftId}?published=${initial.firstPublishedAt ? "updated" : "1"}`);
       return;
     }
     const detail = result.issues?.length ? ` (${result.issues.map((i) => i.message).join(" ")})` : "";
@@ -427,13 +450,18 @@ export function Editor({ initial, isAnonymous }: Props) {
   };
 
   if (saveState.status === "gone") {
+    const recoveryText = textForCopy(fields);
     return (
       <div className={styles.page} role="main">
         <div className={styles.alert} role="alert">
           <p>{saveState.message}</p>
-          <p>
-            <Link href="/my">내 선물로 가기</Link>
-          </p>
+        </div>
+        <div className={styles.section}>
+          <p>아직 저장되지 않은 글을 복사한 뒤 화면을 나갈 수 있어요.</p>
+          <button type="button" className={styles.smallButton} onClick={copyMine}>내 글 복사하기</button>
+          <p role="status">{copyResult}</p>
+          <textarea className={styles.input} readOnly rows={6} value={recoveryText} aria-label="복사할 내 글" onFocus={(e) => e.currentTarget.select()} />
+          <Link href="/my" onNavigate={(event) => navigateAfterSave("/my", event)}>내 선물로 가기</Link>
         </div>
       </div>
     );
@@ -442,14 +470,24 @@ export function Editor({ initial, isAnonymous }: Props) {
   return (
     <div className={wide ? `${styles.page} ${styles.pageWide}` : styles.page} role="main" ref={pageRef}>
       <header className={styles.top} ref={topRef}>
-        <Link href="/my" className={styles.back}>
+        <Link href="/my" className={styles.back} onNavigate={(event) => navigateAfterSave("/my", event)}>
           ← 내 선물
         </Link>
         <SaveStatus
           state={saveState}
           uploading={fields.photos.filter((p) => p.upload && p.upload.stage !== "failed").length}
+          failedPhotos={fields.photos.filter((photo) => photo.upload?.stage === "failed" || photo.missing).length}
           onRetry={() => controller.retry()}
         />
+        {wide && (
+          <button type="button" className={`${styles.smallButton} ${styles.publishShortcut}`} onClick={() => {
+            const heading = document.getElementById("publish-title");
+            heading?.focus({ preventScroll: true });
+            heading?.scrollIntoView({ block: "start" });
+          }}>
+            발행 전 확인
+          </button>
+        )}
       </header>
 
       {saveState.status === "conflict" && (
@@ -494,7 +532,7 @@ export function Editor({ initial, isAnonymous }: Props) {
           <h1 className={styles.title}>크리스마스 선물 만들기</h1>
           {initial.firstPublishedAt && (
             <div className={styles.editSummary}>
-              <p>고친 내용은 다시 발행해야 보여요. <Link href={`/share/${giftId}`}>보낸 링크 다시 보기</Link></p>
+              <p>수정 내용을 반영하면 받은 사람도 볼 수 있어요. <Link href={`/share/${giftId}`} onNavigate={(event) => navigateAfterSave(`/share/${giftId}`, event)}>보낸 링크 보기</Link></p>
             </div>
           )}
           {/* 비어 있는 칸은 각 칸 아래에 안내한다. 화면 읽기 프로그램에는 한 번에 알린다. */}
@@ -544,16 +582,18 @@ export function Editor({ initial, isAnonymous }: Props) {
             // 맨 아래 대신 화면 아래에 떠 있는 버튼. 살짝 내려 쓰기 시작하면 나타난다.
             <div className={showFloating ? `${styles.floatingAction} ${styles.floatingVisible}` : styles.floatingAction}>
               <button type="button" className={styles.primaryButton} onClick={previewForPublish}>
-                미리보기 보고 발행하기
+                선물 미리보기
               </button>
             </div>
           )}
         </form>
       )}
       {(wide || view === "preview") && (
-        <section ref={previewRef} className={styles.previewArea} aria-label="미리보기">
+        <section ref={previewRef} className={styles.previewArea} aria-label="받는 화면 미리보기">
           <WrapPicker value={fields.wrap} onChange={(wrap) => setFields((f) => ({ ...f, wrap }))} />
-          <GiftRenderer key={rendererKey} gift={previewGift} mode="preview" />
+          <div className={styles.previewGift}>
+            <GiftRenderer key={rendererKey} gift={previewGift} mode="preview" />
+          </div>
           <PublishPanel
             giftId={giftId}
             isAnonymous={isAnonymous}
@@ -564,6 +604,7 @@ export function Editor({ initial, isAnonymous }: Props) {
             publishing={publishing}
             error={publishError}
             onPublish={publish}
+            onNavigateShare={(event) => navigateAfterSave(`/share/${giftId}`, event)}
             needsConsent={needsPhotoConsent(fields.photos.flatMap((p) => (p.assetId ? [p.assetId] : [])), initial.publishedAssetIds)}
           />
           {!wide && (

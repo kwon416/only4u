@@ -45,7 +45,7 @@ export function StoryProgress({ total, current, playing, onComplete }: {
         <i key={i === current ? `current-${current}` : i}
           className={i < current ? styles.done : i === current ? styles.current : undefined}
           style={i === current ? { "--story-ms": `${STORY_PHOTO_MS}ms`, "--story-state": playing ? "running" : "paused" } as React.CSSProperties : undefined}
-          onAnimationEnd={i === current ? onComplete : undefined} />
+          onAnimationEnd={i === current && playing ? onComplete : undefined} />
       ))}
     </span>
   );
@@ -72,7 +72,6 @@ export function StoryTapZone({ onAction, onHoldChange, children, tap = true }: {
   const holdingRef = useRef(false);
   const onHoldChangeRef = useRef(onHoldChange);
   useEffect(() => {
-    holdingRef.current = holding;
     onHoldChangeRef.current = onHoldChange;
   });
   useEffect(() => () => {
@@ -83,7 +82,8 @@ export function StoryTapZone({ onAction, onHoldChange, children, tap = true }: {
   const reset = () => {
     window.clearTimeout(holdTimer.current);
     start.current = null;
-    if (holding) {
+    if (holdingRef.current) {
+      holdingRef.current = false;
       setHolding(false);
       onHoldChange(false);
     }
@@ -93,18 +93,32 @@ export function StoryTapZone({ onAction, onHoldChange, children, tap = true }: {
     <div
       className={tap ? styles.tapZone : styles.swipeZone}
       onPointerDown={(event) => {
-        if (!event.isPrimary || (event.target as Element).closest("button, a")) return;
+        if (!event.isPrimary || event.button !== 0 || (event.target as Element).closest("button, a")) return;
         start.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
         // 영역 밖에서 손을 떼도 pointerup을 받는다
         if (tap) event.currentTarget.setPointerCapture?.(event.pointerId);
         window.clearTimeout(holdTimer.current);
-        if (tap) holdTimer.current = window.setTimeout(() => { setHolding(true); onHoldChange(true); }, HOLD_MS);
+        if (tap) {
+          holdTimer.current = window.setTimeout(() => {
+            holdingRef.current = true;
+            setHolding(true);
+            onHoldChange(true);
+          }, HOLD_MS);
+        }
+      }}
+      onPointerMove={(event) => {
+        const s = start.current;
+        if (!s || s.id !== event.pointerId) return;
+        if (Math.abs(event.clientX - s.x) > 12 || Math.abs(event.clientY - s.y) > 12) {
+          window.clearTimeout(holdTimer.current);
+        }
       }}
       onPointerUp={(event) => {
         const s = start.current;
-        const wasHolding = holding;
+        if (!s || s.id !== event.pointerId) return;
+        const wasHolding = holdingRef.current;
         reset();
-        if (!s || s.id !== event.pointerId || wasHolding) return;
+        if (wasHolding) return;
         const dx = event.clientX - s.x;
         const dy = event.clientY - s.y;
         // 세로로 더 많이 움직였으면 화면을 스크롤한 것이다
@@ -115,8 +129,8 @@ export function StoryTapZone({ onAction, onHoldChange, children, tap = true }: {
         const box = event.currentTarget.getBoundingClientRect();
         onAction(tapAction(event.clientX - box.left, box.width));
       }}
-      onPointerCancel={reset}
-      onLostPointerCapture={reset}
+      onPointerCancel={(event) => { if (start.current?.id === event.pointerId) reset(); }}
+      onLostPointerCapture={(event) => { if (start.current?.id === event.pointerId) reset(); }}
       onContextMenu={(event) => { if (holding) event.preventDefault(); }}
       // 마우스로 사진을 끌면 브라우저의 이미지 끌기가 시작돼 밀어 넘기기가 끊긴다
       onDragStart={(event) => event.preventDefault()}

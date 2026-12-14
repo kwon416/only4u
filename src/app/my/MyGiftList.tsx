@@ -4,6 +4,7 @@ import { toast } from "@/components/toast/store";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { getCopyLinkToken } from "./copy-link";
 import { NewGiftButton } from "./NewGiftButton";
 import styles from "./my.module.css";
 
@@ -30,7 +31,7 @@ const fmt = (iso: string | null) => (iso ? dateFormat.format(new Date(iso)) : ""
 
 const BADGE: Record<MyGift["status"], { text: string; tone: "live" | "bad" | "plain" }> = {
   draft: { text: "작성 중", tone: "plain" },
-  published: { text: "보낸 선물", tone: "live" },
+  published: { text: "발행 완료", tone: "live" },
   expired: { text: "보관 기간 끝남", tone: "bad" },
   suspended: { text: "노출 중지됨", tone: "bad" },
 };
@@ -38,9 +39,9 @@ const BADGE: Record<MyGift["status"], { text: string; tone: "live" | "bad" | "pl
 function detail(g: MyGift): string {
   switch (g.status) {
     case "draft":
-      return `아직 보내지 않았어요 · ${fmt(g.draftExpiresAt)}까지 보관`;
+      return `${fmt(g.updatedAt)} 저장 · ${fmt(g.draftExpiresAt)}까지 보관`;
     case "published":
-      return `${fmt(g.expiresAt)}까지 열려요${g.hasUnpublishedChanges ? " · 고친 내용은 아직 보내지 않았어요" : ""}`;
+      return `${fmt(g.expiresAt)}까지 열려요${g.hasUnpublishedChanges ? " · 반영하지 않은 수정 내용이 있어요" : ""}`;
     case "expired":
       return "링크가 닫혔어요. 곧 자동으로 지워져요.";
     case "suspended":
@@ -51,6 +52,9 @@ function detail(g: MyGift): string {
 function GiftCard({ gift, onDeleted }: { gift: MyGift; onDeleted: (giftId: string) => void }) {
   const [step, setStep] = useState<"idle" | "confirm" | "deleting">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [copying, setCopying] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const menuRef = useRef<HTMLElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
   const name = gift.recipientName ? `${gift.recipientName}에게` : "받는 사람 미정";
   const badge = BADGE[gift.status];
@@ -60,6 +64,29 @@ function GiftCard({ gift, onDeleted }: { gift: MyGift; onDeleted: (giftId: strin
   useEffect(() => {
     if (step === "confirm") confirmRef.current?.focus();
   }, [step]);
+
+  const copyLink = async () => {
+    if (copying) return;
+    setCopyFailed(false);
+    setCopying(true);
+    try {
+      if (typeof ClipboardItem !== "function" || !navigator.clipboard?.write) throw new Error("clipboard_unavailable");
+      // Safari에서도 클릭의 사용자 활성화를 유지하도록 서버 결과를 기다리는 동안 쓰기를 시작한다.
+      const content = getCopyLinkToken(gift.giftId).then((token) => {
+        if (!token) throw new Error("link_unavailable");
+        return new Blob([`${window.location.origin}/g#${token}`], { type: "text/plain" });
+      });
+      const write = Promise.resolve().then(() => navigator.clipboard.write([
+        new ClipboardItem({ "text/plain": content }),
+      ]));
+      await Promise.all([content, write]);
+      toast("링크를 복사했어요. 메신저에 붙여 넣어 보내 주세요.");
+    } catch {
+      setCopyFailed(true);
+    } finally {
+      setCopying(false);
+    }
+  };
 
   const remove = async () => {
     if (step === "deleting") return;
@@ -94,22 +121,37 @@ function GiftCard({ gift, onDeleted }: { gift: MyGift; onDeleted: (giftId: strin
       </div>
 
       <div className={styles.actions}>
-        {editable && (
-          <Link className={styles.action} href={`/create/${gift.giftId}`}>
-            {gift.status === "published" ? "고치기" : "이어서 쓰기"}
-          </Link>
-        )}
         {gift.status === "published" && (
-          <Link className={styles.action} href={`/share/${gift.giftId}`}>
-            링크 보기
+          <button type="button" className={styles.actionPrimary} onClick={copyLink} disabled={copying}
+            aria-describedby={copyFailed ? `${titleId}-copy-help` : undefined}>
+            {copying ? "복사하는 중…" : "링크 복사"}
+          </button>
+        )}
+        {editable && (
+          <Link className={gift.status === "draft" ? styles.actionPrimary : styles.action} href={`/create/${gift.giftId}`}>
+            {gift.status === "published" ? "수정하기" : "이어서 쓰기"}
           </Link>
         )}
         {step === "idle" && (
-          <button type="button" className={styles.danger} onClick={() => setStep("confirm")} aria-label={`${name} 선물 삭제`}>
-            삭제
-          </button>
+          <details className={styles.giftOptions}>
+            <summary ref={menuRef} className={styles.action} aria-label={`${name} 선물 더 보기`}>더 보기</summary>
+            <div className={styles.optionActions}>
+              {gift.status === "published" && (
+                <Link className={styles.action} prefetch={false} href={`/share/${gift.giftId}`}>링크 보기</Link>
+              )}
+              <button type="button" className={styles.danger} onClick={() => setStep("confirm")} aria-label={`${name} 선물 삭제`}>
+                삭제
+              </button>
+            </div>
+          </details>
         )}
       </div>
+
+      {copyFailed && gift.status === "published" && (
+        <p className={styles.error} id={`${titleId}-copy-help`} role="alert">
+          링크를 복사하지 못했어요. <Link prefetch={false} href={`/share/${gift.giftId}`}>링크 보기</Link>에서 다시 시도해 주세요.
+        </p>
+      )}
 
       {step !== "idle" && (
         <div className={styles.confirm} role="group" aria-label="삭제 확인">
@@ -126,7 +168,10 @@ function GiftCard({ gift, onDeleted }: { gift: MyGift; onDeleted: (giftId: strin
             <button ref={confirmRef} type="button" className={styles.dangerFilled} disabled={step === "deleting"} onClick={remove}>
               {step === "deleting" ? "삭제하는 중…" : "삭제하기"}
             </button>
-            <button type="button" className={styles.action} disabled={step === "deleting"} onClick={() => setStep("idle")}>
+            <button type="button" className={styles.action} disabled={step === "deleting"} onClick={() => {
+              setStep("idle");
+              requestAnimationFrame(() => menuRef.current?.focus());
+            }}>
               취소
             </button>
           </div>

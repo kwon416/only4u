@@ -1,5 +1,6 @@
 /* only4u 디자인 토큰. 색·글꼴·간격·모서리는 여기서만 정한다(design.md). 컴포넌트 CSS에는 값 대신 var(--…)를 쓴다. */
-:root {
+/* 포장 화면은 작성자의 시스템 테마와 관계없이 수신 화면과 같은 색으로 시작한다. */
+:root, :where(section[data-wrap]) {
   /* 간격(4px 단위) */
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
 
@@ -46,4 +47,33 @@
   --container: 44rem; --gutter: 16px;
 
   --z-base: 1; --z-raised: 10; --z-sticky: 200; --z-modal: 400; --z-toast: 500;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-app-sheet] {
+    color-scheme: dark;
+    --color-paper: #121c25;
+    --color-paper-2: #1c2a35;
+    --color-paper-3: #263744;
+    --color-ink: #f6f4ef;
+    --color-ink-2: #e3f1e8;
+    --color-muted: #bac6cf;
+    --color-muted-2: #afc8be;
+    --color-rule: #637581;
+    --color-rule-2: #627c75;
+    --color-accent: #95dec1;
+    --color-accent-hover: #b7efd9;
+    --color-accent-ink: #10291e;
+    --color-accent-soft: #203e34;
+    --color-focus: var(--color-gold-2);
+    --color-error: #ffafa9;
+    --color-error-soft: #452426;
+    --color-error-rule: #da827b;
+    --color-success: #a1e9bb;
+    --color-success-soft: #163b2c;
+    --color-notice-soft: #3a3023;
+    color: var(--color-ink);
+    caret-color: var(--color-accent);
+  }
+  [data-app-sheet] section[data-wrap] { color-scheme: light; }
 }

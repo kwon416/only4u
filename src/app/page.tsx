@@ -49,11 +49,12 @@ export default function Home() {
           {/* 로그인 확인은 브라우저에서 한다. 덕분에 이 화면은 정적으로 만들어 바로 전달된다. */}
           <StartGiftButton />
           <SnowToggle />
+          <a className={styles.sampleLink} href="#sample-heading">샘플 선물 열어보기 <span aria-hidden="true">↓</span></a>
         </div>
       </section>
       <div className={styles.home}>
         <section className={styles.sample} aria-labelledby="sample-heading">
-          <h2 id="sample-heading">샘플 선물 열어보기</h2>
+          <h2 id="sample-heading" tabIndex={-1}>이런 선물이 도착해요</h2>
           <GiftRenderer gift={sampleGift} mode="recipient" />
         </section>
         <div className={styles.info}>

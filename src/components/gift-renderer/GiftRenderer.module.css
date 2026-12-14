@@ -66,6 +66,9 @@ a.brand { display: inline-flex; align-items: center; min-height: 44px; }
   color: var(--color-night-ink);
 }
 .nightHeader .brand { color: var(--color-night-ink); }
+.renderer:not([data-wrap="red-ribbon"]) :is(.nightPaper > .header, .nightHeader) :focus-visible {
+  outline-color: var(--color-gold-2);
+}
 .photoPaper .nightHeader { margin-block-start: calc(-1 * var(--space-sm)); padding-block: var(--space-sm); }
 /* 진행 점: 편지·마무리 차례. 지난 것은 눈색, 지금은 금색 */
 .progress { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
@@ -96,6 +99,7 @@ a.brand { display: inline-flex; align-items: center; min-height: 44px; }
 .coverButtons { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: var(--space-sm); }
 .title { margin: var(--space-lg) 0; font-family: var(--font-display); font-size: clamp(1.5rem, 5vw, 2rem); font-weight: 700; line-height: 1.5; letter-spacing: var(--tracking-display); scroll-margin-block: var(--space-lg); }
 .cover .title { max-width: min(17ch, 100%); font-size: var(--text-display); }
+.dedication { display: block; font-size: 1.125em; }
 .sender { margin: 0 0 var(--space-md); }
 .giftBox { width: 6.5rem; height: 6.5rem; margin-block: var(--space-sm) var(--space-2xs); animation: bob 3.6s var(--ease-in-out) infinite; }
 .giftBox svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -138,6 +142,7 @@ a.brand { display: inline-flex; align-items: center; min-height: 44px; }
 .photoFrame {
   display: grid;
   place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   inline-size: 100%;
   block-size: var(--photo-height);
   margin-inline: auto;
@@ -145,14 +150,23 @@ a.brand { display: inline-flex; align-items: center; min-height: 44px; }
 }
 /* 사진은 종이 가장자리까지 넓힌다(세로 사진은 높이에 맞춰 가운데) */
 .photo { margin-inline: calc(-1 * clamp(var(--space-md), 4vw, var(--space-xl))); }
-/* 설명은 사진 아래쪽 위에 얹는다(높이가 사진마다 달라지지 않게) */
-.photo { position: relative; }
-.caption { position: absolute; inset-inline: 0; inset-block-end: 0; padding-inline: clamp(var(--space-md), 4vw, var(--space-xl)); padding-block: var(--space-xl) var(--space-sm); color: #fff; background: linear-gradient(180deg, transparent, rgb(0 0 0 / .62)); text-shadow: 0 1px 2px rgb(0 0 0 / .5); pointer-events: none; }
-.photoFrame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* 설명은 사진 다음에 놓아 확대해도 원본을 가리지 않는다. */
+.caption {
+  padding: var(--space-sm) clamp(var(--space-md), 4vw, var(--space-xl));
+  color: var(--color-ink);
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+.photoFrame img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .photoFrame img[hidden] { display: none; }
-.failedFrame { background: var(--color-accent-soft); }
-.photoError { padding: var(--space-lg); text-align: center; }
-.caption { line-height: 1.45; white-space: pre-wrap; }
+.failedFrame {
+  block-size: auto;
+  min-block-size: var(--photo-height);
+  grid-template-rows: auto;
+  background: var(--color-accent-soft);
+}
+.photoError { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); padding: var(--space-md); text-align: center; }
+.photoError p { flex-basis: 100%; margin: 0; }
 /* 편지: 이 선물에서 가장 오래 머무는 장면. 명조로, 한 단계 크게, 줄 사이를 넉넉히 */
 .letter { max-inline-size: 30em; margin-inline: auto; padding-block: var(--space-2xs) var(--space-md); color: var(--color-ink); font-family: var(--font-display); font-size: var(--text-lg); line-height: 2; }
 .letterBody { margin: 0; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }

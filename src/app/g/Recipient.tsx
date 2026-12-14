@@ -10,11 +10,10 @@ import styles from "./g.module.css";
 type State =
   | { kind: "loading" }
   | { kind: "cover"; token: string; cover: RenderCover }
-  | { kind: "unavailable"; token: string; message: string }
+  | { kind: "unavailable"; token: string }
   | { kind: "error"; token: string; message: string };
 
 const NETWORK_MESSAGE = "선물을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.";
-const NO_LINK_MESSAGE = "링크가 끝까지 복사되지 않았을 수 있어요. 보낸 사람에게 링크 전체를 다시 받아 주세요.";
 
 async function postView(path: string, token: string): Promise<{ status: number; body: Record<string, unknown> | null } | null> {
   try {
@@ -38,7 +37,7 @@ function coverState(token: string, result: Awaited<ReturnType<typeof postView>>)
   const cover = result.body?.cover as RenderCover | undefined;
   if (result.status === 200 && cover) return { kind: "cover", token, cover };
   if (result.status === 404 || result.status === 403) {
-    return { kind: "unavailable", token, message: messageOf(result.body, NO_LINK_MESSAGE) };
+    return { kind: "unavailable", token };
   }
   return { kind: "error", token, message: messageOf(result.body, NETWORK_MESSAGE) };
 }
@@ -75,7 +74,7 @@ export function Recipient() {
     hashToken === null
       ? { kind: "loading" }
       : hashToken === ""
-        ? { kind: "unavailable", token: "", message: NO_LINK_MESSAGE }
+        ? { kind: "unavailable", token: "" }
         : state.kind !== "loading" && state.token === hashToken
           ? state
           : { kind: "loading" };
@@ -110,11 +109,12 @@ export function Recipient() {
           </>
         ) : (
           <>
-            <h1 className={styles.title}>{view.kind === "unavailable" ? "열 수 없는 링크예요" : "잠시 문제가 생겼어요"}</h1>
-            <p role="alert">{view.message}</p>
-            {view.kind === "unavailable" && (
-              <p className={styles.muted}>보관 기간이 끝났거나 보낸 사람이 지운 선물도 열리지 않아요.</p>
-            )}
+            <h1 className={styles.title}>{view.kind === "unavailable" ? "이 선물을 열 수 없어요" : "잠시 문제가 생겼어요"}</h1>
+            <p role="alert">
+              {view.kind === "unavailable"
+                ? "링크가 잘못되었거나 보관 기간이 끝났을 수 있어요. 보낸 사람에게 링크를 다시 요청해 주세요."
+                : view.message}
+            </p>
             {view.kind === "error" && (
               <button
                 type="button"
