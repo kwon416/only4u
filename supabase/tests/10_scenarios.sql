@@ -80,7 +80,7 @@ begin
   perform t.expect_error(format('select * from public.save_draft(%L, false, %L, 2, %L::jsonb)', A, ga,
     jsonb_set(doc, '{letter}', to_jsonb(repeat('가', 200000)))), 'O4413', '512KB 초과 문서 거부');
   perform t.expect_error(format('select * from public.save_draft(%L, false, %L, 2, %L::jsonb)', A, ga,
-    jsonb_set(doc, '{photos}', (select jsonb_agg(doc->'photos'->0) from generate_series(1,7)))), 'O4422', '사진 7장 거부');
+    jsonb_set(doc, '{photos}', (select jsonb_agg(doc->'photos'->0) from generate_series(1,13)))), 'O4422', '사진 13장 거부');
 
   -- 발행 조건
   perform t.expect_error(format('select * from public.publish_gift(%L, false, %L, 2, gen_random_uuid())', A, ga), 'O4422', '사진 처리 전 발행 차단');

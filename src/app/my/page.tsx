@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { MyGiftList, type MyGift } from "./MyGiftList";
+import { myPageEntry } from "./auto-create";
 import styles from "./my.module.css";
 import { WinterPage } from "@/components/winter/WinterBand";
 
@@ -27,10 +28,18 @@ export default async function MyGiftsPage({ searchParams }: PageProps<"/my">) {
   const user = await getCurrentUser();
   if (!user) redirect("/start");
 
-  const { saved } = await searchParams;
+  const { saved, new: newParam } = await searchParams;
   const { data, error } = await createAdminClient().rpc("list_gifts", { p_owner: user.id });
   if (error) throw new Error("list_gifts_failed");
   const rows = (data ?? []) as GiftRow[];
+  // 소개 화면에서 온 구글 사용자에게 선물이 없으면 바로 작성 화면으로. 만들지 못하면 목록에서 다시 시도할 수 있다.
+  const entry = myPageEntry({ newParam, isAnonymous: user.isAnonymous, gifts: rows.map((g) => ({ status: g.status, isExpired: g.is_expired })) });
+  if (entry === "create") {
+    const created = await createAdminClient().rpc("create_gift", { p_owner: user.id, p_owner_is_anonymous: false });
+    if (!created.error && typeof created.data === "string") redirect(`/create/${created.data}`);
+  }
+  // 목록을 보여 줄 때는 new=1을 지운다. 그래야 삭제 뒤 새로고침이 새 선물을 만들지 않는다.
+  if (entry !== "list") redirect(saved ? `/my?saved=${encodeURIComponent(String(saved))}` : "/my");
   const gifts: MyGift[] = rows.map((g) => ({
     giftId: g.gift_id,
     status: g.status === "suspended" ? "suspended" : g.is_expired ? "expired" : g.first_published_at ? "published" : "draft",

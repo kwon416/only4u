@@ -1,6 +1,7 @@
 // 편집기 화면 상태 ↔ 초안 문서 변환. React와 분리해 단위 테스트한다.
 import { LIMITS } from "../../lib/draft/limits.ts";
 import { RENDERER_VERSION, SCHEMA_VERSION, type GiftDraft } from "../../lib/draft/types.ts";
+import type { WrapId } from "../../lib/draft/wrap.ts";
 import type { PhotoFailure } from "../../lib/upload/messages.ts";
 import type { RenderGift } from "../gift-renderer/types.ts";
 
@@ -34,6 +35,7 @@ export type EditorFields = {
   senderName: string;
   letter: string;
   giftHint: string;
+  wrap: WrapId;
   photos: PhotoItem[];
 };
 
@@ -45,6 +47,7 @@ export function fieldsFromDraft(doc: GiftDraft, assets: DraftAssets): EditorFiel
     senderName: doc.senderName,
     letter: doc.letter,
     giftHint: doc.giftHint,
+    wrap: doc.wrap,
     photos: doc.photos.map((p) => {
       const a = assets[p.assetId];
       const ready = a?.state === "ready" && !!a.width && !!a.height;
@@ -74,6 +77,7 @@ export function draftFromFields(f: EditorFields): GiftDraft {
       .map((p) => ({ id: p.id, assetId: p.assetId as string, caption: p.caption })),
     letter: f.letter,
     giftHint: f.giftHint,
+    wrap: f.wrap,
   };
 }
 
@@ -87,6 +91,7 @@ export function renderGiftFromFields(f: EditorFields, imageUrl: (assetId: string
       .map((p) => ({ id: p.id, src: imageUrl(p.assetId as string), width: p.width as number, height: p.height as number, caption: p.caption })),
     letter: f.letter,
     giftHint: f.giftHint,
+    wrap: f.wrap,
   };
 }
 
@@ -115,6 +120,16 @@ export function textForCopy(f: EditorFields): string {
     if (p.caption) lines.push(`사진 ${i + 1} 설명: ${p.caption}`);
   });
   lines.push("", "전하고 싶은 마음:", f.letter);
-  if (f.giftHint) lines.push("", `선물 힌트: ${f.giftHint}`);
+  if (f.giftHint) lines.push("", `하나 더 전하는 말: ${f.giftHint}`);
   return lines.join("\n");
+}
+
+/**
+ * 발행 전에 사진 사용 동의를 받아야 하는지. 첫 발행(공개본 없음)이거나,
+ * 지금 초안에 공개본에 없던 사진이 하나라도 있으면 다시 묻는다.
+ */
+export function needsPhotoConsent(currentAssetIds: string[], publishedAssetIds: string[]): boolean {
+  if (publishedAssetIds.length === 0) return true;
+  const published = new Set(publishedAssetIds);
+  return currentAssetIds.some((id) => !published.has(id));
 }

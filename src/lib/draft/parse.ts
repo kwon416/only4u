@@ -1,4 +1,6 @@
+import { LIMITS } from "./limits.ts";
 import { normalizeText } from "./text.ts";
+import { DEFAULT_WRAP, isWrapId } from "./wrap.ts";
 import { RENDERER_VERSION, SCHEMA_VERSION, type DraftPhoto, type GiftDraft } from "./types.ts";
 
 // docs/gift-draft.schema.json과 같은 구조 검증. 서버가 저장 전에 반드시 거친다.
@@ -16,6 +18,8 @@ const CODE_POINT_CAPS = {
 } as const;
 
 const TOP_KEYS = ["schemaVersion", "rendererVersion", "recipientName", "senderName", "photos", "letter", "giftHint"];
+// wrap은 선택 키다(포장 도입 전 문서에는 없다). 그 밖의 추가 키는 거부한다.
+const OPTIONAL_TOP_KEYS = ["wrap"];
 const PHOTO_KEYS = ["id", "assetId", "caption"];
 
 export type ParseResult = { ok: true; value: GiftDraft } | { ok: false; path: string };
@@ -46,7 +50,11 @@ function readUuid(value: unknown): string | null {
 }
 
 export function parseDraftDocument(input: unknown): ParseResult {
-  if (!isPlainObject(input) || !hasExactKeys(input, TOP_KEYS)) return { ok: false, path: "" };
+  if (!isPlainObject(input)) return { ok: false, path: "" };
+  const required = Object.fromEntries(Object.entries(input).filter(([k]) => !OPTIONAL_TOP_KEYS.includes(k)));
+  if (!hasExactKeys(required, TOP_KEYS)) return { ok: false, path: "" };
+  if (Object.hasOwn(input, "wrap") && !isWrapId(input.wrap)) return { ok: false, path: "wrap" };
+  const wrap = isWrapId(input.wrap) ? input.wrap : DEFAULT_WRAP;
   if (input.schemaVersion !== SCHEMA_VERSION) return { ok: false, path: "schemaVersion" };
   if (input.rendererVersion !== RENDERER_VERSION) return { ok: false, path: "rendererVersion" };
 
@@ -59,7 +67,7 @@ export function parseDraftDocument(input: unknown): ParseResult {
   const giftHint = readText(input.giftHint, CODE_POINT_CAPS.giftHint);
   if (giftHint === null) return { ok: false, path: "giftHint" };
 
-  if (!Array.isArray(input.photos) || input.photos.length > 6) return { ok: false, path: "photos" };
+  if (!Array.isArray(input.photos) || input.photos.length > LIMITS.photos.max) return { ok: false, path: "photos" };
   const photos: DraftPhoto[] = [];
   for (const [index, raw] of input.photos.entries()) {
     if (!isPlainObject(raw) || !hasExactKeys(raw, PHOTO_KEYS)) return { ok: false, path: `photos.${index}` };
@@ -74,6 +82,6 @@ export function parseDraftDocument(input: unknown): ParseResult {
 
   return {
     ok: true,
-    value: { schemaVersion: SCHEMA_VERSION, rendererVersion: RENDERER_VERSION, recipientName, senderName, photos, letter, giftHint },
+    value: { schemaVersion: SCHEMA_VERSION, rendererVersion: RENDERER_VERSION, recipientName, senderName, photos, letter, giftHint, wrap },
   };
 }

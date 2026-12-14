@@ -1,0 +1,20 @@
+/* 사진 스토리: 위쪽 진행 막대와 사진 터치 영역 */
+.bars { display: flex; flex: 1 1 100%; gap: 3px; order: 3; }
+.bars i { position: relative; flex: 1 1 0; block-size: 3px; overflow: hidden; border-radius: 2px; background: color-mix(in oklab, var(--color-night-ink) 30%, transparent); }
+.bars i.done { background: var(--color-night-ink); }
+.bars i.current::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-gold-2);
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: storyFill var(--story-ms, 5000ms) linear forwards;
+  animation-play-state: var(--story-state, paused);
+}
+@keyframes storyFill { to { transform: scaleX(1); } }
+/* 동작 줄이기: 자동 넘김이 없으므로 지금 막대는 반쯤 채운 정지 표시 */
+@media (prefers-reduced-motion: reduce) {
+  .bars i.current::after { animation: none; transform: scaleX(.5); }
+}
+.tapZone { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }

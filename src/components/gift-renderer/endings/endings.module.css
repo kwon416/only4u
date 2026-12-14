@@ -1,0 +1,23 @@
+/* 마무리 장면. 색은 렌더러의 포장 토큰을 쓴다. */
+.ending { display: grid; justify-items: center; gap: var(--space-md); padding-block: var(--space-sm) var(--space-md); text-align: center; }
+.stage { position: relative; isolation: isolate; inline-size: 100%; max-inline-size: 22rem; aspect-ratio: 5 / 4; overflow: hidden; border-radius: var(--radius-card);
+  background: linear-gradient(180deg, var(--color-night) 0%, var(--color-night-2) 100%); }
+.art { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.canvas { position: absolute; inset: 0; z-index: 1; inline-size: 100%; block-size: 100%; pointer-events: none; }
+.words { display: grid; gap: var(--space-sm); max-inline-size: 26em; }
+.signature { margin: 0; color: var(--color-accent); font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; }
+.message { margin: 0; padding: var(--space-md) var(--space-lg); color: var(--color-ink); background: var(--color-accent-soft); border-radius: var(--radius-card);
+  font-family: var(--font-display); font-size: var(--text-lg); line-height: 1.8; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+
+.star { fill: var(--color-gold-2); stroke: var(--color-paper-2); stroke-width: 2; stroke-linejoin: round; }
+
+.stem { fill: none; stroke: var(--wrap-pine); stroke-width: 4; stroke-linecap: round; }
+.leaf { fill: var(--wrap-pine); }
+.petal { fill: var(--wrap-red); }
+.flowerHeart { fill: var(--color-gold-2); }
+.boxBody { fill: var(--wrap-red-dark); }
+.boxLid { fill: var(--wrap-red); }
+.boxRibbon { fill: var(--color-gold-2); }
+
+.heartGlow { fill: color-mix(in oklab, var(--wrap-fire) 35%, transparent); }
+.flake { fill: var(--color-night-ink); }

@@ -135,11 +135,10 @@ try {
   await key(" ", "Space", 32);
   await heading(0, "솔방울의 편지");
   assert.equal(await evaluate(`getComputedStyle(${renderer(0)}.querySelector('h2 + div > p:nth-child(2)')).whiteSpace`), "pre-wrap");
-  await click(0, "다음");
-  await heading(0, "선물 힌트");
-  assert.equal(await evaluate(`${renderer(0)}.textContent.includes('초록색 종이로 감싼 상자')`), false);
-  await click(0, "선물 힌트 보기");
-  assert.equal(await evaluate("document.activeElement.textContent.includes('초록색 종이로 감싼 상자')"), true);
+  await click(0, "선물 마저 열기");
+  await heading(0, "메리 크리스마스, 눈송이");
+  // 하나 더 전하는 말은 마무리 장면에 바로 있다(추가 버튼 없음)
+  assert.equal(await evaluate(`${renderer(0)}.textContent.includes('초록색 종이로 감싼 상자')`), true);
   await click(0, "이전");
   await heading(0, "솔방울의 편지");
 
@@ -262,8 +261,8 @@ try {
   assert.equal(await lazyCalls(), 2);
   await click(4, "다음");
   await heading(4, "솔방울의 편지");
-  await click(4, "다음");
-  await heading(4, "선물 힌트");
+  await click(4, "선물 마저 열기");
+  await heading(4, "메리 크리스마스, 눈송이");
 
   await selectScenario("blocked");
   await startDeferred();

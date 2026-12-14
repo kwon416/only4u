@@ -48,7 +48,7 @@ export function validateForPublish(draft: GiftDraft): FieldError[] {
   });
 
   checkRequiredText(errors, "letter", "전하고 싶은 마음", "을", draft.letter, LIMITS.letter.max);
-  checkOptionalText(errors, "giftHint", "선물 힌트", draft.giftHint, LIMITS.giftHint.max);
+  checkOptionalText(errors, "giftHint", "하나 더 전하는 말", draft.giftHint, LIMITS.giftHint.max);
 
   return errors;
 }

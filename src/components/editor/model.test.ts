@@ -4,6 +4,7 @@ import {
   draftFromFields,
   fieldsFromDraft,
   movePhoto,
+  needsPhotoConsent,
   remainingPhotoSlots,
   renderGiftFromFields,
   textForCopy,
@@ -27,6 +28,7 @@ test("초안 → 화면: 처리 완료 사진은 크기, 찾을 수 없는 사�
       senderName: "루돌프",
       letter: "편지",
       giftHint: "",
+      wrap: "snow-night",
       photos: [
         { id: "p1", assetId: A, caption: "트리 🎄" },
         { id: "p2", assetId: B, caption: "" },
@@ -45,6 +47,7 @@ test("화면 → 초안: 업로드 중인 새 사진은 빼고, 교체 중인 �
     senderName: "루돌프",
     letter: "줄1\n줄2",
     giftHint: "",
+    wrap: "snow-night",
     photos: [
       item("p1", A, { caption: "설명" }),
       item("p2", null, { upload: { stage: "uploading", progress: 0.5, file: null, failure: null } }),
@@ -67,6 +70,7 @@ test("미리보기는 크기를 아는 처리 완료 사진만, 제작자 전용
       senderName: "b",
       letter: "c",
       giftHint: "d",
+      wrap: "snow-night",
       photos: [item("p1", A), item("p2", B, { missing: true }), item("p3", null)],
     },
     (id) => `/api/assets/${id}/image`,
@@ -80,7 +84,7 @@ test("사진 순서 위·아래 이동과 경계", () => {
   assert.deepEqual(movePhoto(ps, 2, -1).map((p) => p.id), ["1", "3", "2"]);
   assert.equal(movePhoto(ps, 0, -1), ps);
   assert.equal(movePhoto(ps, 2, 1), ps);
-  assert.equal(remainingPhotoSlots(ps), 3);
+  assert.equal(remainingPhotoSlots(ps), 9);
 });
 
 test("충돌 시 복사할 글에 별명·설명·편지·힌트가 들어간다", () => {
@@ -89,10 +93,28 @@ test("충돌 시 복사할 글에 별명·설명·편지·힌트가 들어간다
     senderName: "루돌프",
     letter: "메리 크리스마스",
     giftHint: "신발장",
+    wrap: "snow-night",
     photos: [item("1", A, { caption: "트리" })],
   });
   assert.match(t, /받는 사람: 눈사람/);
   assert.match(t, /사진 1 설명: 트리/);
   assert.match(t, /메리 크리스마스/);
-  assert.match(t, /선물 힌트: 신발장/);
+  assert.match(t, /하나 더 전하는 말: 신발장/);
+});
+
+test("포장은 초안 → 화면 → 초안·렌더러로 그대로 이어진다", () => {
+  const f = fieldsFromDraft(
+    { schemaVersion: 1, rendererVersion: "xmas-v1", recipientName: "", senderName: "", letter: "", giftHint: "", photos: [], wrap: "fireplace" },
+    {},
+  );
+  assert.equal(f.wrap, "fireplace");
+  assert.equal(draftFromFields(f).wrap, "fireplace");
+  assert.equal(renderGiftFromFields(f, (id) => id).wrap, "fireplace");
+});
+
+test("사진 사용 동의: 첫 발행이거나 공개본에 없던 사진이 있을 때만 다시 묻는다", () => {
+  assert.equal(needsPhotoConsent(["a"], []), true);
+  assert.equal(needsPhotoConsent(["a", "b"], ["a", "b", "c"]), false);
+  assert.equal(needsPhotoConsent(["a", "d"], ["a", "b"]), true);
+  assert.equal(needsPhotoConsent([], ["a"]), false);
 });

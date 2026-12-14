@@ -17,6 +17,8 @@ type Props = {
   publishing: boolean;
   error: string | null;
   onPublish: () => void;
+  /** false면 이미 동의받은 사진만 있어 다시 묻지 않는다(재발행). */
+  needsConsent: boolean;
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -34,13 +36,13 @@ const dateFormat = new Intl.DateTimeFormat("ko-KR", {
 
 // 미리보기 아래의 발행 영역. 만료일·접근 범위·업로드 권한 확인을 발행 전에 보여 준다.
 export function PublishPanel(props: Props) {
-  const { giftId, isAnonymous, expiresAt, blockers, onResolve, upToDate, publishing, error, onPublish } = props;
+  const { giftId, isAnonymous, expiresAt, blockers, onResolve, upToDate, publishing, error, onPublish, needsConsent } = props;
   const [agreed, setAgreed] = useState(false);
   // 이 영역이 열린 시각 기준 예상 만료일. 실제 만료일은 서버가 발행 시각으로 정한다.
   const [openedAt] = useState(() => Date.now());
   const days = isAnonymous ? 7 : 30;
   const republish = expiresAt !== null;
-  const canPublish = blockers.length === 0 && agreed && !publishing;
+  const canPublish = blockers.length === 0 && (agreed || !needsConsent) && !publishing;
 
   return (
     <section className={styles.section} aria-labelledby="publish-title">
@@ -85,10 +87,12 @@ export function PublishPanel(props: Props) {
         </div>
       )}
 
-      <label className={styles.checkRow}>
-        <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-        <span>써도 되는 사진이고, 사진 속 사람에게도 허락을 받았어요.</span>
-      </label>
+      {needsConsent && (
+        <label className={styles.checkRow}>
+          <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+          <span>써도 되는 사진이고, 사진 속 사람에게도 허락을 받았어요.</span>
+        </label>
+      )}
 
       {error && (
         <p className={styles.fieldError} role="alert">

@@ -56,11 +56,11 @@ test("편지 2,000자는 이모지 조합 포함해 인지 문자로 센다", ()
   assert.equal(validateForPublish(over)[0].path, "letter");
 });
 
-test("사진 6장 통과, 7장 실패, 중복 사진 실패", () => {
-  const six = { ...validDraft(), photos: [1, 2, 3, 4, 5, 6].map((n) => ({ id: uuid(n), assetId: uuid(n + 1), caption: "" })) };
+test("사진 12장 통과, 13장 실패, 중복 사진 실패", () => {
+  const six = { ...validDraft(), photos: Array.from({ length: 12 }, (_, i) => i + 1).map((n) => ({ id: uuid(n), assetId: uuid(n + 1), caption: "" })) };
   // assetId가 다음 항목 id와 겹쳐도 서로 다른 필드라 문제없다
   assert.deepEqual(validateForPublish(six), []);
-  const seven = { ...six, photos: [...six.photos, { id: uuid(7), assetId: uuid(8), caption: "" }] };
+  const seven = { ...six, photos: [...six.photos, { id: uuid(13), assetId: uuid(14), caption: "" }] };
   assert.equal(validateForPublish(seven)[0].path, "photos");
   const dup = { ...validDraft(), photos: [validDraft().photos[0], validDraft().photos[0]] };
   assert.equal(validateForPublish(dup)[0].path, "photos.1");

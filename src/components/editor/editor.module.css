@@ -601,3 +601,16 @@ textarea.input {
 .photoRow { animation: rowIn var(--dur-long) var(--ease-out) backwards; }
 @keyframes rowIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .photoRow { animation: none; transition: none; } }
+
+/* 선물 포장 고르기(미리보기 위) */
+.wrapPicker { margin: 0 0 var(--space-md); padding: 0; border: 0; min-inline-size: 0; }
+.wrapLegend { margin-block-end: var(--space-xs); padding: 0; font-weight: 700; }
+.wrapOptions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); }
+.wrapOption { position: relative; display: grid; justify-items: center; gap: var(--space-2xs); min-block-size: 44px; padding: var(--space-xs); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-control); background: var(--color-paper-2); font-size: var(--text-sm); text-align: center; cursor: pointer; }
+.wrapOption input { position: absolute; opacity: 0; pointer-events: none; }
+.wrapOption:has(input:checked) { border: 2px solid var(--color-accent); padding: calc(var(--space-xs) - 1px); font-weight: 700; }
+.wrapOption:has(input:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.wrapSwatch { inline-size: 2rem; block-size: 2rem; border-radius: 50%; border: var(--rule-hair) solid var(--color-rule); }
+.wrapOption[data-wrap="snow-night"] .wrapSwatch { background: linear-gradient(180deg, #14223f 0 60%, #f6f1f4 60%); }
+.wrapOption[data-wrap="red-ribbon"] .wrapSwatch { background: linear-gradient(90deg, #f8efe2 0 42%, #b3283a 42% 58%, #f8efe2 58%); }
+.wrapOption[data-wrap="fireplace"] .wrapSwatch { background: radial-gradient(circle at 50% 75%, #e0793a 0 28%, #2b1712 30%); }

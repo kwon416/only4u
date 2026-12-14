@@ -1,4 +1,6 @@
 // 편집기 미리보기와 수신 페이지가 함께 쓰는 렌더러의 입력 계약.
+import type { WrapId } from "../../lib/draft/wrap.ts";
+
 // 이 파일은 Claude(통합 담당)가 관리한다. 바꿔야 하면 먼저 합의한다.
 
 export type RenderPhoto = {
@@ -16,12 +18,14 @@ export type RenderPhoto = {
 export type RenderGift = {
   recipientName: string;
   senderName: string;
-  /** 1~6장, 표시 순서대로 */
+  /** 1~12장, 표시 순서대로 */
   photos: RenderPhoto[];
   /** 일반 텍스트, 줄바꿈 유지. HTML로 해석하지 않는다. */
   letter: string;
-  /** 빈 문자열이면 힌트 장면을 생략한다. */
+  /** 하나 더 전하는 말(빈 문자열 가능). 마무리 장면에 바로 보인다. */
   giftHint: string;
+  /** 선물 포장(테마+마무리 연출) */
+  wrap: WrapId;
 };
 
 export type GiftRendererProps = {
@@ -40,6 +44,8 @@ export type GiftRendererProps = {
 export type RenderCover = {
   recipientName: string;
   senderName: string;
+  /** 선물 포장. 개인 내용이 아니라 표지부터 쓴다. */
+  wrap: WrapId;
 };
 
 /** loadGift 결과. 실패 message는 그대로 화면에 보여 줄 한국어 안내다(내부 세부 없음). */

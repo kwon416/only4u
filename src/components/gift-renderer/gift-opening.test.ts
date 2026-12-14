@@ -11,6 +11,7 @@ const gift: RenderGift = {
   photos: [{ id: "sample", src: "/dev/landscape.svg", width: 1200, height: 800, caption: "" }],
   letter: "합성 편지",
   giftHint: "",
+  wrap: "snow-night",
 };
 
 test("대기 상태에서만 첫 요청을 시작하고 연타는 무시한다", () => {

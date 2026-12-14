@@ -6,7 +6,7 @@ import type { LoadGiftResult } from "@/components/gift-renderer/types";
 import { onePhotoGift } from "./fixtures";
 import styles from "./page.module.css";
 
-const cover = { recipientName: onePhotoGift.recipientName, senderName: onePhotoGift.senderName };
+const cover = { recipientName: onePhotoGift.recipientName, senderName: onePhotoGift.senderName, wrap: onePhotoGift.wrap };
 const scenarios = [
   { id: "success", label: "1초 뒤 성공" },
   { id: "retry", label: "실패 후 다시 시도하면 성공" },

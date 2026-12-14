@@ -26,6 +26,7 @@ const sampleGift: RenderGift = {
   ],
   letter: "창가에 작은 별을 걸어 뒀어. 어두워지면 마을의 불빛과 함께 빛날 거야.\n오늘 네 하루에도 작은 불빛 하나가 켜지길 바라.",
   giftHint: "별이 그려진 종이봉투 안을 열어 봐.",
+  wrap: "snow-night",
 };
 
 export default function Home() {

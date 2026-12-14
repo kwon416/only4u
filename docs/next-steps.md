@@ -1,5 +1,8 @@
 # 이어서 할 일 (2026-12-07 작업 종료 시점)
 
+> 2026-12-14 추가: 선물 포장 3종·사진 스토리·마무리 연출 작업(설계 `docs/superpowers/specs/2026-12-14-gift-wrap-story-design.md`, 계획 `docs/superpowers/plans/2026-12-14-gift-wrap-story.md`).
+> 배포 순서: ① 운영 Supabase에 `supabase/migrations/20261214000000_wrap_photos12.sql` 적용(사용자 승인) ② 적용 확인 ③ main 머지·배포 ④ 실기기에서 3종 수신 흐름 확인.
+
 내일 작업은 이 문서에서 시작한다. 진행 기록은 `docs/dev-plan.md`, 검증 결과는 `docs/qa/`에 있다.
 
 ## 지금 상태

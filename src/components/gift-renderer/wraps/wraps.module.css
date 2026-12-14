@@ -1,0 +1,50 @@
+/* 선물 포장 3종. 색은 렌더러 루트의 data-wrap 토큰(GiftRenderer.module.css)을 바꿔 칠하고, 여기서는 그림만 그린다. */
+.backdrop { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+
+/* 빨간 리본: 크림색 포장지에 옅은 사선 무늬 */
+.ribbonPaper {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 22px, color-mix(in oklab, var(--wrap-red) 7%, transparent) 22px 24px),
+    linear-gradient(180deg, var(--color-night) 0%, var(--color-night-2) 100%);
+}
+/* 리본 띠는 종이 끝까지 내려오고, 나비매듭은 그 위쪽에 얹는다. 둘 다 --rw 너비 기준(그림 좌표 240 중 168~194가 띠) */
+.ribbonPaper { --rw: min(40%, 11rem); }
+.ribbonCorner { position: absolute; inset: 0 0 auto auto; inline-size: var(--rw); block-size: auto; }
+.ribbonBand { position: absolute; inset-block: 0; inset-inline-end: calc(var(--rw) * 46 / 240); inline-size: calc(var(--rw) * 26 / 240); background: var(--wrap-red); box-shadow: inset 2px 0 0 color-mix(in oklab, var(--wrap-red-dark) 50%, transparent); }
+.bowLoop { fill: var(--wrap-red); stroke: var(--wrap-red-dark); stroke-width: 2; }
+.bowTail { fill: var(--wrap-red-dark); }
+.bowKnot { fill: var(--wrap-red-dark); }
+
+/* 따뜻한 벽난로: 짙은 벽, 위쪽 가랜드 */
+.hearthWall {
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 100%, color-mix(in oklab, var(--wrap-fire) 32%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--color-night) 0%, var(--color-night-2) 100%);
+}
+.garland { position: absolute; inset: 0 0 auto; inline-size: 100%; block-size: 3.5rem; }
+.garlandBand { block-size: 2rem; opacity: .9; }
+.garlandWire { fill: none; stroke: var(--wrap-pine); stroke-width: 3; }
+.bulbGold { fill: var(--color-gold-2); animation: bulb 2.8s var(--ease-in-out) infinite; }
+.bulbWarm { fill: var(--wrap-fire); animation: bulb 2.8s var(--ease-in-out) infinite; }
+@keyframes bulb { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+/* 표지 아래 그림(공통 틀은 winter의 .land와 같다) */
+.ground { position: relative; min-block-size: 7rem; pointer-events: none; }
+.ground + * { position: relative; }
+.ground svg { position: absolute; inset: 0 0 auto; inline-size: 100%; block-size: calc(100% + 2px); }
+.floor { fill: var(--color-snow); }
+.boxRed { fill: var(--wrap-red); }
+.boxGreen { fill: var(--wrap-pine); }
+.boxGold { fill: var(--color-gold); }
+.boxRibbon { fill: var(--color-paper-2); opacity: .92; }
+.hearthFloor { fill: var(--color-snow); }
+.brick { fill: var(--wrap-brick); }
+.mantel { fill: var(--wrap-wood); }
+.firebox { fill: var(--wrap-soot); }
+.flames { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 1.6s var(--ease-in-out) infinite; }
+.flameOuter { fill: var(--wrap-fire); }
+.flameInner { fill: var(--color-gold-2); }
+.log { fill: var(--wrap-wood); }
+.stocking { fill: var(--wrap-red); }
+.stockingCuff { fill: var(--color-paper-2); }
+@keyframes flicker { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(1.04, .94); } 60% { transform: scale(.97, 1.05); } }

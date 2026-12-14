@@ -14,6 +14,7 @@ export const onePhotoGift: RenderGift = {
   recipientName: "눈송이", senderName: "솔방울", photos: [landscape],
   letter: "눈송이에게\n\n종이별이 반짝이는 크리스마스를 상상하며 이 편지를 써. 🎄\n오늘은 따뜻한 차와 함께 천천히 쉬어 가길 바라.\n\n솔방울이",
   giftHint: "초록색 종이로 감싼 상자를 찾아봐.\n작은 종이별을 붙여 두었어.",
+  wrap: "snow-night",
 };
 
 export const sixPhotoGift: RenderGift = {
