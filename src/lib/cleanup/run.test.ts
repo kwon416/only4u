@@ -191,3 +191,30 @@ test("정리: 사진 파일 삭제가 실패해도 경로를 잃지 않고 다�
   assert.equal(photoRemovals.length, 2);
   assert.deepEqual(photoRemovals[1], ["originals/g9/a1", "display/g9/a1.webp", "display/g9/a1.thumb.webp"]);
 });
+
+test("정리: 삭제 대기열이 한 묶음보다 많으면 시간이 남는 동안 여러 묶음을 비운다", async () => {
+  // 사진 한 장이 경로 2개를 남기므로 batch개 사진을 지우면 경로는 2×batch개가 쌓인다.
+  const queue = Array.from({ length: 250 }, (_, i) => `originals/g9/a${i}`);
+  const { ports } = fakePorts({ rpcData: { cleanup_due_gifts: [], cleanup_unused_assets: [], cleanup_leftover_originals: [] } });
+  const base = ports.rpc;
+  const listed: number[] = [];
+  ports.rpc = async (fn, args) => {
+    if (fn === "list_storage_deletes") {
+      const batch = queue.slice(0, Number(args?.p_limit));
+      listed.push(batch.length);
+      return { data: batch.map((path) => ({ path })), error: null };
+    }
+    if (fn === "ack_storage_deletes") {
+      const paths = new Set((args?.p_paths as string[]) ?? []);
+      const before = queue.length;
+      queue.splice(0, queue.length, ...queue.filter((p) => !paths.has(p)));
+      return { data: before - queue.length, error: null };
+    }
+    return base(fn, args);
+  };
+  const report = await runCleanup(ports, OPTIONS);
+  assert.deepEqual(listed, [100, 100, 50]);
+  assert.equal(report.unusedAssetFilesDeleted, 250);
+  assert.equal(queue.length, 0);
+  assert.deepEqual(report.errors, []);
+});

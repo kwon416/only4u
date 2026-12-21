@@ -59,6 +59,9 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/gifts/[
     return dbErrorResponse("publish", { code: "O4409", details: `current_revision=${draft.revision}` });
   }
 
+  // 만료된 선물은 DB가 빈 문서를 돌려주므로(X16) 필수값 검사 전에 만료로 답한다.
+  if (draft.isExpired) return dbErrorResponse("publish", { code: "O4410", message: "expired" });
+
   // 글자 수(사용자 인지 문자)·필수값은 서버에서 다시 검사한다. 소유권·사진 준비·revision은 DB 함수가 한 번 더 확인한다.
   const parsed = parseDraftDocument(draft.document);
   if (!parsed.ok) return errorResponse(PUBLISH_INVALID);

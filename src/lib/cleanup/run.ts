@@ -25,6 +25,9 @@ export type CleanupOptions = {
   anonymousIdleMs: number;
 };
 
+// 한 번 실행에서 삭제 대기열을 비우는 최대 묶음 수(묶음당 options.batch개 경로).
+const STORAGE_DELETE_ROUNDS = 5;
+
 export type CleanupReport = {
   supersededPublications: number;
   purgedGifts: number;
@@ -108,22 +111,30 @@ export async function runCleanup(ports: CleanupPorts, options: CleanupOptions): 
   }
 
   // 3-2) 파일 삭제 대기열: 파일을 지운 뒤에만 경로를 대기열에서 뺀다. 실패하면 경로가 남아 다음 실행이 다시 지운다.
-  if (timeLeft()) {
+  //      사진 한 장이 경로 2개(원본·표시용)를 남기므로 한 묶음으로는 쌓이는 속도를 못 따라간다.
+  //      시간이 남고 묶음이 가득 차 있으면 계속 비운다(실패하면 멈춘다).
+  for (let round = 0; round < STORAGE_DELETE_ROUNDS && timeLeft(); round++) {
     const { data, error } = await ports.rpc("list_storage_deletes", { p_limit: options.batch });
-    if (error) fail("storage_deletes", error);
-    const queued = rows<{ path: string }>(data).map((r) => r.path);
-    if (queued.length > 0) {
-      // 썸네일은 DB에 기록하지 않으므로 표시용 경로에서 만들어 함께 지운다.
-      const files = queued.flatMap((p) => (p.startsWith("display/") ? [p, thumbnailPath(p)] : [p]));
-      if (await ports.removeFiles(files)) {
-        const acked = await ports.rpc("ack_storage_deletes", { p_paths: queued });
-        if (acked.error) fail("ack_storage_deletes", acked.error);
-        else report.unusedAssetFilesDeleted = typeof acked.data === "number" ? acked.data : 0;
-      } else {
-        report.unusedAssetFilesFailed = queued.length;
-        report.errors.push("storage_deletes:remove_failed");
-      }
+    if (error) {
+      fail("storage_deletes", error);
+      break;
     }
+    const queued = rows<{ path: string }>(data).map((r) => r.path);
+    if (queued.length === 0) break;
+    // 썸네일은 DB에 기록하지 않으므로 표시용 경로에서 만들어 함께 지운다.
+    const files = queued.flatMap((p) => (p.startsWith("display/") ? [p, thumbnailPath(p)] : [p]));
+    if (!(await ports.removeFiles(files))) {
+      report.unusedAssetFilesFailed += queued.length;
+      report.errors.push("storage_deletes:remove_failed");
+      break;
+    }
+    const acked = await ports.rpc("ack_storage_deletes", { p_paths: queued });
+    if (acked.error) {
+      fail("ack_storage_deletes", acked.error);
+      break;
+    }
+    report.unusedAssetFilesDeleted += typeof acked.data === "number" ? acked.data : 0;
+    if (queued.length < options.batch) break;
   }
 
   // 4) 변환 뒤 남은 원본
