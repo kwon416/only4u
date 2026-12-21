@@ -15,6 +15,15 @@ const PHOTOS_NOT_READY = {
   retryable: false,
 };
 
+// 사진 원본 합계 60MB. 업로드 때 브라우저와 서버가 먼저 막지만, 발행 때 선택된 사진 전체로 한 번 더 확인한다.
+const PHOTO_TOTAL_MAX_BYTES = 60 * 1024 * 1024;
+const PHOTO_TOTAL_TOO_LARGE = {
+  status: 422,
+  code: "photo_total_too_large",
+  message: "사진은 모두 합쳐 60MB까지 보낼 수 있어요. 사진을 빼거나 더 작은 사진으로 바꾼 뒤 다시 발행해 주세요.",
+  retryable: false,
+};
+
 const PUBLISH_INVALID = {
   status: 422,
   code: "publish_invalid",
@@ -56,6 +65,8 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/gifts/[
   const issues = validateForPublish(parsed.value);
   if (issues.length > 0) return errorResponse(PUBLISH_INVALID, { issues });
   if (parsed.value.photos.some((p) => draft.assets[p.assetId]?.state !== "ready")) return errorResponse(PHOTOS_NOT_READY);
+  const totalBytes = parsed.value.photos.reduce((sum, p) => sum + (draft.assets[p.assetId]?.bytes ?? 0), 0);
+  if (totalBytes > PHOTO_TOTAL_MAX_BYTES) return errorResponse(PHOTO_TOTAL_TOO_LARGE);
 
   const { data, error } = await createAdminClient().rpc("publish_gift", {
     p_owner: user.id,
@@ -68,6 +79,7 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/gifts/[
     if (error.code === "O4422" && (error.message === "photos_not_ready" || error.message === "invalid_photo_count")) {
       return errorResponse(PHOTOS_NOT_READY);
     }
+    if (error.code === "O4422" && error.message === "photo_total_limit") return errorResponse(PHOTO_TOTAL_TOO_LARGE);
     return dbErrorResponse("publish_gift", error);
   }
   const row = Array.isArray(data) ? data[0] : null;

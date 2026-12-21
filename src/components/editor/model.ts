@@ -22,7 +22,7 @@ export type PhotoItem = {
   width: number | null;
   height: number | null;
   caption: string;
-  /** 이 세션에서 올린 원본 크기(합계 60MB 확인용). 모르면 0 */
+  /** 원본 크기(합계 60MB 확인용). 이 세션에서 올린 사진은 파일 크기, 다시 연 초안의 사진은 서버에 기록된 크기. 모르면 0 */
   bytes: number;
   /** 진행 중이거나 실패한 업로드(새 사진 또는 교체) */
   upload: PhotoUpload | null;
@@ -39,7 +39,7 @@ export type EditorFields = {
   photos: PhotoItem[];
 };
 
-export type DraftAssets = Record<string, { state: string; width: number | null; height: number | null }>;
+export type DraftAssets = Record<string, { state: string; width: number | null; height: number | null; bytes?: number }>;
 
 export function fieldsFromDraft(doc: GiftDraft, assets: DraftAssets): EditorFields {
   return {
@@ -57,7 +57,8 @@ export function fieldsFromDraft(doc: GiftDraft, assets: DraftAssets): EditorFiel
         width: ready ? a.width : null,
         height: ready ? a.height : null,
         caption: p.caption,
-        bytes: 0,
+        // 다시 연 초안에서도 합계 60MB 검사가 빠지지 않게 서버에 기록된 원본 크기를 쓴다.
+        bytes: a?.bytes ?? 0,
         upload: null,
         missing: !ready,
       };
@@ -108,7 +109,7 @@ export function remainingPhotoSlots(photos: PhotoItem[]): number {
   return Math.max(0, LIMITS.photos.max - photos.length);
 }
 
-/** 이 세션에서 올린 원본 합계(교체 중인 항목 제외 가능) */
+/** 원본 합계(교체 중인 항목 제외 가능). 다시 연 초안의 사진도 포함한다 */
 export function sessionBytes(photos: PhotoItem[], exceptId?: string): number {
   return photos.reduce((sum, p) => (p.id === exceptId ? sum : sum + p.bytes), 0);
 }
