@@ -21,6 +21,7 @@ function fakePorts(overrides: Partial<CleanupPorts> & { rpcData?: Record<string,
     // DB가 a1을 지우면서 대기열에 넣은 경로
     list_storage_deletes: [{ path: "originals/g9/a1" }, { path: "display/g9/a1.webp" }],
     ack_storage_deletes: 2,
+    count_exhausted_storage_deletes: 0,
     cleanup_expired_owner_claims: 3,
     cleanup_leftover_originals: [{ asset_id: "a3", original_path: "originals/g8/a3" }],
     mark_originals_deleted: 1,
@@ -71,6 +72,7 @@ test("정리: 전체 순서와 개수", async () => {
     unusedAssets: 1,
     unusedAssetFilesDeleted: 2,
     unusedAssetFilesFailed: 0,
+    unusedAssetFilesExhausted: 0,
     leftoverOriginals: 1,
     expiredClaims: 3,
     anonymousUsers: 1,
@@ -96,6 +98,7 @@ test("정리: 선물 파일 삭제가 실패하면 행을 지우지 않고 다�
   assert.equal(calls.rpc.filter((f) => f === "purge_gift").length, 1);
   assert.equal(report.unusedAssetFilesFailed, 2);
   assert.equal(report.unusedAssetFilesDeleted, 0);
+  assert.equal(report.unusedAssetFilesExhausted, 0);
   assert.ok(!calls.rpc.includes("ack_storage_deletes"));
   assert.ok(report.errors.includes("storage_deletes:remove_failed"));
   assert.equal(report.leftoverOriginals, 0);
@@ -115,6 +118,7 @@ test("정리: 시간이 다 되면 새 단계를 시작하지 않고 unfinished�
   const { ports, calls } = fakePorts({ now: () => (t += 20_000) });
   const report = await runCleanup(ports, { ...OPTIONS, deadline: NOW + 50_000 });
   assert.equal(report.unfinished, true);
+  assert.equal(report.unusedAssetFilesExhausted, null);
   assert.ok(!calls.rpc.includes("cleanup_leftover_originals"));
   assert.deepEqual(calls.deletedUsers, []);
 });
@@ -217,4 +221,48 @@ test("정리: 삭제 대기열이 한 묶음보다 많으면 시간이 남는 �
   assert.equal(report.unusedAssetFilesDeleted, 250);
   assert.equal(queue.length, 0);
   assert.deepEqual(report.errors, []);
+});
+
+test("정리: 자동 재시도 상한에 도달한 경로는 집계하고 결과에 원문을 남기지 않는다", async () => {
+  const { ports, calls } = fakePorts({
+    rpcData: { list_storage_deletes: [], count_exhausted_storage_deletes: 3 },
+  });
+  const report = await runCleanup(ports, OPTIONS);
+  assert.equal(report.unusedAssetFilesExhausted, 3);
+  assert.equal(report.unusedAssetFilesFailed, 0);
+  assert.equal(report.unusedAssetFilesDeleted, 0);
+  assert.ok(!calls.rpc.includes("ack_storage_deletes"));
+  assert.ok(calls.rpc.includes("count_exhausted_storage_deletes"));
+  assert.deepEqual(report.errors, []);
+  assert.doesNotMatch(JSON.stringify(report), /originals\/|display\//);
+});
+
+test("정리: 대기열 집계 실패는 코드만 기록하고 나머지 정리를 계속한다", async () => {
+  const { ports } = fakePorts();
+  const base = ports.rpc;
+  ports.rpc = async (fn, args) => fn === "count_exhausted_storage_deletes"
+    ? { data: null, error: { code: "XX000" } }
+    : base(fn, args);
+  const report = await runCleanup(ports, OPTIONS);
+  assert.equal(report.unusedAssetFilesExhausted, null);
+  assert.equal(report.leftoverOriginals, 1);
+  assert.deepEqual(report.errors, ["exhausted_storage_deletes:XX000"]);
+});
+
+test("정리: 삭제 대기열은 최대 5묶음만 처리하고 삭제 실패 시에는 즉시 멈춘다", async () => {
+  for (const removeOk of [true, false]) {
+    const { ports, calls } = fakePorts({
+      rpcData: {
+        cleanup_due_gifts: [], cleanup_unused_assets: [], cleanup_leftover_originals: [],
+        list_storage_deletes: Array.from({ length: OPTIONS.batch }, (_, i) => ({ path: `originals/g9/a${i}` })),
+        ack_storage_deletes: OPTIONS.batch, count_exhausted_storage_deletes: 1,
+      },
+      removeFiles: async () => removeOk,
+    });
+    const report = await runCleanup(ports, OPTIONS);
+    assert.equal(calls.rpc.filter((fn) => fn === "list_storage_deletes").length, removeOk ? 5 : 1);
+    assert.equal(report.unusedAssetFilesDeleted, removeOk ? 5 * OPTIONS.batch : 0);
+    assert.equal(report.unusedAssetFilesFailed, removeOk ? 0 : OPTIONS.batch);
+    assert.equal(report.unusedAssetFilesExhausted, 1);
+  }
 });

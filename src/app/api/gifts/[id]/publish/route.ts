@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { dbErrorResponse, errorResponse, ERRORS, isSameOrigin, isUuid, readJson } from "@/lib/http/api";
+import { PHOTO_FILE } from "@/lib/draft/limits";
 import { loadOwnerDraft } from "@/lib/draft/load";
 import { parseDraftDocument } from "@/lib/draft/parse";
 import { validateForPublish } from "@/lib/draft/validate";
@@ -16,7 +17,6 @@ const PHOTOS_NOT_READY = {
 };
 
 // 사진 원본 합계 60MB. 업로드 때 브라우저와 서버가 먼저 막지만, 발행 때 선택된 사진 전체로 한 번 더 확인한다.
-const PHOTO_TOTAL_MAX_BYTES = 60 * 1024 * 1024;
 const PHOTO_TOTAL_TOO_LARGE = {
   status: 422,
   code: "photo_total_too_large",
@@ -69,7 +69,7 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/gifts/[
   if (issues.length > 0) return errorResponse(PUBLISH_INVALID, { issues });
   if (parsed.value.photos.some((p) => draft.assets[p.assetId]?.state !== "ready")) return errorResponse(PHOTOS_NOT_READY);
   const totalBytes = parsed.value.photos.reduce((sum, p) => sum + (draft.assets[p.assetId]?.bytes ?? 0), 0);
-  if (totalBytes > PHOTO_TOTAL_MAX_BYTES) return errorResponse(PHOTO_TOTAL_TOO_LARGE);
+  if (totalBytes > PHOTO_FILE.maxBytesTotal) return errorResponse(PHOTO_TOTAL_TOO_LARGE);
 
   const { data, error } = await createAdminClient().rpc("publish_gift", {
     p_owner: user.id,

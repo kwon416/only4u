@@ -78,9 +78,11 @@ begin
   select asset_id into a1 from public.create_asset(H, gy, 'image/png', 1);
   perform * from public.begin_asset_processing(H, a1);
   perform public.finish_asset_processing(H, a1, 'display/' || gy || '/' || a1 || '.webp', 800, 600, 1000, null);
-  select s.revision into rev from public.save_draft(H, false, gy, rev,
-    doc || jsonb_build_object('photos', (doc -> 'photos') || jsonb_build_array(jsonb_build_object('id', 'p5', 'assetId', a1, 'caption', '')))) s;
-  perform t.ok(rev > 0, 'X16 08: 합계가 넘어도 초안 저장은 됨');
+  -- X19부터 저장도 거절한다. 배포 전에 저장된 초과 문서를 직접 구성해 발행 방어도 확인한다.
+  doc := doc || jsonb_build_object('photos', (doc -> 'photos') || jsonb_build_array(jsonb_build_object('id', 'p5', 'assetId', a1, 'caption', '')));
+  perform t.expect_error(format('select * from public.save_draft(%L, false, %L, %s, %L)', H, gy, rev, doc),
+    'O4422', 'X19 08: 60MiB에서 1바이트 넘으면 저장 거부');
+  update public.drafts set document = doc where gift_id = gy;
   perform t.expect_error(format('select * from public.publish_gift(%L, false, %L, %s, gen_random_uuid())', H, gy, rev), 'O4422', 'X16 08: 60MiB에서 1바이트 넘으면 발행 거부');
   select s.revision into rev from public.save_draft(H, false, gy, rev,
     doc || jsonb_build_object('photos', jsonb_build_array(jsonb_build_object('id', 'p5', 'assetId', a1, 'caption', '')))) s;

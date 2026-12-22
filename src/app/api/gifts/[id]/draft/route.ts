@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { dbErrorResponse, errorResponse, ERRORS, isSameOrigin, isUuid, readJson } from "@/lib/http/api";
 import { parseDraftDocument } from "@/lib/draft/parse";
+import { photoFailure } from "@/lib/upload/messages";
 import { loadOwnerDraft } from "@/lib/draft/load";
 
 const MAX_BODY_BYTES = 512 * 1024;
@@ -47,6 +48,14 @@ export async function PATCH(request: NextRequest, ctx: RouteContext<"/api/gifts/
     p_expected_revision: expectedRevision,
     p_document: parsed.value,
   });
+  if (error?.code === "O4422" && error.message === "photo_total_limit") {
+    return errorResponse({
+      status: 422,
+      code: "photo_total_too_large",
+      message: photoFailure("total_too_large").message,
+      retryable: false,
+    });
+  }
   if (error) return dbErrorResponse("save_draft", error);
   const row = Array.isArray(data) ? data[0] : null;
 
