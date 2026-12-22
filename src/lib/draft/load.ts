@@ -7,7 +7,8 @@ import { wrapOrDefault } from "./wrap";
 // 제작자 본인의 초안과, 초안이 가리키는 사진의 처리 상태·크기를 함께 읽는다.
 // 편집기 첫 화면(서버 컴포넌트)과 GET /api/gifts/[id]/draft가 같이 쓴다.
 
-export type DraftAssetInfo = { state: string; width: number | null; height: number | null };
+/** bytes: 올릴 때의 원본 크기(합계 60MB 확인용). 모르면 0 */
+export type DraftAssetInfo = { state: string; width: number | null; height: number | null; bytes: number };
 
 export type LoadedDraft = {
   giftId: string;
@@ -37,7 +38,8 @@ export async function loadOwnerDraft(ownerId: string, giftId: string): Promise<{
 
   const stored = row.document as GiftDraft;
   const document: GiftDraft = { ...stored, wrap: wrapOrDefault(stored.wrap) };
-  const assetIds = [...new Set((document.photos ?? []).map((p) => p.assetId))];
+  // 만료된 선물은 DB가 빈 문서를 돌려주고 사진도 내주지 않는다(삭제만 할 수 있음). 사진 조회를 건너뛴다.
+  const assetIds = row.is_expired ? [] : [...new Set((document.photos ?? []).map((p) => p.assetId))];
   const assets: Record<string, DraftAssetInfo> = {};
   const [published, ...results] = await Promise.all([
     db.rpc("get_published_asset_ids", { p_owner: ownerId, p_gift_id: giftId }),
@@ -45,7 +47,7 @@ export async function loadOwnerDraft(ownerId: string, giftId: string): Promise<{
   ]);
   results.forEach((r, i) => {
     const a = !r.error && Array.isArray(r.data) ? r.data[0] : null;
-    if (a) assets[assetIds[i]] = { state: a.state, width: a.width, height: a.height };
+    if (a) assets[assetIds[i]] = { state: a.state, width: a.width, height: a.height, bytes: typeof a.bytes === "number" ? a.bytes : 0 };
   });
 
   return {

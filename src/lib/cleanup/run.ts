@@ -25,13 +25,20 @@ export type CleanupOptions = {
   anonymousIdleMs: number;
 };
 
+// 한 번 실행에서 삭제 대기열을 비우는 최대 묶음 수(묶음당 options.batch개 경로).
+const STORAGE_DELETE_ROUNDS = 5;
+
 export type CleanupReport = {
   supersededPublications: number;
   purgedGifts: number;
   giftsLeftForRetry: number;
   unusedAssets: number;
+  /** 삭제 대기열에서 이번에 지운 파일 경로 수 */
+  unusedAssetFilesDeleted: number;
+  /** 파일 삭제가 실패해 대기열에 남은 경로 수(다음 실행이 다시 지운다) */
   unusedAssetFilesFailed: number;
   leftoverOriginals: number;
+  expiredClaims: number;
   anonymousUsers: number;
   errors: string[];
   unfinished: boolean;
@@ -45,8 +52,10 @@ export async function runCleanup(ports: CleanupPorts, options: CleanupOptions): 
     purgedGifts: 0,
     giftsLeftForRetry: 0,
     unusedAssets: 0,
+    unusedAssetFilesDeleted: 0,
     unusedAssetFilesFailed: 0,
     leftoverOriginals: 0,
+    expiredClaims: 0,
     anonymousUsers: 0,
     errors: [],
     unfinished: false,
@@ -89,24 +98,43 @@ export async function runCleanup(ports: CleanupPorts, options: CleanupOptions): 
     }
   }
 
-  // 3) 쓰지 않는 사진: 행을 먼저 지우고(다시 쓰이게 된 것은 DB가 남김) 실제로 지운 사진의 파일만 지운다.
+  // 3) 쓰지 않는 사진: 행을 지우면서 DB가 그 파일 경로를 삭제 대기열에 남긴다(그사이 다시 쓰이게 된 사진은 DB가 남김).
   if (timeLeft()) {
     const { data, error } = await ports.rpc("cleanup_unused_assets", { p_limit: options.batch });
     if (error) fail("unused_assets", error);
-    const candidates = rows<{ asset_id: string; paths: string[] | null }>(data);
+    const candidates = rows<{ asset_id: string }>(data);
     if (candidates.length > 0) {
       const deleted = await ports.rpc("delete_unused_assets", { p_asset_ids: candidates.map((c) => c.asset_id) });
       if (deleted.error) fail("delete_unused_assets", deleted.error);
-      const gone = new Set(rows<{ asset_id: string }>(deleted.data).map((r) => r.asset_id));
-      // 썸네일은 DB에 기록하지 않으므로 표시용 경로에서 만들어 함께 지운다.
-      const paths = candidates
-        .filter((c) => gone.has(c.asset_id))
-        .flatMap((c) => c.paths ?? [])
-        .flatMap((p) => (p.startsWith("display/") ? [p, thumbnailPath(p)] : [p]));
-      report.unusedAssets = gone.size;
-      // 실패해 남은 파일은 선물이 영구 삭제될 때 선물 폴더 단위로 지워진다.
-      if (paths.length > 0 && !(await ports.removeFiles(paths))) report.unusedAssetFilesFailed = gone.size;
+      else report.unusedAssets = rows<{ asset_id: string }>(deleted.data).length;
     }
+  }
+
+  // 3-2) 파일 삭제 대기열: 파일을 지운 뒤에만 경로를 대기열에서 뺀다. 실패하면 경로가 남아 다음 실행이 다시 지운다.
+  //      사진 한 장이 경로 2개(원본·표시용)를 남기므로 한 묶음으로는 쌓이는 속도를 못 따라간다.
+  //      시간이 남고 묶음이 가득 차 있으면 계속 비운다(실패하면 멈춘다).
+  for (let round = 0; round < STORAGE_DELETE_ROUNDS && timeLeft(); round++) {
+    const { data, error } = await ports.rpc("list_storage_deletes", { p_limit: options.batch });
+    if (error) {
+      fail("storage_deletes", error);
+      break;
+    }
+    const queued = rows<{ path: string }>(data).map((r) => r.path);
+    if (queued.length === 0) break;
+    // 썸네일은 DB에 기록하지 않으므로 표시용 경로에서 만들어 함께 지운다.
+    const files = queued.flatMap((p) => (p.startsWith("display/") ? [p, thumbnailPath(p)] : [p]));
+    if (!(await ports.removeFiles(files))) {
+      report.unusedAssetFilesFailed += queued.length;
+      report.errors.push("storage_deletes:remove_failed");
+      break;
+    }
+    const acked = await ports.rpc("ack_storage_deletes", { p_paths: queued });
+    if (acked.error) {
+      fail("ack_storage_deletes", acked.error);
+      break;
+    }
+    report.unusedAssetFilesDeleted += typeof acked.data === "number" ? acked.data : 0;
+    if (queued.length < options.batch) break;
   }
 
   // 4) 변환 뒤 남은 원본
@@ -123,7 +151,14 @@ export async function runCleanup(ports: CleanupPorts, options: CleanupOptions): 
     }
   }
 
-  // 5) 선물이 없고 오래 쓰지 않은 익명 사용자. 관리 권한만 있는 빈 계정이므로 지워도 잃는 내용이 없다.
+  // 5) 만료된 구글 저장(이전) 토큰 해시. 유효한 토큰은 DB가 남긴다.
+  if (timeLeft()) {
+    const { data, error } = await ports.rpc("cleanup_expired_owner_claims");
+    if (error) fail("expired_claims", error);
+    else report.expiredClaims = typeof data === "number" ? data : 0;
+  }
+
+  // 6) 선물이 없고 오래 쓰지 않은 익명 사용자. 관리 권한만 있는 빈 계정이므로 지워도 잃는 내용이 없다.
   if (timeLeft()) {
     const users = await ports.listAnonymousUsers();
     if (users === null) {

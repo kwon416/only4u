@@ -18,6 +18,10 @@ function fakePorts(overrides: Partial<CleanupPorts> & { rpcData?: Record<string,
       { asset_id: "a2", paths: ["originals/g9/a2"] },
     ],
     delete_unused_assets: [{ asset_id: "a1" }],
+    // DB가 a1을 지우면서 대기열에 넣은 경로
+    list_storage_deletes: [{ path: "originals/g9/a1" }, { path: "display/g9/a1.webp" }],
+    ack_storage_deletes: 2,
+    cleanup_expired_owner_claims: 3,
     cleanup_leftover_originals: [{ asset_id: "a3", original_path: "originals/g8/a3" }],
     mark_originals_deleted: 1,
     owners_with_gifts: [{ owner_id: "u-has-gift" }],
@@ -65,8 +69,10 @@ test("정리: 전체 순서와 개수", async () => {
     purgedGifts: 2,
     giftsLeftForRetry: 0,
     unusedAssets: 1,
+    unusedAssetFilesDeleted: 2,
     unusedAssetFilesFailed: 0,
     leftoverOriginals: 1,
+    expiredClaims: 3,
     anonymousUsers: 1,
     errors: [],
     unfinished: false,
@@ -75,7 +81,7 @@ test("정리: 전체 순서와 개수", async () => {
   // 선물 폴더 파일 → 행 순서, 빈 폴더는 지우지 않음
   assert.deepEqual(calls.removed[0], ["originals/g1/x"]);
   assert.deepEqual(calls.removed[1], ["display/g1/x.webp"]);
-  // 쓰지 않는 사진은 DB가 실제로 지운 a1의 파일만
+  // 쓰지 않는 사진은 DB가 대기열에 넣은 a1의 파일만(썸네일 포함), 지운 뒤에 대기열에서 뺀다
   assert.deepEqual(calls.removed[2], ["originals/g9/a1", "display/g9/a1.webp", "display/g9/a1.thumb.webp"]);
   assert.deepEqual(calls.removed[3], ["originals/g8/a3"]);
   // 선물이 남은 사용자·최근 사용자는 남김
@@ -88,7 +94,10 @@ test("정리: 선물 파일 삭제가 실패하면 행을 지우지 않고 다�
   assert.equal(report.purgedGifts, 1); // g2는 빈 폴더라 행 삭제
   assert.equal(report.giftsLeftForRetry, 1);
   assert.equal(calls.rpc.filter((f) => f === "purge_gift").length, 1);
-  assert.equal(report.unusedAssetFilesFailed, 1);
+  assert.equal(report.unusedAssetFilesFailed, 2);
+  assert.equal(report.unusedAssetFilesDeleted, 0);
+  assert.ok(!calls.rpc.includes("ack_storage_deletes"));
+  assert.ok(report.errors.includes("storage_deletes:remove_failed"));
   assert.equal(report.leftoverOriginals, 0);
   assert.ok(report.errors.includes("leftover_originals:remove_failed"));
   assert.ok(!calls.rpc.includes("mark_originals_deleted"));
@@ -127,4 +136,85 @@ test("정리: 익명 사용자 목록 실패·삭제 실패를 기록한다", as
   const report = await runCleanup(second.ports, OPTIONS);
   assert.equal(report.anonymousUsers, 0);
   assert.ok(report.errors.includes("anonymous_users:delete_failed"));
+});
+
+test("정리: 사진 파일 삭제가 실패해도 경로를 잃지 않고 다음 실행에서 다시 지운다", async () => {
+  // DB 대기열을 흉내: ack된 경로만 빠진다
+  const queue = new Set<string>();
+  let removeOk = false;
+  const removeCalls: string[][] = [];
+  const make = () =>
+    fakePorts({
+      rpcData: { cleanup_due_gifts: [], cleanup_leftover_originals: [] },
+      removeFiles: async (paths) => {
+        removeCalls.push(paths);
+        return removeOk;
+      },
+    });
+  const wire = (ports: CleanupPorts, firstRun: boolean) => {
+    const base = ports.rpc;
+    ports.rpc = async (fn, args) => {
+      if (fn === "cleanup_unused_assets") return { data: firstRun ? [{ asset_id: "a1" }] : [], error: null };
+      if (fn === "delete_unused_assets") {
+        queue.add("originals/g9/a1");
+        queue.add("display/g9/a1.webp");
+        return { data: [{ asset_id: "a1" }], error: null };
+      }
+      if (fn === "list_storage_deletes") return { data: [...queue].map((path) => ({ path })), error: null };
+      if (fn === "ack_storage_deletes") {
+        const paths = (args?.p_paths as string[]) ?? [];
+        paths.forEach((p) => queue.delete(p));
+        return { data: paths.length, error: null };
+      }
+      return base(fn, args);
+    };
+  };
+
+  const first = make();
+  wire(first.ports, true);
+  const r1 = await runCleanup(first.ports, OPTIONS);
+  assert.equal(r1.unusedAssets, 1);
+  assert.equal(r1.unusedAssetFilesFailed, 2);
+  assert.ok(r1.errors.includes("storage_deletes:remove_failed"));
+  assert.equal(queue.size, 2);
+
+  removeOk = true;
+  const second = make();
+  wire(second.ports, false);
+  const r2 = await runCleanup(second.ports, OPTIONS);
+  assert.equal(r2.unusedAssets, 0);
+  assert.equal(r2.unusedAssetFilesDeleted, 2);
+  assert.deepEqual(r2.errors, []);
+  assert.equal(queue.size, 0);
+  // 두 번째 실행에서 실제로 같은 파일을 다시 지웠다
+  const photoRemovals = removeCalls.filter((c) => c.includes("display/g9/a1.webp"));
+  assert.equal(photoRemovals.length, 2);
+  assert.deepEqual(photoRemovals[1], ["originals/g9/a1", "display/g9/a1.webp", "display/g9/a1.thumb.webp"]);
+});
+
+test("정리: 삭제 대기열이 한 묶음보다 많으면 시간이 남는 동안 여러 묶음을 비운다", async () => {
+  // 사진 한 장이 경로 2개를 남기므로 batch개 사진을 지우면 경로는 2×batch개가 쌓인다.
+  const queue = Array.from({ length: 250 }, (_, i) => `originals/g9/a${i}`);
+  const { ports } = fakePorts({ rpcData: { cleanup_due_gifts: [], cleanup_unused_assets: [], cleanup_leftover_originals: [] } });
+  const base = ports.rpc;
+  const listed: number[] = [];
+  ports.rpc = async (fn, args) => {
+    if (fn === "list_storage_deletes") {
+      const batch = queue.slice(0, Number(args?.p_limit));
+      listed.push(batch.length);
+      return { data: batch.map((path) => ({ path })), error: null };
+    }
+    if (fn === "ack_storage_deletes") {
+      const paths = new Set((args?.p_paths as string[]) ?? []);
+      const before = queue.length;
+      queue.splice(0, queue.length, ...queue.filter((p) => !paths.has(p)));
+      return { data: before - queue.length, error: null };
+    }
+    return base(fn, args);
+  };
+  const report = await runCleanup(ports, OPTIONS);
+  assert.deepEqual(listed, [100, 100, 50]);
+  assert.equal(report.unusedAssetFilesDeleted, 250);
+  assert.equal(queue.length, 0);
+  assert.deepEqual(report.errors, []);
 });

@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { precheckPhoto } from "../../lib/upload/precheck.ts";
 import {
   draftFromFields,
   fieldsFromDraft,
@@ -7,6 +8,7 @@ import {
   needsPhotoConsent,
   remainingPhotoSlots,
   renderGiftFromFields,
+  sessionBytes,
   textForCopy,
   type EditorFields,
   type PhotoItem,
@@ -118,3 +120,43 @@ test("사진 사용 동의: 첫 발행이거나 공개본에 없던 사진이 �
   assert.equal(needsPhotoConsent(["a", "d"], ["a", "b"]), true);
   assert.equal(needsPhotoConsent([], ["a"]), false);
 });
+
+test("다시 연 초안: 서버에 기록된 원본 크기로 합계 60MB를 계속 검사한다", () => {
+  const MiB = 1024 * 1024;
+  const ids = ["c1", "c2", "c3", "c4"].map((c) => `${c}cccccc-cccc-4ccc-8ccc-cccccccccccc`);
+  const f = fieldsFromDraft(
+    {
+      schemaVersion: 1,
+      rendererVersion: "xmas-v1",
+      recipientName: "",
+      senderName: "",
+      letter: "",
+      giftHint: "",
+      wrap: "snow-night",
+      photos: ids.map((assetId, i) => ({ id: `p${i}`, assetId, caption: "" })),
+    },
+    Object.fromEntries(ids.map((id) => [id, { state: "ready", width: 800, height: 600, bytes: 13 * MiB }])),
+  );
+  assert.equal(sessionBytes(f.photos), 52 * MiB);
+  const file = (size: number) => ({ name: "합성.jpg", type: "image/jpeg", size });
+  // 남은 8MiB 정확히는 통과, 1바이트 넘으면 거부
+  assert.equal(precheckPhoto(file(8 * MiB), sessionBytes(f.photos)).ok, true);
+  assert.deepEqual(precheckPhoto(file(8 * MiB + 1), sessionBytes(f.photos)), { ok: false, code: "total_too_large" });
+  // 한 장을 빼면 그만큼 다시 올릴 수 있다
+  assert.equal(precheckPhoto(file(13 * MiB), sessionBytes(f.photos.slice(1))).ok, true);
+  // 크기를 모르는 예전 응답(bytes 없음)은 0으로 둔다
+  assert.equal(fieldsFromDraft({ ...draftFor(ids[0]) }, { [ids[0]]: { state: "ready", width: 1, height: 1 } }).photos[0].bytes, 0);
+});
+
+function draftFor(assetId: string) {
+  return {
+    schemaVersion: 1 as const,
+    rendererVersion: "xmas-v1" as const,
+    recipientName: "",
+    senderName: "",
+    letter: "",
+    giftHint: "",
+    wrap: "snow-night" as const,
+    photos: [{ id: "p0", assetId, caption: "" }],
+  };
+}

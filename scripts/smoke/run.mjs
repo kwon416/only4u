@@ -48,15 +48,29 @@ const options = { continueOnFailure: true };
 const json = async (response) => {
   try { return await response.json(); } catch { throw new SmokeFailure("JSON 응답을 읽지 못했어요."); }
 };
-const noStore = (response) => /(?:^|,\s*)no-store(?:,|$)/i.test(response.headers.get("cache-control") ?? "");
+const cacheDirectives = (response) =>
+  (response.headers.get("cache-control") ?? "").toLowerCase().split(",").map((d) => d.trim()).filter(Boolean);
+const noStore = (response) => cacheDirectives(response).includes("no-store");
+// 제작자 사진: 본인 브라우저에만 잠시 보관(private, max-age)하는 것이 의도한 정책이다(PR 8 성능 개선).
+// 공용 캐시에 남는 지시(public, s-maxage)가 없고 쿠키별로 나뉘는지(Vary: Cookie)만 확인한다.
+const ownerPrivate = (response) => {
+  const directives = cacheDirectives(response);
+  const vary = (response.headers.get("vary") ?? "").toLowerCase().split(",").map((v) => v.trim());
+  return directives.includes("private") && !directives.includes("public") &&
+    !directives.some((d) => d.startsWith("s-maxage")) && vary.includes("cookie");
+};
+const CACHE_RULES = {
+  owner: { test: ownerPrivate, hint: "image/webp와 private 캐시(public·s-maxage 없음, Vary: Cookie) 응답인지 확인해 주세요." },
+  recipient: { test: noStore, hint: "image/webp와 no-store 응답인지 확인해 주세요." },
+};
 // Vercel은 압축 응답의 ETag를 약한 형식(W/"n")으로 바꾼다. 앱은 본문의 revision을 쓴다.
 const etagMatches = (response, revision) =>
   (response.headers.get("etag") ?? "").replace(/^W\//, "") === `"${revision}"`;
 const identity = (value) => value?.recipientName === cover.recipientName && value?.senderName === cover.senderName;
 
-async function webp(response, dimensions) {
-  check(response.headers.get("content-type")?.split(";")[0] === "image/webp" && noStore(response),
-    "image/webp와 no-store 응답인지 확인해 주세요.");
+async function webp(response, dimensions, audience) {
+  const rule = CACHE_RULES[audience];
+  check(response.headers.get("content-type")?.split(";")[0] === "image/webp" && rule.test(response), rule.hint);
   const info = await sharp(Buffer.from(await response.arrayBuffer())).metadata();
   check(info.format === "webp" && info.width === dimensions.width && info.height === dimensions.height,
     "표시용 WebP 크기가 처리 응답과 달라요.");
@@ -101,8 +115,8 @@ async function uploadPhotos(run, config, owner, giftId) {
   }
   for (const [index, photo] of photos.entries()) {
     await run.step(`제작자 사진 ${index + 1}`, async ({ expect }) => {
-      await webp(await expect(owner(`/api/assets/${photo.assetId}/image`), 200), photo);
-      return { reason: "WebP 크기와 no-store 확인" };
+      await webp(await expect(owner(`/api/assets/${photo.assetId}/image`), 200), photo, "owner");
+      return { reason: "WebP 크기와 제작자 전용 캐시 확인" };
     });
   }
   return photos;
@@ -245,7 +259,7 @@ async function receive(run, base, owner, state) {
   });
   for (const [index, path] of media.entries()) {
     await run.step(`수신 사진 ${index + 1}`, async ({ expect }) => {
-      await webp(await expect(receive(path, { cookie: cookies.valid }), 200), state.photos[index]);
+      await webp(await expect(receive(path, { cookie: cookies.valid }), 200), state.photos[index], "recipient");
     });
     await denied(run, `쿠키 없는 사진 ${index + 1}`, () => receive(path));
     await denied(run, `변조된 쿠키 사진 ${index + 1}`, () => receive(path, { cookie: cookies.altered }));
