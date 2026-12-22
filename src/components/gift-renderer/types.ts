@@ -1,5 +1,6 @@
 // 편집기 미리보기와 수신 페이지가 함께 쓰는 렌더러의 입력 계약.
 import type { WrapId } from "../../lib/draft/wrap.ts";
+import type { Playback } from "./story.ts";
 
 // 이 파일은 Claude(통합 담당)가 관리한다. 바꿔야 하면 먼저 합의한다.
 
@@ -34,6 +35,10 @@ export type GiftRendererProps = {
   mode: "preview" | "recipient";
   /** 수신 화면 하단 “신고·노출 중지 요청” 링크. recipient 모드에서만 표시한다. */
   reportHref?: string;
+  /** 사진 자동 넘김. 기본값 auto. still이면 자동 넘김 없이 지금 막대를 채워 보여 준다. */
+  playback?: Playback;
+  /** PC 편집 화면처럼 좁은 칸 안에 넣을 때. 표지를 낮춰 '선물 열기'까지 한눈에 보이게 한다. */
+  embedded?: boolean;
 };
 
 // ---------------------------------------------------------------------------

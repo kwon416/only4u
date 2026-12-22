@@ -26,6 +26,11 @@ function focusHandle(id: string) {
   requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(`[data-handle="${id}"]`)?.focus());
 }
 
+/** 사진을 빼면 누른 버튼이 사라지므로, 같은 자리에 온 사진(없으면 앞 사진)의 빼기 버튼으로 포커스를 옮긴다. */
+function focusAfterRemove(nextId: string | undefined) {
+  requestAnimationFrame(() => document.getElementById(nextId ? `remove-photo-${nextId}` : "add-photos")?.focus());
+}
+
 /** from에서 to로 한 칸씩 옮긴다(Editor의 한 칸 이동을 그대로 쓴다). */
 function reorder(onMove: Props["onMove"], from: number, to: number) {
   const step = to > from ? 1 : -1;
@@ -278,6 +283,10 @@ export function PhotoList(props: Props) {
               onHandleDown={onHandleDown}
               onHandleKey={onHandleKey}
               {...props}
+              onRemove={(id) => {
+                props.onRemove(id);
+                focusAfterRemove((photos[index + 1] ?? photos[index - 1])?.id);
+              }}
             />
           ))}
         </ol>

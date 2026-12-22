@@ -8,6 +8,7 @@ import {
   needsPhotoConsent,
   remainingPhotoSlots,
   renderGiftFromFields,
+  restorePhoto,
   sessionBytes,
   textForCopy,
   type EditorFields,
@@ -160,3 +161,14 @@ function draftFor(assetId: string) {
     photos: [{ id: "p0", assetId, caption: "" }],
   };
 }
+
+test("뺀 사진은 원래 자리로 되돌리고, 이미 있거나 가득 차면 되돌리지 않는다", () => {
+  const photo = (id: string, bytes = 1): PhotoItem => ({ id, assetId: id, width: 1, height: 1, caption: `${id} 설명`, bytes, upload: null, missing: false });
+  const [a, b, c] = [photo("a"), photo("b"), photo("c")];
+  assert.deepEqual(restorePhoto([a, c], b, 1)?.map((p) => p.id), ["a", "b", "c"]);
+  assert.equal(restorePhoto([a, c], b, 1)?.[1].caption, "b 설명");
+  assert.deepEqual(restorePhoto([a], c, 5)?.map((p) => p.id), ["a", "c"]);
+  assert.equal(restorePhoto([a, b], b, 1), null);
+  assert.equal(restorePhoto(Array.from({ length: 12 }, (_, i) => photo(`p${i}`)), a, 0), null);
+  assert.equal(restorePhoto([photo("big", 60 * 1024 * 1024)], a, 0), null);
+});

@@ -648,6 +648,10 @@ textarea.input {
 /* 떠 있는 버튼이 마지막 입력 칸을 가리지 않게 */
 .form:has(.floatingAction) { padding-block-end: calc(var(--control-height-main) + var(--space-xl)); }
 
+/* 휴대폰 미리보기: 떠 있는 '발행 전 확인'이 선물과 포커스를 가리지 않게 자리를 비운다 */
+.previewDocked { --preview-dock: calc(var(--control-height-main) + 2 * var(--space-sm) + env(safe-area-inset-bottom)); }
+.previewDocked :where(a, button, input, [tabindex]) { scroll-margin-block-end: var(--preview-dock); }
+
 /* PC: 작성(왼쪽)과 미리보기(오른쪽)를 나란히 */
 .pageWide { max-width: 1200px; }
 .split {
@@ -661,9 +665,17 @@ textarea.input {
   top: var(--save-bar-clearance);
   max-block-size: calc(100dvh - var(--save-bar-clearance) - var(--space-sm));
   overflow-y: auto;
-  margin-block-start: var(--space-lg);
+  margin-block-start: var(--space-sm);
   padding-inline: var(--space-2xs);
+  /* 위에 놓인 포장 고르기만큼 사진 틀을 낮춰 설명까지 칸 안에 보이게 한다 */
+  --preview-dock: 6.5rem;
 }
+/* 미리보기에 높이를 더 주려고 포장 고르기를 한 줄로 얇게 둔다 */
+.split .wrapPicker { margin-block-end: var(--space-sm); }
+.split .wrapLegend { margin-block-end: var(--space-2xs); font-size: var(--text-sm); }
+.split .wrapOption { grid-template-columns: 2rem auto; justify-content: center; align-items: center; padding-block: var(--space-2xs); }
+.split .wrapOption:has(input:checked) { padding-block: calc(var(--space-2xs) - 1px); }
+.split .wrapCheck { display: none; }
 
 
 .form > .section + .section { margin-block-start: clamp(var(--space-lg), 6vw, var(--space-xl)); }

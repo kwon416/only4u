@@ -5,8 +5,11 @@ import type { Scene } from "./scenes.ts";
 /** 사진 한 장을 보여 주는 시간. 사진이 다 불러와진 뒤부터 센다. */
 export const STORY_PHOTO_MS = 5000;
 
+export type Playback = "auto" | "paused" | "still";
+
 export type AutoAdvanceInput = {
-  mode: "preview" | "recipient";
+  /** auto: 자동 넘김, paused: 잠시 멈춤, still: 자동 넘김 없음(작성 칸 옆 미리보기) */
+  playback: Playback;
   sceneKind: Scene["kind"];
   reducedMotion: boolean;
   /** 탭이 백그라운드(document.hidden) */
@@ -19,7 +22,7 @@ export type AutoAdvanceInput = {
 
 /** 인스타 스토리처럼 직접 넘긴 뒤에도 계속 자동으로 넘어간다. 멈춤은 길게 누르기뿐이다(2026-12-14 결정). */
 export function canAutoAdvance(i: AutoAdvanceInput): boolean {
-  return i.mode === "recipient" && i.sceneKind === "photo" && i.photoReady
+  return i.playback === "auto" && i.sceneKind === "photo" && i.photoReady
     && !i.reducedMotion && !i.hidden && !i.holding;
 }
 

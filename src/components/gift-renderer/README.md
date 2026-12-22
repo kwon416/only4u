@@ -7,7 +7,7 @@
 ## 구성과 구현 계획
 
 - `scenes.ts`: 표지 → 입력 순서의 사진 → 편지 → 마무리(항상). 장면 키는 사진 ID를 사용한다.
-- `story.ts`·`StoryPhotos.tsx`: 사진 스토리(장당 5초 항상 자동 넘김, 탭·스와이프, 길게 눌러 멈춤). 화면 버튼 없음. 넘김 여부는 `canAutoAdvance`가 정한다.
+- `story.ts`·`StoryPhotos.tsx`: 사진 스토리(장당 5초 항상 자동 넘김, 탭·스와이프, 길게 눌러 멈춤). 화면 버튼 없음. `playback`은 휴대폰 미리보기에서 `auto`(발행 영역을 보는 동안 `paused`), PC 작성 칸 옆 미리보기에서 `still`이다. PC는 `embedded`로 표지를 낮춘다. 넘김 여부는 `canAutoAdvance`가 정한다.
 - `wraps/`: 선물 포장 3종의 배경 그림. 색은 렌더러 루트 `data-wrap`의 토큰으로 바꾼다.
 - `endings/`: 포장별 마무리 연출(Motion·canvas-confetti)과 서명·하나 더 전하는 말.
 - `GiftRenderer.tsx`: 현재 장면만 마운트, 버튼 이동, 제목 포커스, 한 곳의 진행 라이브 알림, 동일 URL 사진 재시도.

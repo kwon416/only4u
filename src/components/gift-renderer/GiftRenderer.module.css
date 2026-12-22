@@ -15,6 +15,7 @@
 /* 선물 포장별 색. 표지·띠·버튼이 쓰는 토큰을 포장마다 바꿔 끼운다(snow-night는 기본 토큰 그대로). */
 .renderer {
   --wrap-red: var(--color-ornament-red); --wrap-red-dark: var(--color-berry); --wrap-pine: var(--color-accent);
+  --wrap-progress: var(--color-gold-2);
   --wrap-fire: #e0793a; --wrap-brick: #7a3b2e; --wrap-wood: #5a3524; --wrap-soot: #1c0f0b;
 }
 .renderer[data-wrap="red-ribbon"] {
@@ -22,6 +23,7 @@
   --color-night-ink: #3b1f1c; --color-night-muted: #6e4a40;
   --color-snow: #f4e7d6; --color-snow-2: #ead7c0;
   --color-accent: #a3262e; --color-accent-hover: #8a1f27; --color-accent-soft: #f6e3df; --color-focus: #a3262e;
+  --wrap-progress: var(--color-accent);
   --wrap-red: #b3283a; --wrap-red-dark: #861b2a; --wrap-pine: #2f6b4f;
 }
 .renderer[data-wrap="red-ribbon"] canvas { color: var(--color-gold); }
@@ -74,7 +76,7 @@ a.brand { display: inline-flex; align-items: center; min-height: 44px; }
 .progress { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
 .progress i { inline-size: 6px; block-size: 6px; border-radius: 50%; background: color-mix(in oklab, var(--color-night-ink) 35%, transparent); }
 .progress i.seen { background: var(--color-night-muted); }
-.progress i.current { inline-size: 18px; border-radius: 3px; background: var(--color-gold-2); }
+.progress i.current { inline-size: 18px; border-radius: 3px; background: var(--wrap-progress); }
 .lights { position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: radial-gradient(circle at 8% 30%, var(--color-glow) 0 2px, transparent 3px), radial-gradient(circle at 93% 62%, var(--color-glow) 0 3px, transparent 4px), radial-gradient(circle at 85% 18%, var(--color-glow) 0 2px, transparent 3px); animation: glimmer 4s ease-in-out 1; }
 @keyframes glimmer { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
 .cover {
@@ -101,6 +103,12 @@ a.brand { display: inline-flex; align-items: center; min-height: 44px; }
 .cover .title { max-width: min(17ch, 100%); font-size: var(--text-display); }
 .dedication { display: block; font-size: 1.125em; }
 .sender { margin: 0 0 var(--space-md); }
+/* 빨간 리본: 오른쪽 세로 띠(wraps.module.css의 --rw 기준)에 글자가 겹치지 않게 양쪽을 같은 만큼 비운다 */
+.renderer[data-wrap="red-ribbon"] .cover :is(.title, .sender) {
+  --ribbon-room: max(0px, min(13%, 3.3rem) + var(--space-sm) - clamp(var(--space-md), 4vw, var(--space-xl)));
+  max-inline-size: min(17ch, 100% - 2 * var(--ribbon-room));
+}
+.renderer[data-wrap="red-ribbon"] .cover .sender { max-inline-size: calc(100% - 2 * var(--ribbon-room)); }
 .giftBox { width: 6.5rem; height: 6.5rem; margin-block: var(--space-sm) var(--space-2xs); animation: bob 3.6s var(--ease-in-out) infinite; }
 .giftBox svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .boxShadow { fill: var(--color-night); opacity: .5; }
@@ -117,6 +125,18 @@ a.brand { display: inline-flex; align-items: center; min-height: 44px; }
   .coverActions { padding-block-end: var(--space-sm); }
   .coverLand { min-block-size: 4rem; }
 }
+/* PC 편집 화면의 미리보기 칸: 머리띠·막대·포장 고르기를 뺀 높이에 표지를 맞춘다 */
+.renderer[data-embedded] .cover { min-block-size: max(0px, 100svh - 26rem); }
+@media (max-height: 65rem) {
+  .renderer[data-embedded] .nightPaper { padding-block-start: var(--space-sm); }
+  .renderer[data-embedded] .nightPaper .header { padding-block-end: var(--space-2xs); }
+  .renderer[data-embedded] .cover { padding-block: var(--space-2xs) 0; }
+  .renderer[data-embedded] .cover .title { margin-block: var(--space-2xs); font-size: var(--text-xl); }
+  .renderer[data-embedded] .cover .sender { margin-block-end: var(--space-2xs); }
+  .renderer[data-embedded] .giftBox { width: 3.5rem; height: 3.5rem; margin-block: 0; }
+  .renderer[data-embedded] .coverLand { min-block-size: 4rem; }
+  .renderer[data-embedded] .coverActions { padding-block-end: var(--space-sm); }
+}
 .primaryButton, .secondaryButton { min-width: 44px; min-height: var(--control-height); max-width: 100%; padding: var(--space-sm) var(--space-lg); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-control); font: inherit; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; cursor: pointer; }
 .primaryButton { background: var(--color-accent); color: var(--color-accent-ink); }
 .secondaryButton { background: var(--color-paper-2); color: var(--color-accent); }
@@ -131,7 +151,7 @@ a.brand { display: inline-flex; align-items: center; min-height: 44px; }
 .photoPaper {
   --photo-height: clamp(6rem, var(--photo-space, 20svh), 72svh);
   padding-block: var(--space-sm);
-  scroll-margin-block-start: var(--save-bar-clearance, 0px);
+  scroll-margin-block: var(--save-bar-clearance, 0px) var(--preview-dock, 0px);
 }
 .photoPaper .header { padding-block-end: var(--space-xs); }
 .photoPaper .scene { padding-block: var(--space-2xs) var(--space-sm); animation: none; }

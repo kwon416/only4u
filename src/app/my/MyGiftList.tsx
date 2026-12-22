@@ -112,7 +112,7 @@ function GiftCard({ gift, onDeleted }: { gift: MyGift; onDeleted: (giftId: strin
         <span className={`${styles.badge} ${badge.tone === "live" ? styles.badgeLive : badge.tone === "bad" ? styles.badgeBad : ""}`}>
           {badge.text}
         </span>
-        <h2 id={titleId} className={styles.giftName}>
+        <h2 id={titleId} className={styles.giftName} tabIndex={-1}>
           {name}
         </h2>
         <p className={styles.muted} suppressHydrationWarning>
@@ -188,7 +188,16 @@ export function MyGiftList({ gifts, isAnonymous }: { gifts: MyGift[]; isAnonymou
   // 서버의 만료 판정을 사용하고, 삭제가 확인된 선물은 즉시 한도에서 뺀다.
   const canCreate = !isAnonymous || visible.every((gift) => gift.isExpired);
 
+  const listRef = useRef<HTMLElement>(null);
+
   const onDeleted = (giftId: string) => {
+    // 누른 버튼이 카드와 함께 사라지므로 다음(없으면 앞) 선물 이름으로, 마지막 선물이었으면 '새 선물 만들기'로 포커스를 옮긴다.
+    const index = visible.findIndex((g) => g.giftId === giftId);
+    const neighbor = visible[index + 1] ?? visible[index - 1];
+    requestAnimationFrame(() => {
+      const target = neighbor ? document.getElementById(`gift-${neighbor.giftId}`) : listRef.current?.querySelector("button");
+      (target ?? listRef.current)?.focus();
+    });
     setRemoved((prev) => new Set(prev).add(giftId));
     toast("선물을 삭제했어요. 보낸 링크와 사진은 이제 열리지 않아요.");
     // 새 선물 만들기 가능 여부(비로그인 1개 제한) 등을 서버 기준으로 다시 그린다.
@@ -196,7 +205,7 @@ export function MyGiftList({ gifts, isAnonymous }: { gifts: MyGift[]; isAnonymou
   };
 
   return (
-    <section aria-label="선물 목록">
+    <section aria-label="선물 목록" ref={listRef} tabIndex={-1}>
       {visible.length > 0 && (canCreate ? <NewGiftButton /> : (
         <p className={styles.notice}>
           로그인 없이는 선물을 하나만 만들 수 있어요. 더 만들려면 <Link href="/start">구글로 저장</Link>해 주세요.

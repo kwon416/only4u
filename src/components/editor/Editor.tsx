@@ -19,6 +19,7 @@ import {
   fieldsFromDraft,
   movePhoto,
   needsPhotoConsent,
+  restorePhoto,
   remainingPhotoSlots,
   renderGiftFromFields,
   sessionBytes,
@@ -27,6 +28,7 @@ import {
   type PhotoItem,
   type PhotoUpload,
 } from "./model";
+import { toast, toastStore } from "@/components/toast/store";
 import { PhotoList } from "./PhotoList";
 import { PublishPanel } from "./PublishPanel";
 import { WrapPicker } from "./WrapPicker";
@@ -102,7 +104,9 @@ export function Editor({ initial, isAnonymous }: Props) {
   }, [fields]);
   const lastDocJson = useRef(JSON.stringify(draftFromFields(fields)));
   const uploadChain = useRef<Promise<void>>(Promise.resolve());
-  const removedIds = useRef(new Set<string>());
+  // 사진마다 마지막으로 시작한 업로드만 반영한다(빼기·되돌리기·바꾸기로 앞선 업로드는 버린다).
+  const uploadTokens = useRef(new Map<string, string>());
+  const undoToasts = useRef<number[]>([]);
   const conflictRef = useRef<HTMLDivElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLElement>(null);
@@ -144,6 +148,25 @@ export function Editor({ initial, isAnonymous }: Props) {
       document.removeEventListener("focusout", update);
     };
   }, [wide, view]);
+
+  // 휴대폰 미리보기: 발행 영역이 화면에 들어오기 전까지 그리로 가는 버튼을 띄운다.
+  const [publishInView, setPublishInView] = useState(false);
+  useEffect(() => {
+    const heading = document.getElementById("publish-title");
+    if (wide || view !== "preview" || !heading) return;
+    // 아래 96px은 떠 있는 버튼 자리라 아직 보이지 않는 것으로 친다.
+    const observer = new IntersectionObserver(([entry]) => {
+      setPublishInView(entry.isIntersecting || entry.boundingClientRect.top < 0);
+    }, { rootMargin: "0px 0px -96px 0px" });
+    observer.observe(heading);
+    return () => observer.disconnect();
+  }, [wide, view]);
+
+  const goToPublish = () => {
+    const heading = document.getElementById("publish-title");
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: "start" });
+  };
 
   const openPreview = () => {
     if (view === "preview") window.scrollTo(0, 0);
@@ -278,14 +301,18 @@ export function Editor({ initial, isAnonymous }: Props) {
   // 사진은 한 장씩 차례로 올린다(휴대폰 데이터·메모리 부담을 줄임).
   const startUpload = useCallback(
     (id: string, file: File) => {
+      const token = crypto.randomUUID();
+      uploadTokens.current.set(id, token);
+      const isCurrent = () => uploadTokens.current.get(id) === token;
       patchItem(id, { upload: { stage: "uploading", progress: 0, file, failure: null } });
       uploadChain.current = uploadChain.current.then(async () => {
-        if (removedIds.current.has(id)) return; // 기다리는 사이 뺀 사진
+        if (!isCurrent()) return; // 기다리는 사이 빼거나 바꾼 사진
         const result = await uploadPhoto(giftId, file, {
           otherBytes: sessionBytes(fieldsRef.current.photos, id),
-          onStage: (stage) => patchUpload(id, { stage }),
-          onProgress: (progress) => patchUpload(id, { progress }),
+          onStage: (stage) => { if (isCurrent()) patchUpload(id, { stage }); },
+          onProgress: (progress) => { if (isCurrent()) patchUpload(id, { progress }); },
         });
+        if (!isCurrent()) return;
         if (result.ok) {
           patchItem(id, { assetId: result.assetId, width: result.width, height: result.height, bytes: file.size, upload: null, missing: false });
         } else if ("failure" in result) {
@@ -348,9 +375,32 @@ export function Editor({ initial, isAnonymous }: Props) {
   };
 
   const removePhoto = (id: string) => {
-    removedIds.current.add(id);
+    const index = fieldsRef.current.photos.findIndex((p) => p.id === id);
+    const item = fieldsRef.current.photos[index];
+    if (!item) return;
+    uploadTokens.current.delete(id);
     setFields((f) => ({ ...f, photos: f.photos.filter((p) => p.id !== id) }));
+    const toastId = toast("사진을 뺐어요.", "ok", { label: "되돌리기", onClick: () => undoRemove(item, index) });
+    if (toastId !== null) undoToasts.current.push(toastId);
   };
+
+  const undoRemove = (item: PhotoItem, index: number) => {
+    if (!restorePhoto(fieldsRef.current.photos, item, index)) {
+      toast("사진 수나 용량이 가득 차서 되돌리지 못했어요.", "bad");
+      return;
+    }
+    setFields((f) => ({ ...f, photos: restorePhoto(f.photos, item, index) ?? f.photos }));
+    // 올리던 중에 뺐다면 처음부터 다시 올린다.
+    if (item.upload?.file && item.upload.stage !== "failed") startUpload(item.id, item.upload.file);
+    requestAnimationFrame(() => document.getElementById(`remove-photo-${item.id}`)?.focus());
+  };
+
+  // 작성 화면을 나가거나 서버 버전을 불러오면 되돌릴 대상이 없으므로 알림을 닫는다.
+  const clearUndo = () => {
+    undoToasts.current.forEach((id) => toastStore.dismiss(id));
+    undoToasts.current = [];
+  };
+  useEffect(() => clearUndo, []);
 
   const loadServerVersion = async () => {
     setReloadMessage(null);
@@ -361,6 +411,8 @@ export function Editor({ initial, isAnonymous }: Props) {
     }
     const next = fieldsFromDraft(result.draft.document, result.draft.assets);
     lastDocJson.current = JSON.stringify(draftFromFields(next));
+    clearUndo();
+    uploadTokens.current.clear();
     controller.reset(result.draft.revision);
     setFields(next);
     setCopyText(null);
@@ -482,11 +534,7 @@ export function Editor({ initial, isAnonymous }: Props) {
           onRetry={() => controller.retry()}
         />
         {wide && (
-          <button type="button" className={`${styles.smallButton} ${styles.publishShortcut}`} onClick={() => {
-            const heading = document.getElementById("publish-title");
-            heading?.focus({ preventScroll: true });
-            heading?.scrollIntoView({ block: "start" });
-          }}>
+          <button type="button" className={`${styles.smallButton} ${styles.publishShortcut}`} onClick={goToPublish}>
             발행 전 확인
           </button>
         )}
@@ -582,7 +630,7 @@ export function Editor({ initial, isAnonymous }: Props) {
 
           {!wide && (
             // 맨 아래 대신 화면 아래에 떠 있는 버튼. 살짝 내려 쓰기 시작하면 나타난다.
-            <div className={showFloating ? `${styles.floatingAction} ${styles.floatingVisible}` : styles.floatingAction}>
+            <div data-floating={showFloating} className={showFloating ? `${styles.floatingAction} ${styles.floatingVisible}` : styles.floatingAction}>
               <button type="button" className={styles.primaryButton} onClick={previewForPublish}>
                 선물 미리보기
               </button>
@@ -591,10 +639,12 @@ export function Editor({ initial, isAnonymous }: Props) {
         </form>
       )}
       {(wide || view === "preview") && (
-        <section ref={previewRef} className={styles.previewArea} aria-label="받는 화면 미리보기">
+        <section ref={previewRef} className={wide ? styles.previewArea : `${styles.previewArea} ${styles.previewDocked}`} aria-label="받는 화면 미리보기">
           <WrapPicker value={fields.wrap} onChange={(wrap) => setFields((f) => ({ ...f, wrap }))} />
           <div className={styles.previewGift}>
-            <GiftRenderer key={rendererKey} gift={previewGift} mode="preview" />
+            <GiftRenderer key={rendererKey} gift={previewGift} mode="preview" embedded={wide}
+              // 휴대폰은 받는 화면처럼 넘긴다. 발행 영역을 보는 동안은 화면이 밀리지 않게 멈춘다. PC는 작성 중이라 넘기지 않는다.
+              playback={wide ? "still" : publishInView ? "paused" : "auto"} />
           </div>
           <PublishPanel
             giftId={giftId}
@@ -614,6 +664,13 @@ export function Editor({ initial, isAnonymous }: Props) {
             <button type="button" className={styles.secondaryButton} onClick={() => setView("edit")}>
               작성으로 돌아가기
             </button>
+          )}
+          {!wide && (
+            <div data-floating={!publishInView} className={publishInView ? styles.floatingAction : `${styles.floatingAction} ${styles.floatingVisible}`}>
+              <button type="button" className={styles.primaryButton} onClick={goToPublish}>
+                발행 전 확인
+              </button>
+            </div>
           )}
         </section>
       )}

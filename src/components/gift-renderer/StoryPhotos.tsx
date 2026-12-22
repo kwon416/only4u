@@ -33,17 +33,19 @@ export function usePageHidden(): boolean {
  * 위쪽 진행 막대. 지금 막대는 STORY_PHOTO_MS 동안 차오르고, 다 차면 onComplete를 부른다.
  * playing이 false면 그 자리에서 멈춘다(타이머 대신 막대 애니메이션 하나로 시간을 센다).
  */
-export function StoryProgress({ total, current, playing, onComplete }: {
+export function StoryProgress({ total, current, playing, still, onComplete }: {
   total: number;
   current: number;
   playing: boolean;
+  /** 자동 넘김이 없는 화면. 지금 막대를 가득 채워 둔다. */
+  still: boolean;
   onComplete: () => void;
 }) {
   return (
     <span className={styles.bars} aria-hidden="true">
       {Array.from({ length: total }, (_, i) => (
         <i key={i === current ? `current-${current}` : i}
-          className={i < current ? styles.done : i === current ? styles.current : undefined}
+          className={i < current ? styles.done : i === current ? (still ? `${styles.current} ${styles.still}` : styles.current) : undefined}
           style={i === current ? { "--story-ms": `${STORY_PHOTO_MS}ms`, "--story-state": playing ? "running" : "paused" } as React.CSSProperties : undefined}
           onAnimationEnd={i === current && playing ? onComplete : undefined} />
       ))}
