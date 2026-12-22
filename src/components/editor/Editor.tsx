@@ -91,6 +91,7 @@ export function Editor({ initial, isAnonymous }: Props) {
   const [rendererKey, setRendererKey] = useState(0);
   const [publishing, setPublishing] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
+  const [confirmedExpiresAt, setConfirmedExpiresAt] = useState<string | null>(null);
   const router = useRouter();
   // 같은 revision의 발행 재시도(응답 유실 등)는 같은 키로 보내 중복 발행을 막는다.
   const publishKey = useRef<{ key: string; revision: number } | null>(null);
@@ -439,6 +440,7 @@ export function Editor({ initial, isAnonymous }: Props) {
     }
     const result = await publishGift(giftId, revision, publishKey.current.key);
     if (result.ok) {
+      setConfirmedExpiresAt(result.expiresAt);
       // 공유 화면으로 이동하는 동안 버튼은 계속 막아 둔다.
       router.push(`/share/${giftId}?published=${initial.firstPublishedAt ? "updated" : "1"}`);
       return;
@@ -598,6 +600,7 @@ export function Editor({ initial, isAnonymous }: Props) {
             giftId={giftId}
             isAnonymous={isAnonymous}
             expiresAt={initial.firstPublishedAt ? initial.expiresAt : null}
+            confirmedExpiresAt={confirmedExpiresAt}
             blockers={publishBlockers}
             onResolve={focusInput}
             upToDate={initial.publishedRevision === saveState.revision && saveState.status === "saved"}

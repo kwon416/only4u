@@ -30,18 +30,27 @@ async function removeOriginal(ownerId: string, assetId: string, originalPath: st
 async function finish(
   ownerId: string,
   assetId: string,
-  result: { display: string; width: number; height: number; bytes: number } | { failure: PhotoFailureCode },
+  result: { display: string; width: number; height: number; bytes: number; originalBytes: number } | { failure: PhotoFailureCode },
 ): Promise<DbError | null> {
-  const ok = "display" in result;
-  const { error } = await createAdminClient().rpc("finish_asset_processing", {
-    p_owner: ownerId,
-    p_asset_id: assetId,
-    p_display_path: ok ? result.display : null,
-    p_width: ok ? result.width : null,
-    p_height: ok ? result.height : null,
-    p_display_bytes: ok ? result.bytes : null,
-    p_failure_code: ok ? null : result.failure,
-  });
+  const db = createAdminClient();
+  const asset = { p_owner: ownerId, p_asset_id: assetId };
+  const { error } = "display" in result
+    ? await db.rpc("finish_measured_asset", {
+        ...asset,
+        p_display_path: result.display,
+        p_width: result.width,
+        p_height: result.height,
+        p_display_bytes: result.bytes,
+        p_original_bytes: result.originalBytes,
+      })
+    : await db.rpc("finish_asset_processing", {
+        ...asset,
+        p_display_path: null,
+        p_width: null,
+        p_height: null,
+        p_display_bytes: null,
+        p_failure_code: result.failure,
+      });
   return error;
 }
 
@@ -99,6 +108,7 @@ export async function processUploadedAsset(ownerId: string, assetId: string): Pr
     width: processed.width,
     height: processed.height,
     bytes: processed.data.length,
+    originalBytes: input.byteLength,
   });
   if (error) {
     // 기록하지 못한 표시용 파일은 남기지 않는다(그 사이 선물이 삭제된 경우 포함).

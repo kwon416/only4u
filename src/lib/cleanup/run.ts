@@ -35,8 +35,10 @@ export type CleanupReport = {
   unusedAssets: number;
   /** 삭제 대기열에서 이번에 지운 파일 경로 수 */
   unusedAssetFilesDeleted: number;
-  /** 파일 삭제가 실패해 대기열에 남은 경로 수(다음 실행이 다시 지운다) */
+  /** 이번 파일 삭제가 실패해 대기열에 남은 경로 수 */
   unusedAssetFilesFailed: number;
+  /** 자동 재시도 상한에 도달해 대기열에 남은 경로 수(null이면 집계하지 못함) */
+  unusedAssetFilesExhausted: number | null;
   leftoverOriginals: number;
   expiredClaims: number;
   anonymousUsers: number;
@@ -54,6 +56,7 @@ export async function runCleanup(ports: CleanupPorts, options: CleanupOptions): 
     unusedAssets: 0,
     unusedAssetFilesDeleted: 0,
     unusedAssetFilesFailed: 0,
+    unusedAssetFilesExhausted: null,
     leftoverOriginals: 0,
     expiredClaims: 0,
     anonymousUsers: 0,
@@ -110,7 +113,7 @@ export async function runCleanup(ports: CleanupPorts, options: CleanupOptions): 
     }
   }
 
-  // 3-2) 파일 삭제 대기열: 파일을 지운 뒤에만 경로를 대기열에서 뺀다. 실패하면 경로가 남아 다음 실행이 다시 지운다.
+  // 3-2) 파일 삭제 대기열: 파일을 지운 뒤에만 경로를 대기열에서 뺀다. 상한까지 자동 재시도한다.
   //      사진 한 장이 경로 2개(원본·표시용)를 남기므로 한 묶음으로는 쌓이는 속도를 못 따라간다.
   //      시간이 남고 묶음이 가득 차 있으면 계속 비운다(실패하면 멈춘다).
   for (let round = 0; round < STORAGE_DELETE_ROUNDS && timeLeft(); round++) {
@@ -135,6 +138,11 @@ export async function runCleanup(ports: CleanupPorts, options: CleanupOptions): 
     }
     report.unusedAssetFilesDeleted += typeof acked.data === "number" ? acked.data : 0;
     if (queued.length < options.batch) break;
+  }
+  if (timeLeft()) {
+    const { data, error } = await ports.rpc("count_exhausted_storage_deletes");
+    if (error) fail("exhausted_storage_deletes", error);
+    else report.unusedAssetFilesExhausted = typeof data === "number" ? data : null;
   }
 
   // 4) 변환 뒤 남은 원본
