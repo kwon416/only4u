@@ -1,5 +1,5 @@
 // 편집기 화면 상태 ↔ 초안 문서 변환. React와 분리해 단위 테스트한다.
-import { LIMITS } from "../../lib/draft/limits.ts";
+import { LIMITS, PHOTO_FILE } from "../../lib/draft/limits.ts";
 import { RENDERER_VERSION, SCHEMA_VERSION, type GiftDraft } from "../../lib/draft/types.ts";
 import type { WrapId } from "../../lib/draft/wrap.ts";
 import type { PhotoFailure } from "../../lib/upload/messages.ts";
@@ -101,6 +101,15 @@ export function movePhoto(photos: PhotoItem[], index: number, delta: -1 | 1): Ph
   if (index < 0 || index >= photos.length || target < 0 || target >= photos.length) return photos;
   const next = photos.slice();
   [next[index], next[target]] = [next[target], next[index]];
+  return next;
+}
+
+/** 뺀 사진을 원래 자리에 되돌린다. 이미 있거나 장수·합계 제한을 넘으면 null */
+export function restorePhoto(photos: PhotoItem[], item: PhotoItem, index: number): PhotoItem[] | null {
+  if (photos.some((p) => p.id === item.id) || remainingPhotoSlots(photos) === 0) return null;
+  if (sessionBytes(photos) + item.bytes > PHOTO_FILE.maxBytesTotal) return null;
+  const next = photos.slice();
+  next.splice(Math.min(index, next.length), 0, item);
   return next;
 }
 

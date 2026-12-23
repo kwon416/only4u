@@ -14,6 +14,11 @@ export function Toaster() {
       {toasts.map((t) => (
         <p key={t.id} className={t.tone === "bad" ? `${styles.toast} ${styles.bad}` : styles.toast}>
           {t.message}
+          {t.action && (
+            <button type="button" className={styles.action} onClick={() => { toastStore.dismiss(t.id); t.action?.onClick(); }}>
+              {t.action.label}
+            </button>
+          )}
         </p>
       ))}
     </div>

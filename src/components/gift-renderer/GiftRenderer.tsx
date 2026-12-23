@@ -8,7 +8,6 @@ import { canAutoAdvance } from "./story";
 import { StoryProgress, StoryTapZone, usePageHidden, useReducedMotion } from "./StoryPhotos";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { SnowToggle } from "@/components/winter/SnowToggle";
 import { WrapBackdrop, WrapGround } from "./wraps/WrapScene";
 import { Ending } from "./endings/Ending";
 import { wrapOrDefault } from "../../lib/draft/wrap";
@@ -113,6 +112,8 @@ const coverOnly: Scene[] = [{ kind: "cover", key: "cover" }];
 /** 같은 선물의 편집 미리보기와 수신 화면에서 사용한다. 다른 선물로 바꿀 때는 상위에서 key를 바꾼다. */
 export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const { mode, reportHref } = props;
+  const playback = "playback" in props ? props.playback ?? "auto" : "auto";
+  const embedded = "embedded" in props && !!props.embedded;
   const [opening, setOpening] = useState<OpeningState>({ status: "idle" });
   const openingRef = useRef<OpeningState>(opening);
   const mounted = useRef(false);
@@ -144,7 +145,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const [holding, setHolding] = useState(false);
   const [direction, setDirection] = useState<1 | -1>(1);
   const storyPlaying = canAutoAdvance({
-    mode, sceneKind: scene.kind, reducedMotion: reducedMotionSetting, hidden: pageHidden,
+    playback, sceneKind: scene.kind, reducedMotion: reducedMotionSetting, hidden: pageHidden,
     holding, photoReady: readyPhotoKey === scene.key,
   });
 
@@ -171,8 +172,9 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
         const page = getComputedStyle(outer.parentElement);
         reserved = (parseFloat(page.paddingTop) || 0) + (parseFloat(page.paddingBottom) || 0) + 1;
       } else {
-        const scrollMargin = parseFloat(getComputedStyle(paper).scrollMarginBlockStart) || 0;
-        reserved = Math.max(16, scrollMargin) + 8;
+        const margins = getComputedStyle(paper);
+        // 위 고정 막대와 아래 떠 있는 버튼 자리를 뺀다.
+        reserved = Math.max(16, parseFloat(margins.scrollMarginBlockStart) || 0) + 8 + (parseFloat(margins.scrollMarginBlockEnd) || 0);
       }
       const remaining = viewportHeight - reserved - Math.ceil(chromeHeight);
       paper.style.setProperty("--photo-space", `${Math.max(0, remaining)}px`);
@@ -299,7 +301,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const failure = opening.status === "failed" ? opening : null;
 
   return (
-    <section className={styles.renderer} data-wrap={wrap} aria-labelledby={titleId} onKeyDown={mode === "preview" ? onStoryKey : undefined}>
+    <section className={styles.renderer} data-wrap={wrap} data-embedded={embedded || undefined} aria-labelledby={titleId} onKeyDown={mode === "preview" ? onStoryKey : undefined}>
       <div ref={scene.kind === "photo" ? photoPaperRef : undefined} className={scene.kind === "photo" ? `${styles.paper} ${styles.photoPaper}` : scene.kind === "cover" ? `${styles.paper} ${styles.nightPaper}` : scene.kind === "letter" ? `${styles.paper} ${styles.letterPaper}` : styles.paper}>
         {scene.kind === "cover" && <WrapBackdrop wrap={wrap} variant="cover" />}
         <div ref={lightsRef} className={styles.lights} aria-hidden="true" />
@@ -311,7 +313,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
             ? <Link className={styles.brand} href="/" prefetch={false}>only4u</Link>
             : <span className={styles.brand}>only4u</span>}
           {scene.kind === "photo" && (
-            <StoryProgress total={photoCount} current={scene.index} playing={storyPlaying}
+            <StoryProgress total={photoCount} current={scene.index} playing={storyPlaying} still={playback === "still"}
               onComplete={() => goTo(scenes[currentIndex + 1], { auto: true })} />
           )}
           {scene.kind !== "cover" && scene.kind !== "photo" && (
@@ -331,14 +333,12 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
             <div className={styles.coverActions}>
               {failure && <p className={styles.openError} ref={openAlert} tabIndex={-1} role="alert">{failure.message}</p>}
               <div className={styles.coverButtons}>
-                <span />
                 {(!failure || failure.retryable) ? (
                   <button ref={openButton} type="button" className={styles.primaryButton}
                     onClick={openGift} disabled={isOpening} aria-busy={isOpening}>
                     {isOpening ? "여는 중…" : failure ? "다시 시도" : "카드 열기"}
                   </button>
-                ) : <span />}
-                <SnowToggle />
+                ) : null}
               </div>
             </div>
           </>}

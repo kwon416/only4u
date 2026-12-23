@@ -42,27 +42,6 @@
   color: var(--color-night-ink);
 }
 
-/* 눈 끄기·켜기 원형 버튼 */
-.toggle {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 44px;
-  block-size: 44px;
-  padding: 0;
-  border: var(--rule-hair) solid var(--color-snow-2);
-  border-radius: 50%;
-  background: var(--color-paper-2);
-  color: var(--color-ink-2);
-  box-shadow: 0 6px 16px -10px var(--color-night);
-  cursor: pointer;
-  transition: transform var(--dur-micro) var(--ease-out);
-  -webkit-tap-highlight-color: transparent;
-}
-@media (hover: hover) { .toggle:hover { transform: translateY(-1px); } }
-.toggle:active { transform: scale(.94); }
-.toggle:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
-.toggle[aria-pressed="false"] { color: var(--color-muted-2); }
-
 /* 앱 화면 머리띠와 종이 시트 */
 .band {
   position: relative;
@@ -133,11 +112,9 @@
 @media (prefers-reduced-motion: reduce) {
   .twinkle { animation: none; }
   .burst { display: none; }
-  .toggle { transition: none; }
 }
 @media (forced-colors: active) {
   .sky, .land, .band, .burst { display: none; }
   .sheet { margin-block-start: 0; }
-  .toggle { border: 2px solid ButtonText; }
   .bandLogo { position: static; }
 }

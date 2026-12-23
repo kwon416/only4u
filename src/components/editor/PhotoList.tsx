@@ -26,6 +26,11 @@ function focusHandle(id: string) {
   requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(`[data-handle="${id}"]`)?.focus());
 }
 
+/** 사진을 빼면 누른 버튼이 사라지므로, 같은 자리에 온 사진(없으면 앞 사진)의 빼기 버튼으로 포커스를 옮긴다. */
+function focusAfterRemove(nextId: string | undefined) {
+  requestAnimationFrame(() => document.getElementById(nextId ? `remove-photo-${nextId}` : "add-photos")?.focus());
+}
+
 /** from에서 to로 한 칸씩 옮긴다(Editor의 한 칸 이동을 그대로 쓴다). */
 function reorder(onMove: Props["onMove"], from: number, to: number) {
   const step = to > from ? 1 : -1;
@@ -87,11 +92,7 @@ function PhotoRow(props: RowProps) {
           {localFile ? <LocalThumbnail file={localFile} label={imageLabel} /> : item.assetId && !item.missing ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={ownerThumbnailUrl(item.assetId)} alt={imageLabel} width={item.width ?? undefined} height={item.height ?? undefined} draggable={false} />
-          ) : (
-            <svg className={styles.thumbEmpty} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4 9h16v11H4zM3 6h18v3H3zM12 6v14M12 6H8.5A2 2 0 1 1 10 2.7L12 6Zm0 0h3.5A2 2 0 1 0 14 2.7L12 6Z" />
-            </svg>
-          )}
+          ) : null}
         </button>
         <div className={styles.photoCaption}>
           {item.assetId ? <TextField
@@ -278,6 +279,10 @@ export function PhotoList(props: Props) {
               onHandleDown={onHandleDown}
               onHandleKey={onHandleKey}
               {...props}
+              onRemove={(id) => {
+                props.onRemove(id);
+                focusAfterRemove((photos[index + 1] ?? photos[index - 1])?.id);
+              }}
             />
           ))}
         </ol>
@@ -292,7 +297,7 @@ export function PhotoList(props: Props) {
         data-invalid={!!props.missingError || undefined}
         onClick={() => addRef.current?.click()}
       >
-        {slots > 0 ? <><span aria-hidden="true">＋</span> 사진 추가</> : `사진은 ${LIMITS.photos.max}장까지 넣을 수 있어요`}
+        {slots > 0 ? "사진 추가" : `사진은 ${LIMITS.photos.max}장까지 넣을 수 있어요`}
       </button>
       <input
         ref={addRef}

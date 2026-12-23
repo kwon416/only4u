@@ -145,7 +145,7 @@ export function PublishPanel({ giftId, isAnonymous, expiresAt, confirmedExpiresA
       <button type="button" className={styles.primaryButton} disabled={!canPublish} aria-disabled={!canPublish} onClick={onPublish}>
         {publishing ? "발행하는 중…" : republish ? "수정 내용 반영하기" : "발행하고 링크 받기"}
       </button>
-      {republish && (
+      {republish && !(upToDate && blockers.length === 0) && (
         <p className={styles.help}>
           <Link href={`/share/${giftId}`} onNavigate={onNavigateShare}>지금 보낸 링크 다시 보기</Link>
         </p>
