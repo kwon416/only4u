@@ -101,19 +101,21 @@ a.brand { display: inline-flex; align-items: center; min-height: 44px; }
 .cover .title { max-width: min(17ch, 100%); font-size: var(--text-display); }
 .dedication { display: block; font-size: 1.125em; }
 .sender { margin: 0 0 var(--space-md); }
-.giftBox { width: 6.5rem; height: 6.5rem; margin-block: var(--space-sm) var(--space-2xs); animation: bob 3.6s var(--ease-in-out) infinite; }
-.giftBox svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.boxShadow { fill: var(--color-night); opacity: .5; }
-.boxBody { fill: var(--color-ornament-red); }
-.boxLid { fill: var(--color-berry); }
-.ribbon, .bow { fill: var(--color-gold-2); }
-.lid { transform-box: fill-box; transform-origin: 50% 100%; }
+.envelope { width: 6.5rem; height: 6.5rem; margin-block: var(--space-sm) var(--space-2xs); animation: bob 3.6s var(--ease-in-out) infinite; }
+.envelope svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.envelopeShadow { fill: var(--color-night); opacity: .5; }
+.envelopeBack { fill: var(--color-berry); }
+.envelopeFront { fill: var(--color-ornament-red); }
+.envelopeFold { fill: none; stroke: var(--color-berry); stroke-width: 1.5; stroke-linecap: round; }
+.cardPaper { fill: var(--color-paper-2); stroke: var(--color-gold-2); stroke-width: 1.5; }
+.cardTree { fill: var(--color-ink-2); }
+.cardGold { fill: var(--color-gold); }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @media (max-height: 37rem) {
   .cover { padding-block: var(--space-xs); }
   .cover .title { margin-block: var(--space-xs); }
   .cover .sender { margin-bottom: var(--space-sm); }
-  .giftBox { width: 3.5rem; height: 3.5rem; margin-block: 0; }
+  .envelope { width: 3.5rem; height: 3.5rem; margin-block: 0; }
   .coverActions { padding-block-end: var(--space-sm); }
   .coverLand { min-block-size: 4rem; }
 }

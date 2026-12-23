@@ -33,10 +33,11 @@
 .ground + * { position: relative; }
 .ground svg { position: absolute; inset: 0 0 auto; inline-size: 100%; block-size: calc(100% + 2px); }
 .floor { fill: var(--color-snow); }
-.boxRed { fill: var(--wrap-red); }
-.boxGreen { fill: var(--wrap-pine); }
-.boxGold { fill: var(--color-gold); }
-.boxRibbon { fill: var(--color-paper-2); opacity: .92; }
+.toneRed { fill: var(--wrap-red); }
+.toneGreen { fill: var(--wrap-pine); }
+.toneGold { fill: var(--color-gold); }
+.paperLine { fill: none; stroke: var(--color-paper-2); stroke-width: 2.5; stroke-linejoin: round; opacity: .92; }
+.paperMark { fill: var(--color-paper-2); opacity: .92; }
 .hearthFloor { fill: var(--color-snow); }
 .brick { fill: var(--wrap-brick); }
 .mantel { fill: var(--wrap-wood); }

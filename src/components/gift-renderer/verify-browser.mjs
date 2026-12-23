@@ -46,7 +46,7 @@ async function evaluate(expression) {
 
 const renderer = (index) => `document.querySelectorAll('section[aria-labelledby] > section[aria-labelledby]')[${index}]`;
 async function click(index, label) {
-  // 카드 열기 뒤에는 상자 열림 연출(약 0.4초)이 끝나야 다음 장면 버튼이 생긴다.
+  // 카드 열기 뒤에는 카드가 올라오는 연출(약 0.4초)이 끝나야 다음 장면 버튼이 생긴다.
   const find = `Array.from(${renderer(index)}.querySelectorAll('button')).find(button => button.textContent === ${JSON.stringify(label)})`;
   await until(() => evaluate(`Boolean(${find})`), `버튼: ${label}`);
   await evaluate(`${find}.click()`);
