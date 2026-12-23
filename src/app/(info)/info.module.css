@@ -1,9 +1,4 @@
-/* Hallmark · theme: brand · redesign: restyle · system in design.md, stamp in src/app/globals.css */
-.guide {
-  width: min(100%, 68rem);
-  margin-inline: auto;
-  padding: max(var(--space-lg), env(safe-area-inset-top)) max(var(--space-md), env(safe-area-inset-right)) max(var(--space-xl), env(safe-area-inset-bottom)) max(var(--space-md), env(safe-area-inset-left));
-}
+.guide { padding-block-start: var(--space-md); }
 .guide h1 {
   margin-block: var(--space-sm);
   font-family: var(--font-display);
@@ -11,97 +6,85 @@
   text-wrap: balance;
 }
 
-/* 소개 화면: 서리 바탕 위 밤하늘 카드(히어로), 아래에 샘플과 안내 */
+/* 소개 화면(Figma 01 크리스마스 우체국): 첫 화면은 우편 봉투 한 장, 아래에 샘플과 안내 */
 .homePage {
-  min-height: 100dvh;
-  padding: max(var(--space-sm), env(safe-area-inset-top)) max(var(--space-sm), env(safe-area-inset-right)) max(var(--space-xl), env(safe-area-inset-bottom)) max(var(--space-sm), env(safe-area-inset-left));
-  background: linear-gradient(180deg, var(--color-frost) 0%, var(--color-paper) 70%);
-}
-
-.hero {
   position: relative;
   isolation: isolate;
-  --hero-pad: clamp(var(--space-md), 4vw, var(--space-xl));
-  display: grid;
-  grid-template-rows: auto auto minmax(7rem, 1fr) auto;
-  width: min(100%, 72rem);
-  min-block-size: min(88svh, 46rem);
+  max-inline-size: 33rem;
+  min-block-size: 100dvh;
   margin-inline: auto;
-  padding: var(--space-md) var(--hero-pad) 0;
-  overflow: hidden;
-  border-radius: var(--radius-frame);
-  box-shadow: var(--shadow-frame);
-  color: var(--color-night-ink);
+  padding: max(25px, env(safe-area-inset-top)) max(26px, env(safe-area-inset-right)) max(var(--space-xl), env(safe-area-inset-bottom)) max(26px, env(safe-area-inset-left));
 }
-.heroTop { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm); }
-.wordmark { color: var(--color-night-ink); font-family: var(--font-brand); font-size: var(--text-xl); font-weight: 700; }
-.heroCopy {
-  align-self: start;
-  padding-block: clamp(var(--space-md), 7svh, var(--space-3xl)) var(--space-md);
-  text-align: center;
-  /* 눈·산 위로 글자가 내려와도 읽히도록 밤색 번짐을 깐다 */
-  text-shadow: 0 1px 14px var(--color-night), 0 0 2px var(--color-night);
+.homePage::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  z-index: -1;
+  border: var(--rule-hair) solid color-mix(in srgb, var(--color-rule-2) 45%, transparent);
+  pointer-events: none;
 }
+.hero { color: var(--color-ink-2); }
+.topLink { display: inline-flex; align-items: center; min-block-size: 44px; color: inherit; font-size: 0.75rem; letter-spacing: 0; }
+.heroCopy { padding-block: 26px 12px; text-align: center; }
 .hero h1 {
-  margin-block: var(--space-2xs) var(--space-md);
-  color: var(--color-night-ink);
+  margin: 9px -6px;
   font-family: var(--font-display);
-  font-size: clamp(2.1rem, 8vw, 4.5rem);
-  font-weight: 700;
-  line-height: 1.22;
-  letter-spacing: var(--tracking-display);
-  text-wrap: balance;
+  font-size: clamp(2rem, 10vw, 2.4375rem);
+  font-weight: 600;
+  line-height: 1.257;
+  letter-spacing: -.045em;
   animation: rise var(--dur-reveal) var(--ease-out) both;
 }
-.heroCopy > p:last-child {
-  max-width: 30ch;
-  margin: 0 auto;
-  color: var(--color-night-muted);
-  animation: rise var(--dur-reveal) var(--ease-out) 120ms both;
-}
+.heroCopy > p:last-child { margin: 0; color: var(--color-muted); font-size: 0.8125rem; line-height: 21px; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-
-.heroLand { margin-inline: calc(-1 * var(--hero-pad)); }
-.heroActions {
-  margin-inline: calc(-1 * var(--hero-pad));
-  padding: var(--space-2xs) var(--hero-pad) var(--space-sm);
-  background: var(--color-snow);
-  display: grid;
-  gap: var(--space-sm);
-}
+/* 봉투 그림 안쪽의 얇은 인쇄 프레임은 그림에 들어 있다 */
+.heroArt { border: var(--rule-hair) solid color-mix(in srgb, #a88962 75%, transparent); box-shadow: 0 5px 12px var(--post-shadow); }
+.heroArt img { display: block; inline-size: 100%; block-size: auto; }
+.heroActions { display: grid; gap: 5px; padding-block: 23px 24px; }
 .sampleLink {
   justify-self: center;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-xs);
-  min-height: 44px;
-  font-size: var(--text-sm);
-  color: var(--color-accent);
+  gap: 6px;
+  min-block-size: 44px;
+  padding-inline: 12px;
+  color: var(--color-ink-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
 }
-.sample h2 { scroll-margin-block-start: var(--space-md); }
-.topLink:focus-visible { outline-color: var(--color-gold-2); }
+.sampleLink span { text-decoration: underline; text-underline-offset: .22em; }
+.postmark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding-block-start: 8px;
+  border-block-start: var(--rule-hair) solid var(--color-rule-2);
+  color: var(--color-muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: .09em;
+}
+.postmark svg { color: var(--color-accent); }
+.sample h2 { scroll-margin-block-start: var(--space-md); text-align: center; }
+/* 샘플은 한 화면에 카드 전체가 들어오게 */
+.sample { --card-h: clamp(32rem, calc(100svh - 5rem), 46rem); }
 .cta { composes: primary tall wide from "../../components/ui/button.module.css"; }
-.ctaWrap { justify-self: center; display: grid; justify-items: center; gap: var(--space-2xs); inline-size: min(100%, 16rem); }
+.ctaWrap { display: grid; justify-items: center; gap: var(--space-2xs); }
 .ctaError { margin: 0; color: var(--color-error); font-size: var(--text-sm); text-align: center; }
-.topLink { color: var(--color-night-ink); font-size: var(--text-sm); }
 
-.home {
-  display: grid;
-  gap: var(--space-xl);
-  align-items: start;
-  width: min(100%, 68rem);
-  margin-inline: auto;
-  padding: var(--space-xl) max(var(--space-2xs), env(safe-area-inset-right)) 0 max(var(--space-2xs), env(safe-area-inset-left));
-}
+.home { display: grid; gap: var(--space-xl); padding-block-start: var(--space-2xl); }
 .info { display: grid; gap: var(--space-md); }
-.sample > p { margin-block: var(--space-xs) var(--space-lg); }
+.sample > h2 { margin-block-end: var(--space-md); }
 .retention {
   padding: var(--space-lg);
   background: var(--color-paper-2);
   border: var(--rule-hair) solid var(--color-rule-2);
   border-radius: var(--radius-card);
 }
-.retention h2, .sample > h2 { margin-block: 0; color: var(--color-ink-2); font-family: var(--font-display); font-size: var(--text-section); }
+.retention h2, .sample > h2 { margin-block-start: 0; color: var(--color-ink-2); font-family: var(--font-display); font-size: var(--text-section); }
 .retention p { margin-block: var(--space-xs) 0; }
 .steps { margin-block: var(--space-xs) 0; padding-inline-start: var(--space-lg); }
 .steps li + li { margin-block-start: var(--space-xs); }
@@ -109,7 +92,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2xs) var(--space-lg);
-  color: var(--color-accent);
+  justify-content: center;
 }
 .footer a, .back {
   display: inline-flex;
@@ -118,8 +101,7 @@
   min-height: 44px;
   text-underline-offset: 0.22em;
 }
-.guide { max-width: 44rem; }
-.guide h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.guide h1 { font-size: 2.125rem; letter-spacing: -.035em; }
 .guide section {
   margin-block: var(--space-lg);
   padding-block-start: var(--space-md);
@@ -131,15 +113,6 @@
 .guide li + li { margin-block-start: var(--space-xs); }
 .contact { color: var(--color-accent); }
 
-@media (min-width: 50rem) {
-  .home { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
-  .info { padding-block-start: var(--space-2xl); }
-  .footer { grid-column: 1 / -1; }
-}
-@media (max-height: 30rem) {
-  .hero { min-block-size: 0; grid-template-rows: auto auto minmax(5rem, auto) auto; }
-  .heroCopy { padding-block-start: 0; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .hero h1, .heroCopy > p:last-child { animation: none; }
+  .hero h1 { animation: none; }
 }

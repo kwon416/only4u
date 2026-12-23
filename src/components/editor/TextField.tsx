@@ -21,11 +21,13 @@ type Props = {
   sectionLabel?: boolean;
   /** 비어 있는 필수 칸 등: 테두리를 강조하고 아래에 안내를 보여 준다. */
   error?: string | null;
+  /** 편지지 위의 칸. name: 손글씨 별명 한 줄, letter: 줄이 그어진 본문(라벨은 화면 읽기 프로그램에만). */
+  variant?: "name" | "letter";
 };
 
 // 글자 수는 사용자 인지 문자 기준. 한글 조합 중 입력이 잘리지 않도록 maxLength로 자르지 않고,
 // 넘으면 안내만 한다(발행 때 서버가 다시 검사한다).
-export function TextField({ id: fieldId, label, value, onChange, max, required, multiline, rows = 4, placeholder, help, compact, sectionLabel, error }: Props) {
+export function TextField({ id: fieldId, label, value, onChange, max, required, multiline, rows = 4, placeholder, help, compact, sectionLabel, error, variant }: Props) {
   const generatedId = useId();
   const id = fieldId ?? generatedId;
   const count = graphemeLength(value);
@@ -34,11 +36,11 @@ export function TextField({ id: fieldId, label, value, onChange, max, required, 
   const invalid = over || !!error || undefined;
 
   return (
-    <div className={compact ? styles.compactField : styles.field}>
+    <div className={[compact ? styles.compactField : styles.field, variant === "name" && styles.nameField, variant === "letter" && styles.letterField].filter(Boolean).join(" ")}>
       <div className={compact ? styles.compactLabelRow : styles.labelRow}>
-        <label htmlFor={id} className={compact ? styles.srOnly : sectionLabel ? styles.sectionTitle : styles.label}>
+        <label htmlFor={id} className={compact || variant === "letter" ? styles.srOnly : sectionLabel ? styles.sectionTitle : styles.label}>
           {label}
-          {required ? <span className={styles.required}> (필수)</span> : <span className={styles.optional}> (선택)</span>}
+          {required ? <span className={variant ? styles.srOnly : styles.required}> (필수)</span> : <span className={styles.optional}> (선택)</span>}
         </label>
         <span id={`${id}-count`} className={over ? styles.countOver : styles.count} hidden={compact && count === 0}>
           <span className={styles.srOnly}>글자 수 </span>

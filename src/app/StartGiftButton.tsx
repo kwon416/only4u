@@ -4,6 +4,7 @@ import { useState } from "react";
 import { loadSupabase, useWarmSupabase } from "@/lib/supabase/lazy-client";
 import { createGiftAndOpen, openFromIntro } from "./actions/create-gift";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
+import { MailIcon } from "@/components/post/icons";
 import styles from "./(info)/info.module.css";
 
 // 로그인 선택 없이 바로 작성 화면으로 간다. 세션이 없으면 이 순간 익명 세션을 만든다.
@@ -48,6 +49,7 @@ export function StartGiftButton() {
   return (
     <div className={styles.ctaWrap}>
       <button type="button" className={styles.cta} disabled={busy} onClick={start}>
+        <MailIcon />
         {busy ? "준비하는 중…" : "카드 만들기"}
       </button>
       {message && (

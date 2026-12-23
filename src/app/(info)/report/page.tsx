@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import styles from "../info.module.css";
-import { WinterPage } from "@/components/winter/WinterBand";
+import { PostPage } from "@/components/post/PostPage";
 
 export const metadata: Metadata = { title: "신고·노출 중지 요청 | only4u" };
 
 export default function ReportPage() {
   return (
-    <WinterPage>
+    <PostPage label="우체국 안내">
       <main className={styles.guide}>
         <h1>신고·노출 중지 요청</h1>
         <p>동의 없이 올라온 사진이나 개인정보 등 내려야 할 카드가 있다면 운영자에게 노출 중지를 요청할 수 있어요.</p>
@@ -30,6 +30,6 @@ export default function ReportPage() {
         </section>
         <footer className={styles.footer}><Link href="/privacy">개인정보 안내</Link></footer>
       </main>
-    </WinterPage>
+    </PostPage>
   );
 }

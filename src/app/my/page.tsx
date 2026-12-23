@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { MyGiftList, type MyGift } from "./MyGiftList";
 import { myPageEntry } from "./auto-create";
 import styles from "./my.module.css";
-import { WinterPage } from "@/components/winter/WinterBand";
+import { PostPage } from "@/components/post/PostPage";
 
 export const metadata: Metadata = { title: "내 카드 · only4u", robots: { index: false } };
 
@@ -48,7 +48,7 @@ export default async function MyGiftsPage({ searchParams }: PageProps<"/my">) {
   }));
 
   return (
-    <WinterPage>
+    <PostPage label="발신 우편">
       <main className={styles.main}>
         <h1 className={styles.title}>내 카드</h1>
 
@@ -68,6 +68,6 @@ export default async function MyGiftsPage({ searchParams }: PageProps<"/my">) {
           <Link href="/start">계정 · 로그인 상태</Link>
         </p>
       </main>
-    </WinterPage>
+    </PostPage>
   );
 }

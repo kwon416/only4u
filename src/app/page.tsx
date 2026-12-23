@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { GiftRenderer } from "@/components/gift-renderer/GiftRenderer";
 import type { RenderGift } from "@/components/gift-renderer/types";
-import { Snowfall } from "@/components/winter/Snowfall";
-import { WinterLand, WinterSky } from "@/components/winter/WinterScene";
+import { ArrowRight, StarMark } from "@/components/post/icons";
+import { PostHeader, PostLabel } from "@/components/post/PostHeader";
 import { HomeTopLink } from "./HomeTopLink";
 import { StartGiftButton } from "./StartGiftButton";
 import styles from "./(info)/info.module.css";
@@ -20,8 +21,8 @@ const sampleGift: RenderGift = {
   recipientName: "종이별",
   senderName: "겨울새",
   photos: [
-    { id: "sample-village", src: "/sample/snowy-window.svg", width: 960, height: 640, caption: "종이로 오려 만든 듯한 눈 내리는 마을" },
-    { id: "sample-tree", src: "/sample/window-tree.svg", width: 720, height: 900, caption: "별과 종이 장식을 매단 창가의 크리스마스트리" },
+    { id: "sample-street", src: "/sample/winter-street.webp", width: 664, height: 548, caption: "함께 걷던 겨울" },
+    { id: "sample-village", src: "/sample/snowy-window.svg", width: 960, height: 640, caption: "눈 내리는 마을" },
   ],
   letter: "창가에 작은 별을 걸어 뒀어. 어두워지면 마을의 불빛과 함께 빛날 거야.\n오늘 네 하루에도 작은 불빛 하나가 켜지길 바라.",
   giftHint: "별이 그려진 종이봉투 안을 열어 봐.",
@@ -32,22 +33,21 @@ export default function Home() {
   return (
     <main className={styles.homePage}>
       <section className={styles.hero} aria-labelledby="hero-heading">
-        <WinterSky />
-        <Snowfall />
-        <div className={styles.heroTop}>
-          <span className={styles.wordmark}>only4u</span>
-          <HomeTopLink className={styles.topLink} />
-        </div>
+        <PostHeader right={<HomeTopLink className={styles.topLink} />} />
         <div className={styles.heroCopy}>
-          <h1 id="hero-heading">크리스마스 카드를<br /> 한 사람에게</h1>
-          <p>사진과 편지를 담아 링크로 보내요.</p>
+          <PostLabel>크리스마스 우체국</PostLabel>
+          <h1 id="hero-heading">한 사람에게,<br /> 크리스마스 우편</h1>
+          <p>오래 간직하고 싶은 이야기를 한 통의 편지에.</p>
         </div>
-        <WinterLand className={styles.heroLand} />
+        <div className={styles.heroArt}>
+          <Image src="/post/sealed-letter.webp" alt="" width={672} height={664} priority unoptimized />
+        </div>
         <div className={styles.heroActions}>
           {/* 로그인 확인은 브라우저에서 한다. 덕분에 이 화면은 정적으로 만들어 바로 전달된다. */}
           <StartGiftButton />
-          <a className={styles.sampleLink} href="#sample-heading">미리보기</a>
+          <a className={styles.sampleLink} href="#sample-heading"><span>미리보기</span><ArrowRight /></a>
         </div>
+        <p className={styles.postmark} aria-hidden="true"><StarMark />12월의 특별 우편 · 제1224호<StarMark /></p>
       </section>
       <div className={styles.home}>
         <section className={styles.sample} aria-labelledby="sample-heading">

@@ -6,7 +6,7 @@ import { detectInAppBrowser, kakaoOpenExternalUrl } from "@/lib/auth/in-app-brow
 import { AnonymousStart, GoogleSignIn, SignOut } from "./StartActions";
 import { SaveWithGoogle } from "@/components/auth/SaveWithGoogle";
 import styles from "./start.module.css";
-import { WinterPage } from "@/components/winter/WinterBand";
+import { PostPage } from "@/components/post/PostPage";
 
 export const metadata: Metadata = { title: "시작하기 · only4u", robots: { index: false } };
 
@@ -19,7 +19,7 @@ export default async function StartPage() {
   const selfUrl = `${proto}://${host}/start`;
 
   return (
-    <WinterPage>
+    <PostPage>
       <main className={styles.main}>
         <h1 className={styles.title}>
           {user ? (user.isAnonymous ? "카드 보관과 관리" : "내 계정") : "카드 만들기"}
@@ -87,6 +87,6 @@ export default async function StartPage() {
         )}
 
       </main>
-    </WinterPage>
+    </PostPage>
   );
 }

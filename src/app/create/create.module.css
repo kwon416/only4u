@@ -1,14 +1,15 @@
-/* Hallmark · theme: brand · redesign: restyle · system in design.md, stamp in src/app/globals.css */
 .main {
   max-width: 480px;
   margin: 0 auto;
-  padding: max(calc(var(--space-md) * 2), env(safe-area-inset-top)) calc(var(--space-md) + var(--space-2xs)) max(var(--space-xl), env(safe-area-inset-bottom));
+  padding-block-start: var(--space-lg);
 }
 
 .title {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: var(--text-2xl);
+  font-size: 2.125rem;
+  letter-spacing: -.035em;
+  line-height: 1.32;
   margin: 0 0 calc(var(--space-md) + var(--space-2xs));
 }
 

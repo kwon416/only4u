@@ -14,7 +14,7 @@
   max-inline-size: min(32rem, 100%);
   margin: 0;
   padding: var(--space-sm) var(--space-md);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: var(--color-night);
   color: var(--color-night-ink);
   font-size: var(--text-sm);
