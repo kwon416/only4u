@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { STORY_PHOTO_MS, swipeAction, tapAction } from "./story";
 import styles from "./StoryPhotos.module.css";
 
@@ -66,7 +66,6 @@ export function StoryTapZone({ onAction, onHoldChange, children, tap = true }: {
 }) {
   const start = useRef<{ x: number; y: number; id: number } | null>(null);
   const holdTimer = useRef<number | undefined>(undefined);
-  const [holding, setHolding] = useState(false);
 
   // 누른 채 다음 장면으로 바뀌어도 멈춤이 남지 않게 한다
   const holdingRef = useRef(false);
@@ -84,7 +83,6 @@ export function StoryTapZone({ onAction, onHoldChange, children, tap = true }: {
     start.current = null;
     if (holdingRef.current) {
       holdingRef.current = false;
-      setHolding(false);
       onHoldChange(false);
     }
   };
@@ -101,7 +99,6 @@ export function StoryTapZone({ onAction, onHoldChange, children, tap = true }: {
         if (tap) {
           holdTimer.current = window.setTimeout(() => {
             holdingRef.current = true;
-            setHolding(true);
             onHoldChange(true);
           }, HOLD_MS);
         }
@@ -131,7 +128,9 @@ export function StoryTapZone({ onAction, onHoldChange, children, tap = true }: {
       }}
       onPointerCancel={(event) => { if (start.current?.id === event.pointerId) reset(); }}
       onLostPointerCapture={(event) => { if (start.current?.id === event.pointerId) reset(); }}
-      onContextMenu={(event) => { if (holding) event.preventDefault(); }}
+      // 길게 누르기는 멈춤이므로 브라우저의 이미지 저장 메뉴를 항상 막는다.
+      // 안드로이드는 pointercancel을 먼저 보내기도 해서 '누르는 중'인지로 판단하면 메뉴가 뜬다.
+      onContextMenu={(event) => { if (tap) event.preventDefault(); }}
       // 마우스로 사진을 끌면 브라우저의 이미지 끌기가 시작돼 밀어 넘기기가 끊긴다
       onDragStart={(event) => event.preventDefault()}
     >
