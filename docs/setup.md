@@ -44,6 +44,7 @@
 4. 정리 작업: `vercel.json`의 cron 두 개가 매일 03:00·15:00 KST에 `/api/cron/cleanup`을 부른다(삭제·만료 후 24시간 안 정리 보장). Settings → Cron Jobs에서 등록을 확인하고, 필요하면 Run으로 한 번 실행해 로그에 개수만 찍히는지 본다.
 5. 운영 주소가 정해지면 Supabase Authentication → URL Configuration의 Site URL·Redirect URLs, Google OAuth의 승인된 JavaScript 원본에 `https://<이름>.vercel.app`를 추가한다(1·2절).
 6. 배포 확인: `node scripts/smoke/run.mjs --base-url https://<이름>.vercel.app`(docs/qa/smoke.md). Secure 수신 쿠키와 og:image 절대 주소까지 확인한다.
+7. 장애 알림: 외부 감시가 `/api/health`와 `/api/health/upkeep`을 확인한다. 등록 방법과 알림을 받았을 때 할 일은 [장애 대응 문서](runbook.md)에 있다.
 
 ## 4. 로컬 실행
 
