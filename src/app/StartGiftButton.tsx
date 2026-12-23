@@ -7,7 +7,7 @@ import { isRedirectError } from "next/dist/client/components/redirect-error";
 import styles from "./(info)/info.module.css";
 
 // 로그인 선택 없이 바로 작성 화면으로 간다. 세션이 없으면 이 순간 익명 세션을 만든다.
-// 이미 세션(구글·익명)이 있으면 유효한 선물이 없을 때만 새로 만들고, 있으면 내 선물로 간다.
+// 이미 세션(구글·익명)이 있으면 유효한 선물이 없을 때만 새로 만들고, 있으면 내 카드로 간다.
 // 로그인 확인을 브라우저에서 해서 소개 화면은 정적으로 둔다.
 export function StartGiftButton() {
   const [busy, setBusy] = useState(false);
@@ -48,7 +48,7 @@ export function StartGiftButton() {
   return (
     <div className={styles.ctaWrap}>
       <button type="button" className={styles.cta} disabled={busy} onClick={start}>
-        {busy ? "준비하는 중…" : "선물 만들기"}
+        {busy ? "준비하는 중…" : "카드 만들기"}
       </button>
       {message && (
         <p className={styles.ctaError} role="alert">

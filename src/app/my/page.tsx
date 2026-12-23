@@ -9,7 +9,7 @@ import { myPageEntry } from "./auto-create";
 import styles from "./my.module.css";
 import { WinterPage } from "@/components/winter/WinterBand";
 
-export const metadata: Metadata = { title: "내 선물 · only4u", robots: { index: false } };
+export const metadata: Metadata = { title: "내 카드 · only4u", robots: { index: false } };
 
 type GiftRow = {
   gift_id: string;
@@ -24,7 +24,7 @@ type GiftRow = {
   published_revision: number | null;
 };
 
-// 내 선물: 작성 중·보낸 선물을 이어 쓰거나 링크를 다시 보거나 삭제한다.
+// 내 카드: 작성 중·보낸 선물을 이어 쓰거나 링크를 다시 보거나 삭제한다.
 export default async function MyGiftsPage({ searchParams }: PageProps<"/my">) {
   const user = await getCurrentUser();
   if (!user) redirect("/start");
@@ -50,14 +50,14 @@ export default async function MyGiftsPage({ searchParams }: PageProps<"/my">) {
   return (
     <WinterPage>
       <main className={styles.main}>
-        <h1 className={styles.title}>내 선물</h1>
+        <h1 className={styles.title}>내 카드</h1>
 
         {saved === "1" && !user.isAnonymous && (
           <ToastOnMount message="구글 계정에 저장했어요." />
         )}
         {saved === "failed" && (
           <p className={styles.notice} role="alert">
-            선물을 구글 계정으로 옮기지 못했어요. 보낸 링크는 그대로 열려요. 고치거나 지워야 하면{" "}
+            카드를 구글 계정으로 옮기지 못했어요. 보낸 링크는 그대로 열려요. 수정·삭제는{" "}
             <Link href="/report">운영 연락처</Link>로 알려 주세요.
           </p>
         )}

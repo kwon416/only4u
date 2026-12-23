@@ -21,7 +21,7 @@ export function finishOpening(result: LoadGiftResult): OpeningState {
 export function openError(): OpeningState {
   return {
     status: "failed",
-    message: "선물을 열지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.",
+    message: "카드를 열지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.",
     retryable: true,
   };
 }

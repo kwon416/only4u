@@ -16,20 +16,21 @@ import styles from "./GiftRenderer.module.css";
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** 표지의 선물 상자. 열기를 누르면 뚜껑이 들리고 리본이 풀린다(동작 줄이기에서는 생략). */
-function GiftBox({ lidRef }: { lidRef: React.Ref<SVGGElement> }) {
+/** 표지의 봉투와 카드. 열기를 누르면 카드가 봉투에서 올라온다(동작 줄이기에서는 생략). */
+function CardEnvelope({ cardRef }: { cardRef: React.Ref<SVGGElement> }) {
   return (
-    <div className={styles.giftBox} aria-hidden="true">
+    <div className={styles.envelope} aria-hidden="true">
       <svg viewBox="0 0 96 96" focusable="false">
-        <ellipse className={styles.boxShadow} cx="48" cy="90" rx="34" ry="4" />
-        <rect className={styles.boxBody} x="16" y="44" width="64" height="44" rx="4" />
-        <rect className={styles.ribbon} x="43" y="44" width="10" height="44" />
-        <g ref={lidRef} className={styles.lid}>
-          <rect className={styles.boxLid} x="10" y="32" width="76" height="14" rx="4" />
-          <rect className={styles.ribbon} x="43" y="32" width="10" height="14" />
-          <path className={styles.bow} d="M48 32 C38 16 22 20 30 30 C33 33 42 32 48 32 Z M48 32 C58 16 74 20 66 30 C63 33 54 32 48 32 Z" />
-          <circle className={styles.ribbon} cx="48" cy="31" r="4" />
+        <ellipse className={styles.envelopeShadow} cx="48" cy="91" rx="36" ry="4" />
+        <path className={styles.envelopeBack} d="M10 48 L44 23 Q48 20 52 23 L86 48 V84 H10 Z" />
+        <g ref={cardRef}>
+          <rect className={styles.cardPaper} x="19" y="10" width="58" height="66" rx="3" />
+          <path className={styles.cardTree} d="M48 23 L57 35 H53 L61 46 H35 L43 35 H39 Z" />
+          <rect className={styles.cardGold} x="46" y="46" width="4" height="5" />
+          <path className={styles.cardGold} d="M48 15 l1.8 3.7 4 .6 -2.9 2.8 .7 4 -3.6 -1.9 -3.6 1.9 .7 -4 -2.9 -2.8 4 -.6 Z" />
         </g>
+        <path className={styles.envelopeFront} d="M10 48 L48 72 L86 48 V84 a4 4 0 0 1 -4 4 H14 a4 4 0 0 1 -4 -4 Z" />
+        <path className={styles.envelopeFold} d="M12 87 L40 67 M84 87 L56 67" />
       </svg>
     </div>
   );
@@ -133,7 +134,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const photoPaperRef = useRef<HTMLDivElement>(null);
   const lightsRef = useRef<HTMLDivElement>(null);
-  const lidRef = useRef<SVGGElement>(null);
+  const cardRef = useRef<SVGGElement>(null);
   const focusRequested = useRef(false);
   const titleId = useId();
   // 사진 스토리: 자동 넘김 상태. 넘김 여부는 story.ts의 canAutoAdvance가 정한다.
@@ -241,35 +242,35 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
       result = openError();
     }
     await opened;
-    // 열지 못해 표지에 남으면 뚜껑을 다시 닫는다.
-    if (result.status !== "opened") lidRef.current?.getAnimations().forEach((animation) => animation.cancel());
+    // 열지 못해 표지에 남으면 카드를 다시 넣는다.
+    if (result.status !== "opened") cardRef.current?.getAnimations().forEach((animation) => animation.cancel());
     if (!mounted.current) return;
     openingRef.current = result;
     setOpening(result);
     if (result.status === "opened") goTo(getScenes(result.gift)[1]);
   }
 
-  /** 뚜껑이 열리는 동안(최대 약 0.4초) 기다린다. 동작 줄이기에서는 바로 끝난다. */
+  /** 카드가 올라오는 동안(최대 약 0.4초) 기다린다. 동작 줄이기에서는 바로 끝난다. */
   async function animateOpening(): Promise<void> {
     if (reducedMotion()) return;
     lightsRef.current?.animate(
       [{ transform: "scale(.94)", opacity: 1 }, { transform: "scale(1)", opacity: .15 }],
       { duration: 300, easing: "ease-out" },
     );
-    const lid = lidRef.current?.animate(
-      [{ transform: "none", opacity: 1 }, { transform: "translateY(-18px) rotate(-14deg)", opacity: 0 }],
+    const card = cardRef.current?.animate(
+      [{ transform: "none" }, { transform: "translateY(-22px)" }],
       { duration: 380, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" },
     );
-    if (!lid) return;
+    if (!card) return;
     // 숨은 탭 등에서 애니메이션이 멈춰도 개봉이 막히지 않게 0.6초까지만 기다린다.
-    await Promise.race([lid.finished.catch(() => undefined), new Promise((resolve) => window.setTimeout(resolve, 600))]);
+    await Promise.race([card.finished.catch(() => undefined), new Promise((resolve) => window.setTimeout(resolve, 600))]);
   }
 
   const recipientName = cover.recipientName || (mode === "preview" ? "받는 사람" : "");
   const senderName = cover.senderName || (mode === "preview" ? "보내는 사람" : "");
   const recipient = <span className={mode === "preview" && !cover.recipientName ? styles.placeholder : undefined}>{recipientName}</span>;
   const sender = <span className={mode === "preview" && !cover.senderName ? styles.placeholder : undefined}>{senderName}</span>;
-  const title = scene.kind === "cover" ? <><span className={styles.dedication}>{recipient}에게</span>크리스마스 선물이 도착했어요</>
+  const title = scene.kind === "cover" ? <><span className={styles.dedication}>{recipient}에게</span>크리스마스 카드가 도착했어요</>
     : scene.kind === "photo" ? `사진 ${scene.index + 1} / ${gift?.photos.length}`
       : scene.kind === "letter" ? <>{sender}의 편지</> : <>메리 크리스마스, {recipient}</>;
   const isLast = scene.kind !== "cover" && currentIndex === scenes.length - 1;
@@ -322,7 +323,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
         <motion.div key={scene.key} className={scene.kind === "cover" ? styles.cover : styles.scene}
           initial={scene.kind === "photo" && !reducedMotionSetting ? { opacity: 0, x: 28 * direction } : false}
           animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25, ease: "easeOut" }}>
-          {scene.kind === "cover" && <GiftBox lidRef={lidRef} />}
+          {scene.kind === "cover" && <CardEnvelope cardRef={cardRef} />}
           <h2 id={titleId} ref={titleRef} tabIndex={-1} className={styles.title}>{title}</h2>
           {scene.kind === "cover" && <>
             <p className={styles.sender}>보내는 사람: {sender}</p>
@@ -334,7 +335,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
                 {(!failure || failure.retryable) ? (
                   <button ref={openButton} type="button" className={styles.primaryButton}
                     onClick={openGift} disabled={isOpening} aria-busy={isOpening}>
-                    {isOpening ? "여는 중…" : failure ? "다시 시도" : "선물 열기"}
+                    {isOpening ? "여는 중…" : failure ? "다시 시도" : "카드 열기"}
                   </button>
                 ) : <span />}
                 <SnowToggle />
@@ -365,9 +366,9 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
           <button type="button" className={styles.secondaryButton} onClick={() => goTo(prevScene)}>이전</button>
           <button type="button" className={styles.secondaryButton} onClick={() => goTo(nextScene)}>다음</button>
         </nav>}
-        {(scene.kind === "letter" || scene.kind === "ending") && <nav className={styles.navigation} aria-label="선물 장면 이동">
+        {(scene.kind === "letter" || scene.kind === "ending") && <nav className={styles.navigation} aria-label="카드 장면 이동">
           <button type="button" className={styles.primaryButton} onClick={() => goTo(nextScene)}>
-            {isLast ? replayLabel : "선물 마저 열기"}
+            {isLast ? replayLabel : "카드 마저 보기"}
           </button>
         </nav>}
         <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{announcement}</p>

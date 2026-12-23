@@ -5,7 +5,7 @@ import { giftFromSnapshot } from "@/lib/view/gift";
 import { createViewSession, VIEW_SESSION_SECONDS, viewCookieName, viewCookiePath } from "@/lib/view/session";
 import { readViewRequest, VIEW_SERVER_ERROR, VIEW_UNAVAILABLE, viewSecret } from "@/lib/view/server";
 
-// “선물 열기”: 지금 공개본의 사진·편지·힌트를 돌려주고, 이 공개본의 사진을 받을 수신 세션 쿠키(최대 1시간)를 만든다.
+// “카드 열기”: 지금 공개본의 사진·편지·힌트를 돌려주고, 이 공개본의 사진을 받을 수신 세션 쿠키(최대 1시간)를 만든다.
 // 재발행돼도 연 시점의 공개본에 고정되며, 교체 후 1시간이 지나거나 삭제·만료·중지되면 DB가 차단한다.
 export async function POST(request: NextRequest) {
   const input = await readViewRequest(request);

@@ -13,7 +13,7 @@ type State =
   | { kind: "unavailable"; token: string }
   | { kind: "error"; token: string; message: string };
 
-const NETWORK_MESSAGE = "선물을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.";
+const NETWORK_MESSAGE = "카드를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.";
 
 async function postView(path: string, token: string): Promise<{ status: number; body: Record<string, unknown> | null } | null> {
   try {
@@ -93,7 +93,7 @@ export function Recipient() {
   if (view.kind === "cover") {
     return (
       <main className={styles.main}>
-        <h1 className={styles.srOnly}>only4u 크리스마스 선물</h1>
+        <h1 className={styles.srOnly}>only4u 크리스마스 카드</h1>
         <GiftRenderer key={view.token} mode="recipient" cover={view.cover} loadGift={loadGift} reportHref="/report" />
       </main>
     );
@@ -105,14 +105,14 @@ export function Recipient() {
         {view.kind === "loading" ? (
           <>
             <span className={styles.dots} aria-hidden="true"><i /><i /><i /></span>
-            <p role="status">선물을 확인하는 중…</p>
+            <p role="status">카드를 확인하는 중…</p>
           </>
         ) : (
           <>
-            <h1 className={styles.title}>{view.kind === "unavailable" ? "이 선물을 열 수 없어요" : "잠시 문제가 생겼어요"}</h1>
+            <h1 className={styles.title}>{view.kind === "unavailable" ? "이 카드를 열 수 없어요" : "잠시 문제가 생겼어요"}</h1>
             <p role="alert">
               {view.kind === "unavailable"
-                ? "링크가 잘못되었거나 보관 기간이 끝났을 수 있어요. 보낸 사람에게 링크를 다시 요청해 주세요."
+                ? "링크가 잘못됐거나 보관 기간이 끝났을 수 있어요. 보낸 사람에게 확인해 주세요."
                 : view.message}
             </p>
             {view.kind === "error" && (

@@ -13,7 +13,7 @@ const TEXT_DELAY_S = 2.4;
 
 type Props = {
   wrap: WrapId;
-  /** 서명 줄("○○의 마음을 담아")에 쓸 보내는 사람 표시. 받침에 따라 바뀌는 조사를 피했다 */
+  /** 서명 줄("○○의 크리스마스 카드")에 쓸 보내는 사람 표시. 받침에 따라 바뀌는 조사를 피했다 */
   sender: React.ReactNode;
   /** 하나 더 전하는 말(빈 문자열이면 표시 없음). 일반 텍스트, 줄바꿈 유지 */
   message: string;
@@ -29,7 +29,7 @@ const BURSTS: Record<WrapId, Burst> = {
       shapes: ["star"], colors: ["#e3be70", "#fffdf7", "#d8af57"], scalar: 1.1 });
     return undefined;
   },
-  // 상자에서 꽃잎이 터져 오른다
+  // 봉투에서 꽃잎이 터져 오른다
   "red-ribbon": (fire) => {
     return window.setTimeout(() => fire({ particleCount: 60, spread: 80, startVelocity: 32, gravity: 0.8, ticks: 220, origin: { x: 0.5, y: 0.62 },
       shapes: ["circle"], colors: ["#b3283a", "#f2a7b3", "#fffdf7", "#e3be70"], scalar: 0.9 }), 900);
@@ -70,7 +70,7 @@ export function Ending({ wrap, sender, message, reducedMotion }: Props) {
         <canvas ref={canvasRef} className={styles.canvas} />
       </div>
       <motion.div className={styles.words} {...reveal}>
-        <p className={styles.signature}>{sender}의 마음을 담아</p>
+        <p className={styles.signature}>{sender}의 크리스마스 카드</p>
         {message && <p className={styles.message}>{message}</p>}
       </motion.div>
     </div>
@@ -100,11 +100,15 @@ function StarArt({ still }: { still: boolean }) {
   );
 }
 
-/** 빨간 리본: 뚜껑이 들리고 상자에서 꽃이 피어난다 */
+/** 빨간 리본: 봉투가 열리고 꽃이 피어난다 */
 function BloomArt({ still }: { still: boolean }) {
   const petals = [0, 60, 120, 180, 240, 300];
   return (
     <svg className={styles.art} viewBox="0 0 200 160" focusable="false">
+      <motion.path className={styles.envelopeBack} d="M58 98 L96 70 Q100 67 104 70 L142 98 Z"
+        initial={still ? false : { scaleY: 0 }} animate={{ scaleY: 1 }}
+        transition={{ delay: 0.6, duration: 0.35, ease: "easeOut" }} style={{ transformOrigin: "50% 100%" }} />
+      <rect className={styles.envelopeBack} x="58" y="97" width="84" height="50" />
       <motion.g initial={still ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ ...spring, delay: 0.9 }}
         style={{ transformOrigin: "100px 96px" }}>
         <path className={styles.stem} d="M100 112 C98 92 102 78 100 62" />
@@ -114,13 +118,13 @@ function BloomArt({ still }: { still: boolean }) {
         ))}
         <circle className={styles.flowerHeart} cx="100" cy="58" r="9" />
       </motion.g>
-      <rect className={styles.boxBody} x="66" y="104" width="68" height="46" rx="4" />
-      <rect className={styles.boxRibbon} x="96" y="104" width="8" height="46" />
-      <motion.g initial={still ? false : { y: 0, rotate: 0, opacity: 1 }} animate={{ y: -34, x: 46, rotate: 24, opacity: 0 }}
-        transition={{ delay: 0.3, duration: 0.7, ease: "easeOut" }} style={{ transformOrigin: "100px 100px" }}>
-        <rect className={styles.boxLid} x="60" y="94" width="80" height="12" rx="3" />
-        <rect className={styles.boxRibbon} x="96" y="94" width="8" height="12" />
-      </motion.g>
+      <path className={styles.envelopeFront} d="M58 97 L100 124 L142 97 V146 a4 4 0 0 1 -4 4 H62 a4 4 0 0 1 -4 -4 Z" />
+      <path className={styles.envelopeFold} d="M60 149 L91 119 M140 149 L109 119" />
+      {!still && (
+        <motion.path className={styles.envelopeFlap} d="M58 97 H142 L104 127 Q100 130 96 127 Z"
+          initial={{ scaleY: 1 }} animate={{ scaleY: 0 }}
+          transition={{ delay: 0.3, duration: 0.3, ease: "easeIn" }} style={{ transformOrigin: "50% 0%" }} />
+      )}
     </svg>
   );
 }
