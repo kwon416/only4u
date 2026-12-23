@@ -13,7 +13,7 @@ const TEXT_DELAY_S = 2.4;
 
 type Props = {
   wrap: WrapId;
-  /** 서명 줄("○○의 마음을 담아")에 쓸 보내는 사람 표시. 받침에 따라 바뀌는 조사를 피했다 */
+  /** 서명 줄("○○의 크리스마스 카드")에 쓸 보내는 사람 표시. 받침에 따라 바뀌는 조사를 피했다 */
   sender: React.ReactNode;
   /** 하나 더 전하는 말(빈 문자열이면 표시 없음). 일반 텍스트, 줄바꿈 유지 */
   message: string;
@@ -70,7 +70,7 @@ export function Ending({ wrap, sender, message, reducedMotion }: Props) {
         <canvas ref={canvasRef} className={styles.canvas} />
       </div>
       <motion.div className={styles.words} {...reveal}>
-        <p className={styles.signature}>{sender}의 마음을 담아</p>
+        <p className={styles.signature}>{sender}의 크리스마스 카드</p>
         {message && <p className={styles.message}>{message}</p>}
       </motion.div>
     </div>

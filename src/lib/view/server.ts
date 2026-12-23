@@ -8,7 +8,7 @@ import { isShareToken } from "./session";
 export const VIEW_UNAVAILABLE = {
   status: 404,
   code: "unavailable",
-  message: "이 링크로는 선물을 열 수 없어요. 링크가 정확한지 보낸 사람에게 확인해 주세요.",
+  message: "이 링크로는 카드를 열 수 없어요. 링크가 정확한지 보낸 사람에게 확인해 주세요.",
   retryable: false,
 };
 
@@ -22,7 +22,7 @@ const VIEW_RATE_LIMITED = {
 export const VIEW_SERVER_ERROR = {
   status: 500,
   code: "server_error",
-  message: "선물을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
+  message: "카드를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
   retryable: true,
 };
 

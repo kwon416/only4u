@@ -12,7 +12,7 @@ export default function RendererDevPage() {
     <main className={styles.page}>
       <header className={styles.intro}>
         <h1>공용 렌더러 확인</h1>
-        <p>사진과 문구는 모두 합성 데이터예요. 각 선물의 열기 버튼을 눌러 장면을 확인하세요.</p>
+        <p>사진과 문구는 모두 합성 데이터예요. 각 카드의 열기 버튼을 눌러 장면을 확인하세요.</p>
         <p>Tab으로 버튼에 이동하고 Enter 또는 Space로 조작할 수 있어요.</p>
       </header>
       <section className={styles.example} aria-labelledby="one-photo">

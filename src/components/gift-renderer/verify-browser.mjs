@@ -46,7 +46,7 @@ async function evaluate(expression) {
 
 const renderer = (index) => `document.querySelectorAll('section[aria-labelledby] > section[aria-labelledby]')[${index}]`;
 async function click(index, label) {
-  // 선물 열기 뒤에는 상자 열림 연출(약 0.4초)이 끝나야 다음 장면 버튼이 생긴다.
+  // 카드 열기 뒤에는 상자 열림 연출(약 0.4초)이 끝나야 다음 장면 버튼이 생긴다.
   const find = `Array.from(${renderer(index)}.querySelectorAll('button')).find(button => button.textContent === ${JSON.stringify(label)})`;
   await until(() => evaluate(`Boolean(${find})`), `버튼: ${label}`);
   await evaluate(`${find}.click()`);
@@ -135,14 +135,14 @@ try {
   await key(" ", "Space", 32);
   await heading(0, "솔방울의 편지");
   assert.equal(await evaluate(`getComputedStyle(${renderer(0)}.querySelector('h2 + div > p:nth-child(2)')).whiteSpace`), "pre-wrap");
-  await click(0, "선물 마저 열기");
+  await click(0, "카드 마저 보기");
   await heading(0, "메리 크리스마스, 눈송이");
   // 하나 더 전하는 말은 마무리 장면에 바로 있다(추가 버튼 없음)
   assert.equal(await evaluate(`${renderer(0)}.textContent.includes('초록색 종이로 감싼 상자')`), true);
   await click(0, "이전");
   await heading(0, "솔방울의 편지");
 
-  await click(1, "선물 열기");
+  await click(1, "카드 열기");
   await click(1, "다음");
   await heading(1, "사진 2/6");
   assert.equal(await evaluate(`${renderer(1)}.querySelector('img').alt`), "사진 2/6");
@@ -169,7 +169,7 @@ try {
   for (let index = 0; index < 4; index++) await click(1, "다음");
   await heading(1, "솔방울의 편지");
 
-  await click(2, "선물 열기");
+  await click(2, "카드 열기");
   await click(2, "다음");
   assert.equal(await evaluate(`Array.from(new Intl.Segmenter('ko', { granularity: 'grapheme' }).segment(${renderer(2)}.querySelector('h2 + div > p:nth-child(2)').textContent)).length`), 2000);
   await layout(360, 800);
@@ -181,7 +181,7 @@ try {
   await evaluate("document.documentElement.style.fontSize = ''");
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   assert.deepEqual(await evaluate(`Array.from(${renderer(2)}.querySelectorAll('*')).filter(element => getComputedStyle(element).animationName !== 'none').map(element => element.tagName)`), [], "동작 줄이기: 모든 애니메이션 꺼짐");
-  await click(3, "선물 열기");
+  await click(3, "카드 열기");
   await click(3, "다음");
   await heading(3, "솔방울의 편지");
   assert.deepEqual(await evaluate(`Array.from(${renderer(3)}.querySelectorAll('button')).map(button => button.textContent)`), ["이전", "처음부터 다시 보기"], "힌트 없음: 편지가 마지막 장면");
@@ -195,8 +195,8 @@ try {
   assert.equal(await evaluate("document.activeElement.type"), "checkbox", "편집 입력 포커스 유지");
   await evaluate("document.querySelector('input[type=checkbox]').click()");
   await delay(80);
-  assert.equal(await evaluate(`${renderer(0)}.querySelector('h2').textContent`), "눈송이에게 온 크리스마스 선물", "삭제했던 사진 복원 시 자동 개봉 금지");
-  await click(0, "선물 열기");
+  assert.equal(await evaluate(`${renderer(0)}.querySelector('h2').textContent`), "눈송이에게 온 크리스마스 카드", "삭제했던 사진 복원 시 자동 개봉 금지");
+  await click(0, "카드 열기");
   await click(0, "다음");
   await click(0, "다음");
   await evaluate("const hintInput = document.querySelector('#preview-hint'); hintInput.focus(); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(hintInput, ''); hintInput.dispatchEvent(new Event('input', { bubbles: true }))");
@@ -204,8 +204,8 @@ try {
   assert.equal(await evaluate("document.activeElement.id"), "preview-hint", "힌트 삭제 중 입력 포커스 유지");
   await evaluate("Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(document.querySelector('#preview-hint'), '복원된 합성 힌트'); document.querySelector('#preview-hint').dispatchEvent(new Event('input', { bubbles: true }))");
   await delay(80);
-  assert.equal(await evaluate(`${renderer(0)}.querySelector('h2').textContent`), "눈송이에게 온 크리스마스 선물", "힌트 복원 시 자동 개봉 금지");
-  await click(0, "선물 열기");
+  assert.equal(await evaluate(`${renderer(0)}.querySelector('h2').textContent`), "눈송이에게 온 크리스마스 카드", "힌트 복원 시 자동 개봉 금지");
+  await click(0, "카드 열기");
   await click(0, "다음");
   await evaluate("document.querySelector('input[type=checkbox]').click()");
   await delay(80);
@@ -247,13 +247,13 @@ try {
   assert.equal(await lazyCalls(), 1);
   await heading(4, "사진 1/1");
   await click(4, "이전");
-  await click(4, "선물 열기");
+  await click(4, "카드 열기");
   await heading(4, "사진 1/1");
-  assert.equal(await lazyCalls(), 1, "이미 받은 선물은 다시 요청하지 않음");
+  assert.equal(await lazyCalls(), 1, "이미 받은 카드는 다시 요청하지 않음");
 
   await selectScenario("retry");
   await startDeferred();
-  await expectAlert("잠시 선물을 열 수 없어요. 다시 시도해 주세요.");
+  await expectAlert("잠시 카드를 열 수 없어요. 다시 시도해 주세요.");
   assert.equal(await lazyCalls(), 1);
   assert.equal(await evaluate(`document.activeElement === ${lazy}.querySelector('button')`), true);
   await key(" ", "Space", 32);
@@ -261,12 +261,12 @@ try {
   assert.equal(await lazyCalls(), 2);
   await click(4, "다음");
   await heading(4, "솔방울의 편지");
-  await click(4, "선물 마저 열기");
+  await click(4, "카드 마저 보기");
   await heading(4, "메리 크리스마스, 눈송이");
 
   await selectScenario("blocked");
   await startDeferred();
-  await expectAlert("더 이상 열 수 없는 선물이에요.");
+  await expectAlert("더 이상 열 수 없는 카드예요.");
   assert.equal(await lazyCalls(), 1);
   assert.equal(await evaluate(`${lazy}.querySelector('button') === null`), true);
   assert.equal(await evaluate(`document.activeElement === ${lazy}.querySelector('[role=alert]')`), true);
@@ -275,7 +275,7 @@ try {
 
   await selectScenario("exception");
   await startDeferred();
-  await expectAlert("선물을 열지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.");
+  await expectAlert("카드를 열지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.");
   assert.equal(await lazyCalls(), 1);
   assert.equal(await evaluate(`document.activeElement === ${lazy}.querySelector('button')`), true);
   await evaluate("document.documentElement.style.zoom = '2'");
@@ -292,7 +292,7 @@ try {
   assert.equal(await evaluate("document.activeElement.id"), "lazy-scenario");
   await startDeferred();
   await evaluate(`${lazy}.querySelector('footer a').focus()`);
-  await expectAlert("더 이상 열 수 없는 선물이에요.");
+  await expectAlert("더 이상 열 수 없는 카드예요.");
   assert.equal(await lazyCalls(), 1);
   assert.equal(await evaluate(`document.activeElement === ${lazy}.querySelector('footer a')`), true, "요청 중 이동한 신고 링크 포커스 유지");
   console.log("지연 수신 확인: 성공 1회(사진 제목), 재시도 2회(실패 후 버튼, 성공 후 제목), 열 수 없음 1회(알림 뒤 신고 링크), 예외 1회(다시 시도 버튼)");

@@ -10,7 +10,7 @@ const cover = { recipientName: onePhotoGift.recipientName, senderName: onePhotoG
 const scenarios = [
   { id: "success", label: "1초 뒤 성공" },
   { id: "retry", label: "실패 후 다시 시도하면 성공" },
-  { id: "blocked", label: "열 수 없는 선물" },
+  { id: "blocked", label: "열 수 없는 카드" },
   { id: "exception", label: "열기 중 예외" },
 ] as const;
 type Scenario = (typeof scenarios)[number]["id"];
@@ -24,9 +24,9 @@ function LazySample({ scenario }: { scenario: Scenario }) {
     setCallCount(attempt);
     await new Promise<void>((resolve) => setTimeout(resolve, 1000));
     if (scenario === "retry" && attempt === 1) {
-      return { ok: false, retryable: true, message: "잠시 선물을 열 수 없어요. 다시 시도해 주세요." };
+      return { ok: false, retryable: true, message: "잠시 카드를 열 수 없어요. 다시 시도해 주세요." };
     }
-    if (scenario === "blocked") return { ok: false, retryable: false, message: "더 이상 열 수 없는 선물이에요." };
+    if (scenario === "blocked") return { ok: false, retryable: false, message: "더 이상 열 수 없는 카드예요." };
     if (scenario === "exception") throw new Error("합성 요청 오류");
     return { ok: true, gift: onePhotoGift };
   }

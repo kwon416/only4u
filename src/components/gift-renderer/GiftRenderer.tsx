@@ -269,7 +269,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
   const senderName = cover.senderName || (mode === "preview" ? "보내는 사람" : "");
   const recipient = <span className={mode === "preview" && !cover.recipientName ? styles.placeholder : undefined}>{recipientName}</span>;
   const sender = <span className={mode === "preview" && !cover.senderName ? styles.placeholder : undefined}>{senderName}</span>;
-  const title = scene.kind === "cover" ? <><span className={styles.dedication}>{recipient}에게</span>크리스마스 선물이 도착했어요</>
+  const title = scene.kind === "cover" ? <><span className={styles.dedication}>{recipient}에게</span>크리스마스 카드가 도착했어요</>
     : scene.kind === "photo" ? `사진 ${scene.index + 1} / ${gift?.photos.length}`
       : scene.kind === "letter" ? <>{sender}의 편지</> : <>메리 크리스마스, {recipient}</>;
   const isLast = scene.kind !== "cover" && currentIndex === scenes.length - 1;
@@ -334,7 +334,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
                 {(!failure || failure.retryable) ? (
                   <button ref={openButton} type="button" className={styles.primaryButton}
                     onClick={openGift} disabled={isOpening} aria-busy={isOpening}>
-                    {isOpening ? "여는 중…" : failure ? "다시 시도" : "선물 열기"}
+                    {isOpening ? "여는 중…" : failure ? "다시 시도" : "카드 열기"}
                   </button>
                 ) : <span />}
                 <SnowToggle />
@@ -365,9 +365,9 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
           <button type="button" className={styles.secondaryButton} onClick={() => goTo(prevScene)}>이전</button>
           <button type="button" className={styles.secondaryButton} onClick={() => goTo(nextScene)}>다음</button>
         </nav>}
-        {(scene.kind === "letter" || scene.kind === "ending") && <nav className={styles.navigation} aria-label="선물 장면 이동">
+        {(scene.kind === "letter" || scene.kind === "ending") && <nav className={styles.navigation} aria-label="카드 장면 이동">
           <button type="button" className={styles.primaryButton} onClick={() => goTo(nextScene)}>
-            {isLast ? replayLabel : "선물 마저 열기"}
+            {isLast ? replayLabel : "카드 마저 보기"}
           </button>
         </nav>}
         <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{announcement}</p>

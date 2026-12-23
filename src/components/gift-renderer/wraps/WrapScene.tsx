@@ -3,7 +3,7 @@ import { Snowfall } from "@/components/winter/Snowfall";
 import { WinterLand, WinterSky } from "@/components/winter/WinterScene";
 import styles from "./wraps.module.css";
 
-// 선물 포장별 배경 그림. 색은 렌더러 루트의 data-wrap이 바꾸는 토큰을 쓴다(wraps.module.css).
+// 카드 디자인별 배경 그림. 색은 렌더러 루트의 data-wrap이 바꾸는 토큰을 쓴다(wraps.module.css).
 // 장식이므로 모두 aria-hidden이다.
 
 /** 종이 전체(표지) 또는 위쪽 띠(연 뒤 장면) 뒤를 채우는 바탕. 부모는 position: relative, isolation: isolate. */

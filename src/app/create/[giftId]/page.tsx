@@ -8,7 +8,7 @@ import { Editor } from "@/components/editor/Editor";
 import styles from "../create.module.css";
 import { WinterPage } from "@/components/winter/WinterBand";
 
-export const metadata: Metadata = { title: "선물 만들기 · only4u", robots: { index: false } };
+export const metadata: Metadata = { title: "카드 만들기 · only4u", robots: { index: false } };
 
 export default async function EditGiftPage({ params }: PageProps<"/create/[giftId]">) {
   const { giftId } = await params;
@@ -24,14 +24,14 @@ export default async function EditGiftPage({ params }: PageProps<"/create/[giftI
     return (
       <WinterPage>
         <main className={styles.main}>
-          <h1 className={styles.title}>{draft.isExpired ? "보관 기간이 끝난 선물이에요" : "지금은 수정할 수 없는 선물이에요"}</h1>
+          <h1 className={styles.title}>{draft.isExpired ? "보관 기간이 끝난 카드예요" : "지금은 수정할 수 없는 카드예요"}</h1>
           <p>
             {draft.isExpired
-              ? "보관 기간이 끝나 더 고치거나 다시 보낼 수 없어요. 새 선물을 만들어 주세요."
-              : "운영 정책에 따라 이 선물은 지금 수정할 수 없어요."}
+              ? "새 카드를 만들어 주세요."
+              : "운영 정책에 따라 중지된 카드예요."}
           </p>
           <p>
-            <Link href="/my">내 선물로 돌아가기</Link>
+            <Link href="/my">내 카드로 돌아가기</Link>
           </p>
         </main>
       </WinterPage>

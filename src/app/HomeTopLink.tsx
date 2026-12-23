@@ -12,7 +12,7 @@ export function HomeTopLink({ className }: { className?: string }) {
   const signedIn = useSyncExternalStore(subscribe, hasSessionCookie, () => false);
   return (
     <Link className={className} href={signedIn ? "/my" : "/start"} prefetch={false}>
-      {signedIn ? "내 선물" : "로그인"}
+      {signedIn ? "내 카드" : "로그인"}
     </Link>
   );
 }

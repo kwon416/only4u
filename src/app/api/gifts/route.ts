@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { dbErrorResponse, errorResponse, ERRORS, isSameOrigin } from "@/lib/http/api";
 
-// 내 선물 목록
+// 내 카드 목록
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return errorResponse(ERRORS.unauthenticated);
