@@ -54,6 +54,7 @@ function GiftCard({ gift, onDeleted }: { gift: MyGift; onDeleted: (giftId: strin
   const [error, setError] = useState<string | null>(null);
   const [copying, setCopying] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
+  // 삭제 확인을 취소하면 돌아갈 버튼(더 보기 또는 삭제)
   const menuRef = useRef<HTMLElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
   const name = gift.recipientName ? `${gift.recipientName}에게` : "받는 사람 미정";
@@ -132,7 +133,13 @@ function GiftCard({ gift, onDeleted }: { gift: MyGift; onDeleted: (giftId: strin
             {gift.status === "published" ? "수정하기" : "이어서 쓰기"}
           </Link>
         )}
-        {step === "idle" && (
+        {/* 닫힌 것은 할 수 있는 일이 삭제뿐이라 더 보기를 거치지 않는다. */}
+        {step === "idle" && !editable && (
+          <button ref={(node) => { menuRef.current = node; }} type="button" className={styles.danger} onClick={() => setStep("confirm")} aria-label={`${name} 선물 삭제`}>
+            삭제
+          </button>
+        )}
+        {step === "idle" && editable && (
           <details className={styles.giftOptions}>
             <summary ref={menuRef} className={styles.action} aria-label={`${name} 선물 더 보기`}>더 보기</summary>
             <div className={styles.optionActions}>

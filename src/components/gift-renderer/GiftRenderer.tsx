@@ -8,7 +8,6 @@ import { canAutoAdvance } from "./story";
 import { StoryProgress, StoryTapZone, usePageHidden, useReducedMotion } from "./StoryPhotos";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { SnowToggle } from "@/components/winter/SnowToggle";
 import { WrapBackdrop, WrapGround } from "./wraps/WrapScene";
 import { Ending } from "./endings/Ending";
 import { wrapOrDefault } from "../../lib/draft/wrap";
@@ -333,14 +332,12 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
             <div className={styles.coverActions}>
               {failure && <p className={styles.openError} ref={openAlert} tabIndex={-1} role="alert">{failure.message}</p>}
               <div className={styles.coverButtons}>
-                <span />
                 {(!failure || failure.retryable) ? (
                   <button ref={openButton} type="button" className={styles.primaryButton}
                     onClick={openGift} disabled={isOpening} aria-busy={isOpening}>
                     {isOpening ? "여는 중…" : failure ? "다시 시도" : "선물 열기"}
                   </button>
-                ) : <span />}
-                <SnowToggle />
+                ) : null}
               </div>
             </div>
           </>}

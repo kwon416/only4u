@@ -3,7 +3,6 @@ import Link from "next/link";
 import { GiftRenderer } from "@/components/gift-renderer/GiftRenderer";
 import type { RenderGift } from "@/components/gift-renderer/types";
 import { Snowfall } from "@/components/winter/Snowfall";
-import { SnowToggle } from "@/components/winter/SnowToggle";
 import { WinterLand, WinterSky } from "@/components/winter/WinterScene";
 import { HomeTopLink } from "./HomeTopLink";
 import { StartGiftButton } from "./StartGiftButton";
@@ -45,10 +44,8 @@ export default function Home() {
         </div>
         <WinterLand className={styles.heroLand} />
         <div className={styles.heroActions}>
-          <span />
           {/* 로그인 확인은 브라우저에서 한다. 덕분에 이 화면은 정적으로 만들어 바로 전달된다. */}
           <StartGiftButton />
-          <SnowToggle />
           <a className={styles.sampleLink} href="#sample-heading">샘플 선물 열어보기 <span aria-hidden="true">↓</span></a>
         </div>
       </section>

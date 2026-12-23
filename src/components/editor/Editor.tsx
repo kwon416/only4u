@@ -473,8 +473,9 @@ export function Editor({ initial, isAnonymous }: Props) {
 
   // 상태 갱신은 다음 렌더에 반영되므로, 연속 클릭은 ref로 막는다.
   const publishingRef = useRef(false);
-  const publish = async () => {
-    if (publishingRef.current) return;
+  /** 공유 화면으로 넘어가면 true, 발행하지 못했으면 false */
+  const publish = async (): Promise<boolean> => {
+    if (publishingRef.current) return true;
     publishingRef.current = true;
     setPublishing(true);
     setPublishError(null);
@@ -484,7 +485,7 @@ export function Editor({ initial, isAnonymous }: Props) {
       setPublishError("저장하지 못한 내용이 있어 발행하지 않았어요. 저장 상태를 확인한 뒤 다시 발행해 주세요.");
       publishingRef.current = false;
       setPublishing(false);
-      return;
+      return false;
     }
     const revision = controller.getState().revision;
     if (!publishKey.current || publishKey.current.revision !== revision) {
@@ -495,12 +496,26 @@ export function Editor({ initial, isAnonymous }: Props) {
       setConfirmedExpiresAt(result.expiresAt);
       // 공유 화면으로 이동하는 동안 버튼은 계속 막아 둔다.
       router.push(`/share/${giftId}?published=${initial.firstPublishedAt ? "updated" : "1"}`);
-      return;
+      return true;
     }
     const detail = result.issues?.length ? ` (${result.issues.map((i) => i.message).join(" ")})` : "";
     setPublishError(`${result.message}${detail}`);
     publishingRef.current = false;
     setPublishing(false);
+    return false;
+  };
+
+  const needsConsent = needsPhotoConsent(fields.photos.flatMap((p) => (p.assetId ? [p.assetId] : [])), initial.publishedAssetIds);
+  const upToDate = initial.publishedRevision === saveState.revision && saveState.status === "saved";
+  // 이미 발행한 것을 고쳤고 더 확인할 것이 없으면, 발행 영역을 거치지 않고 바로 반영한다.
+  // 만료일은 첫 발행 때 정해져 바뀌지 않는다. 새 사진(동의)이나 막힌 항목이 있으면 발행 영역으로 보낸다.
+  const canRepublishNow = initial.firstPublishedAt !== null && !needsConsent && !upToDate && publishBlockers.length === 0;
+  const publishShortcut = {
+    label: publishing ? "발행하는 중…" : canRepublishNow ? "수정 내용 반영하기" : "발행 전 확인",
+    onClick: async () => {
+      if (!canRepublishNow) goToPublish();
+      else if (!(await publish())) goToPublish();
+    },
   };
 
   if (saveState.status === "gone") {
@@ -534,8 +549,8 @@ export function Editor({ initial, isAnonymous }: Props) {
           onRetry={() => controller.retry()}
         />
         {wide && (
-          <button type="button" className={`${styles.smallButton} ${styles.publishShortcut}`} onClick={goToPublish}>
-            발행 전 확인
+          <button type="button" className={`${styles.smallButton} ${styles.publishShortcut}`} disabled={publishing} onClick={publishShortcut.onClick}>
+            {publishShortcut.label}
           </button>
         )}
       </header>
@@ -653,12 +668,12 @@ export function Editor({ initial, isAnonymous }: Props) {
             confirmedExpiresAt={confirmedExpiresAt}
             blockers={publishBlockers}
             onResolve={focusInput}
-            upToDate={initial.publishedRevision === saveState.revision && saveState.status === "saved"}
+            upToDate={upToDate}
             publishing={publishing}
             error={publishError}
             onPublish={publish}
             onNavigateShare={(event) => navigateAfterSave(`/share/${giftId}`, event)}
-            needsConsent={needsPhotoConsent(fields.photos.flatMap((p) => (p.assetId ? [p.assetId] : [])), initial.publishedAssetIds)}
+            needsConsent={needsConsent}
           />
           {!wide && (
             <button type="button" className={styles.secondaryButton} onClick={() => setView("edit")}>
@@ -667,8 +682,8 @@ export function Editor({ initial, isAnonymous }: Props) {
           )}
           {!wide && (
             <div data-floating={!publishInView} className={publishInView ? styles.floatingAction : `${styles.floatingAction} ${styles.floatingVisible}`}>
-              <button type="button" className={styles.primaryButton} onClick={goToPublish}>
-                발행 전 확인
+              <button type="button" className={styles.primaryButton} disabled={publishing} onClick={publishShortcut.onClick}>
+                {publishShortcut.label}
               </button>
             </div>
           )}

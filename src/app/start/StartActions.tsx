@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { loadSupabase, useWarmSupabase } from "@/lib/supabase/lazy-client";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
+import { createGiftAndOpen } from "../actions/create-gift";
 import styles from "./start.module.css";
 
 function useAction() {
@@ -15,7 +17,9 @@ function useAction() {
     try {
       const failure = await fn();
       if (failure) setMessage(failure);
-    } catch {
+    } catch (error) {
+      // redirect는 예외로 전달된다. 화면 이동이면 그대로 둔다.
+      if (isRedirectError(error)) throw error;
       setMessage("연결에 문제가 생겼어요. 인터넷 연결을 확인하고 다시 시도해 주세요.");
     } finally {
       setBusy(false);
@@ -75,8 +79,8 @@ export function AnonymousStart() {
                 ? "지금 시작하는 사람이 많아요. 잠시 후 다시 시도해 주세요."
                 : "시작하지 못했어요. 잠시 후 다시 시도해 주세요.";
             }
-            window.location.replace("/my");
-            return null;
+            // 처음 시작하는 사람은 만든 것이 없으니 목록을 거치지 않고 바로 작성 화면을 연다.
+            return (await createGiftAndOpen()).message;
           })
         }
       >

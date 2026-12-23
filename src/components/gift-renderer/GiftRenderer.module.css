@@ -89,7 +89,7 @@ a.brand { display: inline-flex; align-items: center; min-height: 44px; }
   text-align: center;
   padding-block: var(--space-lg);
 }
-.cover .primaryButton { justify-self: center; inline-size: min(100%, 16rem); min-block-size: var(--control-height-main); border-radius: var(--radius-pill); box-shadow: 0 10px 24px -12px var(--color-night); }
+.cover .primaryButton { inline-size: min(100%, 16rem); min-block-size: var(--control-height-main); }
 .coverLand { flex: 1 0 auto; align-self: stretch; margin-inline: calc(-1 * clamp(var(--space-md), 4vw, var(--space-xl))); }
 .coverActions {
   align-self: stretch;
@@ -98,7 +98,7 @@ a.brand { display: inline-flex; align-items: center; min-height: 44px; }
   color: var(--color-ink-2);
   background: var(--color-snow);
 }
-.coverButtons { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: var(--space-sm); }
+.coverButtons { display: grid; justify-items: center; }
 .title { margin: var(--space-lg) 0; font-family: var(--font-display); font-size: clamp(1.5rem, 5vw, 2rem); font-weight: 700; line-height: 1.5; letter-spacing: var(--tracking-display); scroll-margin-block: var(--space-lg); }
 .cover .title { max-width: min(17ch, 100%); font-size: var(--text-display); }
 .dedication { display: block; font-size: 1.125em; }
@@ -137,13 +137,9 @@ a.brand { display: inline-flex; align-items: center; min-height: 44px; }
   .renderer[data-embedded] .coverLand { min-block-size: 4rem; }
   .renderer[data-embedded] .coverActions { padding-block-end: var(--space-sm); }
 }
-.primaryButton, .secondaryButton { min-width: 44px; min-height: var(--control-height); max-width: 100%; padding: var(--space-sm) var(--space-lg); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-control); font: inherit; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; cursor: pointer; }
-.primaryButton { background: var(--color-accent); color: var(--color-accent-ink); }
-.secondaryButton { background: var(--color-paper-2); color: var(--color-accent); }
-@media (hover: hover) { .primaryButton:hover { background: var(--color-accent-hover); } .secondaryButton:hover { background: var(--color-accent-soft); } }
-.renderer button:active { box-shadow: inset 0 0 0 2px currentColor; }
-.renderer button[aria-disabled="true"] { cursor: wait; }
-.renderer button:disabled { background: var(--color-muted-2); cursor: wait; }
+/* 버튼 모양은 components/ui/button.module.css가 정한다 */
+.primaryButton { composes: primary from "../ui/button.module.css"; }
+.secondaryButton { composes: secondary from "../ui/button.module.css"; }
 .openError { max-width: 34ch; margin: 0 0 var(--space-md); color: var(--color-error); }
 .scene { padding-block: var(--space-sm) var(--space-lg); animation: sceneIn var(--dur-long) var(--ease-out) both; }
 @keyframes sceneIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -204,4 +200,3 @@ a.brand { display: inline-flex; align-items: center; min-height: 44px; }
 @media (prefers-reduced-motion: reduce) {
   .renderer *, .renderer *::before, .renderer *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
-@media (forced-colors: active) { .primaryButton, .secondaryButton { border: 2px solid ButtonText; } }

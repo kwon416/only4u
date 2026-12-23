@@ -40,26 +40,7 @@
   font-size: var(--text-sm);
 }
 
-.button {
-  min-height: var(--control-height);
-  min-width: 44px;
-  margin-top: var(--space-sm);
-  padding: var(--space-sm) var(--space-lg);
-  border: none;
-  border-radius: var(--radius-control);
-  background: var(--color-accent);
-  color: var(--color-accent-ink);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .button:hover { background: var(--color-accent-hover); }
-}
-
-.button:active { background: var(--color-accent-hover); }
-.button:disabled { background: var(--color-muted-2); cursor: wait; }
+.button { composes: primary tall from "../../components/ui/button.module.css"; margin-top: var(--space-sm); }
 
 .footer {
   display: flex;

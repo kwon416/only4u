@@ -121,29 +121,12 @@
   margin: var(--space-sm) 0;
 }
 
-.tab,
-.tabActive {
-  flex: 1;
-  min-height: var(--control-height);
-  border-radius: var(--radius-control);
-  font-family: var(--font-body);
-  font-size: inherit;
-  line-height: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.tab {
-  background: var(--color-paper-2);
-  border: var(--rule-hair) solid var(--color-accent);
-  color: var(--color-accent);
-}
-
-.tabActive {
-  background: var(--color-accent);
-  border: var(--rule-hair) solid var(--color-accent);
-  color: var(--color-accent-ink);
-}
+/* 버튼 모양은 components/ui/button.module.css가 정한다 */
+.primaryButton { composes: primary tall wide from "../ui/button.module.css"; margin: var(--space-sm) 0; }
+.secondaryButton { composes: secondary wide from "../ui/button.module.css"; margin: var(--space-sm) 0; }
+.smallButton { composes: secondary compact from "../ui/button.module.css"; }
+.tab { composes: secondary from "../ui/button.module.css"; flex: 1; }
+.tabActive { composes: primary from "../ui/button.module.css"; flex: 1; }
 
 .form {
   display: block;
@@ -353,12 +336,6 @@ textarea.input {
 /* 다시 골라야 하는 사진 칸은 테두리로 알려 준다. */
 .thumbAttention { outline: 2px dashed var(--color-error); outline-offset: -2px; }
 
-.thumbEmpty {
-  width: var(--space-md);
-  height: var(--space-md);
-  color: var(--color-accent);
-}
-
 .photoCaption { min-width: 0; }
 .photoCaption .input { min-height: 40px; padding-block: var(--space-2xs); }
 
@@ -440,62 +417,6 @@ textarea.input {
   accent-color: var(--color-accent);
 }
 
-.smallButton,
-.smallDanger {
-  min-height: var(--control-height);
-  min-width: var(--control-height);
-  padding: var(--space-xs) var(--space-sm);
-  border-radius: var(--radius-control);
-  font-family: var(--font-body);
-  line-height: inherit;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-  background: var(--color-paper-2);
-}
-
-.smallButton {
-  border: var(--rule-hair) solid var(--color-accent);
-  color: var(--color-accent);
-}
-
-.smallDanger {
-  border: var(--rule-hair) solid var(--color-error);
-  color: var(--color-error);
-}
-
-
-.primaryButton,
-.secondaryButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: var(--control-height);
-  margin: var(--space-sm) 0;
-  padding: var(--space-sm) var(--space-md);
-  border-radius: var(--radius-control);
-  font-family: var(--font-body);
-  font-size: inherit;
-  line-height: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.primaryButton {
-  background: var(--color-accent);
-  color: var(--color-accent-ink);
-  border: none;
-  min-height: var(--control-height-main);
-}
-
-.secondaryButton {
-  background: var(--color-paper-2);
-  color: var(--color-accent);
-  border: var(--rule-hair) solid var(--color-accent);
-}
-
-
 .previewArea {
   margin: var(--space-sm) 0;
 }
@@ -528,7 +449,6 @@ textarea.input {
   accent-color: var(--color-accent);
 }
 
-
 .alert ul {
   margin: var(--space-2xs) 0;
   padding-left: calc(var(--space-md) + var(--space-2xs));
@@ -548,26 +468,14 @@ textarea.input {
   cursor: pointer;
 }
 
-:is(.primaryButton, .tabActive, .secondaryButton, .smallButton, .tab, .smallDanger, .back, .issueLink) {
+:is(.back, .issueLink) {
   transition: transform var(--dur-micro) var(--ease-out);
 }
 
 @media (hover: hover) {
-  :is(.primaryButton, .tabActive):not(:disabled, [aria-disabled="true"]):hover {
-    background: var(--color-accent-hover);
-  }
-
-  :is(.secondaryButton, .smallButton, .tab):not(:disabled, [aria-disabled="true"]):hover {
-    background: var(--color-accent-soft);
-  }
-
   .removeX:hover { color: var(--color-error); background: var(--color-error-soft); }
   .addPhoto:not(:disabled):hover { background: var(--color-accent-soft); }
   .dragHandle:not(:disabled):hover { color: var(--color-accent); background: var(--color-accent-soft); }
-
-  :is(.smallDanger):not(:disabled, [aria-disabled="true"]):hover {
-    background: var(--color-error-soft);
-  }
 
   :is(.back, .issueLink):not(:disabled, [aria-disabled="true"]):hover,
   :where(.form, .previewArea > .section) a:hover {
@@ -576,17 +484,17 @@ textarea.input {
   }
 }
 
-:is(.primaryButton, .tabActive, .secondaryButton, .smallButton, .tab, .smallDanger, .back, .issueLink):not(:disabled, [aria-disabled="true"]):active {
+:is(.back, .issueLink):not(:disabled, [aria-disabled="true"]):active {
   transform: scale(.98);
 }
 
-:is(.primaryButton, .tabActive, .secondaryButton, .smallButton, .tab, .smallDanger, .back, .issueLink):focus-visible,
+:is(.back, .issueLink):focus-visible,
 .input:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: var(--space-3xs);
 }
 
-:is(.primaryButton, .tabActive, .secondaryButton, .smallButton, .tab, .smallDanger, .back, .issueLink):is(:disabled, [aria-disabled="true"]) {
+:is(.back, .issueLink):is(:disabled, [aria-disabled="true"]) {
   background: var(--color-paper-3);
   border-color: var(--color-rule);
   color: var(--color-muted);
@@ -675,13 +583,11 @@ textarea.input {
 .split .wrapLegend { margin-block-end: var(--space-2xs); font-size: var(--text-sm); }
 .split .wrapOption { grid-template-columns: 2rem auto; justify-content: center; align-items: center; padding-block: var(--space-2xs); }
 .split .wrapOption:has(input:checked) { padding-block: calc(var(--space-2xs) - 1px); }
-.split .wrapCheck { display: none; }
-
 
 .form > .section + .section { margin-block-start: clamp(var(--space-lg), 6vw, var(--space-xl)); }
 .addPhoto[data-invalid="true"] { border-color: var(--color-error); }
-.wrapCheck { min-block-size: 1.4em; color: var(--color-accent); font-weight: 700; }
 .previewGift { max-inline-size: 27rem; margin-inline: auto; }
+.top .publishShortcut { justify-self: end; padding: var(--space-xs) var(--space-md); font-size: var(--text-sm); }
 .top:has(.publishShortcut) .status { grid-column: 2; justify-self: center; }
 .top:has(.publishShortcut) [id="retry-draft-save"] { grid-row: 2; }
 .top:has(.publishShortcut) .statusMessage { grid-column: 1 / 3; }

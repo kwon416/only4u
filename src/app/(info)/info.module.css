@@ -67,12 +67,9 @@
   padding: var(--space-2xs) var(--hero-pad) var(--space-sm);
   background: var(--color-snow);
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
-  align-items: center;
   gap: var(--space-sm);
 }
 .sampleLink {
-  grid-column: 1 / -1;
   justify-self: center;
   display: inline-flex;
   align-items: center;
@@ -83,31 +80,10 @@
 }
 .sample h2 { scroll-margin-block-start: var(--space-md); }
 .topLink:focus-visible { outline-color: var(--color-gold-2); }
-.cta {
-  justify-self: center;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: min(100%, 12rem);
-  min-height: var(--control-height-main);
-  padding: var(--space-sm) var(--space-lg);
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  color: var(--color-accent-ink);
-  font-weight: 700;
-  text-decoration: none;
-  text-align: center;
-  box-shadow: 0 10px 24px -12px var(--color-night);
-  transition: transform var(--dur-micro) var(--ease-out);
-}
-button.cta { border: 0; font-family: inherit; font-size: inherit; cursor: pointer; }
-button.cta:disabled { cursor: progress; opacity: .85; }
-.ctaWrap { justify-self: center; display: grid; justify-items: center; gap: var(--space-2xs); }
+.cta { composes: primary tall wide from "../../components/ui/button.module.css"; }
+.ctaWrap { justify-self: center; display: grid; justify-items: center; gap: var(--space-2xs); inline-size: min(100%, 16rem); }
 .ctaError { margin: 0; color: var(--color-error); font-size: var(--text-sm); text-align: center; }
 .topLink { color: var(--color-night-ink); font-size: var(--text-sm); }
-@media (hover: hover) { .cta:hover { background: var(--color-accent-hover); transform: translateY(-2px); } }
-.cta:active { background: var(--color-accent-hover); transform: scale(.98); }
-.cta:focus-visible { outline-color: var(--color-focus); outline-offset: 3px; }
 
 .home {
   display: grid;
@@ -166,5 +142,4 @@ button.cta:disabled { cursor: progress; opacity: .85; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero h1, .heroCopy > p:last-child { animation: none; }
-  .cta { transition: none; }
 }
