@@ -18,4 +18,6 @@
   .bars i.current::after { animation: none; transform: scaleX(.5); }
 }
 .tapZone { touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+/* 인앱 브라우저는 contextmenu와 상관없이 누른 요소가 사진이면 저장 창을 띄울 수 있다. 터치는 사진이 아니라 바깥 영역이 받는다. */
+.tapZone img { pointer-events: none; }
 .swipeZone { touch-action: pan-y pinch-zoom; }
