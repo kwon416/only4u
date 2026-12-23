@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Gowun_Batang } from "next/font/google";
 import "./globals.css";
+import { VisitAnalytics } from "@/components/analytics/VisitAnalytics";
 import { Toaster } from "@/components/toast/Toaster";
 
 // 제목·편지용 한글 명조. 휴대폰에는 한글 명조가 기본으로 없어 직접 싣는다.
@@ -29,7 +30,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className={display.variable}>
-      <body>{children}<Toaster /></body>
+      <body>{children}<Toaster /><VisitAnalytics /></body>
     </html>
   );
 }
