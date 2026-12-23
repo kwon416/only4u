@@ -12,10 +12,8 @@ import { headers } from "next/headers";
 import { SaveWithGoogle } from "@/components/auth/SaveWithGoogle";
 import { detectInAppBrowser } from "@/lib/auth/in-app-browser";
 
-// 로그인 없이 만든 공개본은 최초 발행 후 7일, 구글로 저장하면 30일까지 열린다.
-const SAVED_EXTRA_MS = (30 - 7) * 24 * 60 * 60 * 1000;
 
-export const metadata: Metadata = { title: "선물 링크 · only4u", robots: { index: false } };
+export const metadata: Metadata = { title: "카드 링크 · only4u", robots: { index: false } };
 
 const dateFormat = new Intl.DateTimeFormat("ko-KR", {
   timeZone: "Asia/Seoul",
@@ -52,9 +50,9 @@ export default async function SharePage({ params, searchParams }: PageProps<"/sh
       <WinterPage>
         <main className={styles.main}>
           <h1 className={styles.title}>보여 줄 링크가 없어요</h1>
-          <p>아직 발행하지 않았거나, 보관 기간이 끝났거나, 지금은 열 수 없는 선물이에요.</p>
+          <p>발행 전이거나 지금은 열 수 없는 카드예요.</p>
           <p>
-            <Link href="/my">내 선물로 가기</Link>
+            <Link href="/my">내 카드로 가기</Link>
           </p>
         </main>
       </WinterPage>
@@ -74,9 +72,9 @@ export default async function SharePage({ params, searchParams }: PageProps<"/sh
       <main className={styles.main}>
         <h1 className={justPublished ? `${styles.title} ${styles.celebrate}` : styles.title}>
           {justPublished && <Celebrate />}
-          {justPublished ? "선물이 완성됐어요" : justUpdated ? "수정 내용을 반영했어요" : "선물 링크"}
+          {justPublished ? "카드가 완성됐어요" : justUpdated ? "수정 내용을 반영했어요" : "카드 링크"}
         </h1>
-        <p>{justUpdated ? "받는 사람은 같은 링크에서 수정 내용을 볼 수 있어요." : "받는 사람은 로그인 없이 선물을 열 수 있어요."}</p>
+        <p>{justUpdated ? "같은 링크에서 바로 볼 수 있어요." : "받는 사람은 로그인 없이 열 수 있어요."}</p>
 
         <ShareActions token={row.share_token} />
 
@@ -87,15 +85,13 @@ export default async function SharePage({ params, searchParams }: PageProps<"/sh
         {user.isAnonymous ? (
           <section className={styles.shareNotice} aria-labelledby="save-title">
             <p id="save-title" suppressHydrationWarning>
-              <strong>{dateFormat.format(expiresAt)}</strong>까지 열 수 있어요.
+              <strong>{dateFormat.format(expiresAt)}</strong>까지 열려요.
             </p>
             {inApp ? (
-              <p>구글로 저장하면 30일 동안 열려요. 앱 안 브라우저에서는 구글 로그인이 안 돼요.</p>
+              <p>이 앱 안에서는 구글로 저장할 수 없어요.</p>
             ) : (
               <>
-                <p suppressHydrationWarning>
-                  구글로 저장하면 {dateFormat.format(new Date(expiresAt.getTime() + SAVED_EXTRA_MS))}까지 열리고, 다른 기기에서도 고칠 수 있어요.
-                </p>
+                <p>구글로 저장하면 30일 동안 열리고, 다른 기기에서도 고칠 수 있어요.</p>
                 <SaveWithGoogle
                   next={`/share/${giftId.toLowerCase()}`}
                   buttonClassName={styles.secondaryButton}
@@ -103,14 +99,14 @@ export default async function SharePage({ params, searchParams }: PageProps<"/sh
                 />
               </>
             )}
-            <p>링크를 받은 사람은 다른 사람에게 전달할 수 있어요.</p>
+            <p>링크가 있으면 누구나 볼 수 있어요.</p>
           </section>
         ) : (
           <div className={styles.shareNotice}>
             <p suppressHydrationWarning>
-              <strong>{dateFormat.format(expiresAt)}</strong>까지 열리고 그 뒤 자동으로 지워져요.
+              <strong>{dateFormat.format(expiresAt)}</strong>까지 열려요.
             </p>
-            <p>링크를 받은 사람은 다른 사람에게 전달할 수 있어요.</p>
+            <p>링크가 있으면 누구나 볼 수 있어요.</p>
           </div>
         )}
 
@@ -122,10 +118,10 @@ export default async function SharePage({ params, searchParams }: PageProps<"/sh
 
         <div className={styles.shareLinks}>
           <Link href={`/create/${giftId.toLowerCase()}`}>
-            {changed ? "고친 내용 확인하고 다시 발행하기" : "선물 수정하기"}
+            {changed ? "고친 내용 확인하고 다시 발행하기" : "카드 수정하기"}
           </Link>
           <Link href="/my">
-            내 선물
+            내 카드
           </Link>
         </div>
       </main>

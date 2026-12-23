@@ -112,8 +112,7 @@ export function SignOut({ isAnonymous }: { isAnonymous: boolean }) {
     return (
       <div className={styles.notice} role="group" aria-labelledby="signout-warn">
         <p id="signout-warn">
-          로그아웃하면 로그인 없이 만든 선물을 다시 수정하거나 삭제할 수 없어요. 이미 보낸 링크는 보관 기간 동안 계속
-          열려요.
+          로그아웃하면 만든 카드를 수정·삭제할 수 없어요. 보낸 링크는 보관 기간 동안 열려요.
         </p>
         <div className={styles.row}>
           <button type="button" className={styles.dangerButton} disabled={busy} onClick={signOut}>

@@ -9,7 +9,7 @@ const gift: RenderGift = {
   letter: "첫 줄\n둘째 줄 🎄", giftHint: "종이 상자를 찾아보세요.", wrap: "snow-night",
 };
 
-test("한 장 선물은 표지, 사진, 편지, 마무리 순서로 읽는다", () => {
+test("한 장 카드는 표지, 사진, 편지, 마무리 순서로 읽는다", () => {
   assert.deepEqual(getScenes(gift).map((scene) => scene.kind), ["cover", "photo", "letter", "ending"]);
 });
 

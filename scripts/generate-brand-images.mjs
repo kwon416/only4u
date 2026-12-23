@@ -9,17 +9,16 @@ const cream = "#fff5db";
 const berry = "#a13a47";
 const gold = "#eabf73";
 
-// 64px 좌표계에 그린 선물 상자. 세 아이콘과 미리보기에서 같은 원본을 쓴다.
-const parcel = `
-  <path fill="${gold}" d="M32 7l2.6 5.4 6 .9-4.3 4.2 1 5.9-5.3-2.8-5.3 2.8 1-5.9-4.3-4.2 6-.9z"/>
-  <path fill="${cream}" d="M17 35h30v18a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3z"/>
-  <rect x="13" y="25" width="38" height="11" rx="2" fill="${cream}"/>
-  <path fill="${berry}" d="M28 25h8v31h-8z"/>
-  <path fill="${pine}" d="M17 36h11v2H17zm19 0h11v2H36z"/>
+// 64px 좌표계에 그린 봉투와 카드. 세 아이콘과 미리보기에서 같은 원본을 쓴다.
+const card = `
+  <path fill="${gold}" d="M18 11a2 2 0 0 1 2-2h24a2 2 0 0 1 2 2v36H18z"/>
+  <path fill="${berry}" d="M32 29c-9-5.5-9-12-4.5-12 2.3 0 3.800 1.4 4.5 3 .7-1.600 2.200-3 4.5-3 4.5 0 4.5 6.5-4.5 12z"/>
+  <path fill="${cream}" d="M10 27l22 15 22-15v25a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z"/>
+  <path fill="none" stroke="${pine}" stroke-width="2" stroke-linecap="round" d="M13 52l12-11m26 11L39 41"/>
 `;
 
 const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="${pine}"/>${parcel}
+  <rect width="64" height="64" fill="${pine}"/>${card}
 </svg>\n`;
 
 // only4u의 여섯 글자를 직접 그린 경로. SVG <text>나 시스템 폰트를 쓰지 않는다.
@@ -45,7 +44,7 @@ const ogSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"
     <circle cx="246" cy="428" r="3"/><circle cx="1062" cy="348" r="3"/><circle cx="133" cy="286" r="3"/>
   </g>
   <circle cx="600" cy="210" r="96" fill="${pine}" stroke="${gold}" stroke-width="2"/>
-  <g transform="translate(530 133) scale(2.1875)">${parcel}</g>
+  <g transform="translate(530 133) scale(2.1875)">${card}</g>
   <g transform="translate(275 322) scale(1.625)" fill="none" stroke="${cream}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">${wordmark}</g>
   <path d="M478 551h205" stroke="${berry}" stroke-width="4" stroke-linecap="round"/>
   <path d="M704 551h18" stroke="${gold}" stroke-width="4" stroke-linecap="round"/>

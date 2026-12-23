@@ -8,9 +8,9 @@ export function errorResponse(info: DbErrorInfo, extra?: Record<string, unknown>
 }
 
 export const ERRORS = {
-  unauthenticated: { status: 401, code: "unauthenticated", message: "처음 화면에서 선물 만들기를 눌러 다시 시작해 주세요.", retryable: false },
+  unauthenticated: { status: 401, code: "unauthenticated", message: "처음 화면에서 카드 만들기를 눌러 다시 시작해 주세요.", retryable: false },
   forbiddenOrigin: { status: 403, code: "forbidden", message: "허용되지 않은 요청이에요. 페이지를 새로고침한 뒤 다시 시도해 주세요.", retryable: false },
-  notFound: { status: 404, code: "not_found", message: "선물을 찾을 수 없어요. 내 선물 목록에서 다시 열어 주세요.", retryable: false },
+  notFound: { status: 404, code: "not_found", message: "카드를 찾을 수 없어요. 내 카드 목록에서 다시 열어 주세요.", retryable: false },
   badRequest: { status: 400, code: "bad_request", message: "요청 형식이 올바르지 않아요. 페이지를 새로고침해 주세요.", retryable: false },
   tooLarge: { status: 413, code: "too_large", message: "글이 너무 길어요. 편지 길이를 줄여 주세요.", retryable: false },
   preconditionRequired: { status: 428, code: "revision_required", message: "저장 기준 버전이 없어요. 페이지를 새로고침해 주세요.", retryable: false },
@@ -46,7 +46,7 @@ export function isUuid(value: string): boolean {
 const ANONYMOUS_GIFT_LIMIT: DbErrorInfo = {
   status: 429,
   code: "anonymous_gift_limit",
-  message: "로그인 없이는 선물을 하나만 만들 수 있어요. 만든 선물을 이어서 쓰거나, 구글로 로그인하면 더 만들 수 있어요.",
+  message: "로그인 없이는 카드를 하나만 만들 수 있어요. 만든 카드를 이어서 쓰거나, 구글로 로그인하면 더 만들 수 있어요.",
   retryable: false,
 };
 

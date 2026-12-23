@@ -135,18 +135,18 @@ function GiftCard({ gift, onDeleted }: { gift: MyGift; onDeleted: (giftId: strin
         )}
         {/* 닫힌 것은 할 수 있는 일이 삭제뿐이라 더 보기를 거치지 않는다. */}
         {step === "idle" && !editable && (
-          <button ref={(node) => { menuRef.current = node; }} type="button" className={styles.danger} onClick={() => setStep("confirm")} aria-label={`${name} 선물 삭제`}>
+          <button ref={(node) => { menuRef.current = node; }} type="button" className={styles.danger} onClick={() => setStep("confirm")} aria-label={`${name} 카드 삭제`}>
             삭제
           </button>
         )}
         {step === "idle" && editable && (
           <details className={styles.giftOptions}>
-            <summary ref={menuRef} className={styles.action} aria-label={`${name} 선물 더 보기`}>더 보기</summary>
+            <summary ref={menuRef} className={styles.action} aria-label={`${name} 카드 더 보기`}>더 보기</summary>
             <div className={styles.optionActions}>
               {gift.status === "published" && (
                 <Link className={styles.action} prefetch={false} href={`/share/${gift.giftId}`}>링크 보기</Link>
               )}
-              <button type="button" className={styles.danger} onClick={() => setStep("confirm")} aria-label={`${name} 선물 삭제`}>
+              <button type="button" className={styles.danger} onClick={() => setStep("confirm")} aria-label={`${name} 카드 삭제`}>
                 삭제
               </button>
             </div>
@@ -163,9 +163,9 @@ function GiftCard({ gift, onDeleted }: { gift: MyGift; onDeleted: (giftId: strin
       {step !== "idle" && (
         <div className={styles.confirm} role="group" aria-label="삭제 확인">
           <p>
-            <strong>이 선물을 삭제할까요?</strong>
+            <strong>이 카드를 삭제할까요?</strong>
           </p>
-          <p>링크가 바로 닫히고 되돌릴 수 없어요. 이미 저장·캡처된 내용은 지울 수 없어요.</p>
+          <p>링크가 바로 닫히고 되돌릴 수 없어요.</p>
           {error && (
             <p className={styles.error} role="alert">
               {error}
@@ -198,7 +198,7 @@ export function MyGiftList({ gifts, isAnonymous }: { gifts: MyGift[]; isAnonymou
   const listRef = useRef<HTMLElement>(null);
 
   const onDeleted = (giftId: string) => {
-    // 누른 버튼이 카드와 함께 사라지므로 다음(없으면 앞) 선물 이름으로, 마지막 선물이었으면 '새 선물 만들기'로 포커스를 옮긴다.
+    // 누른 버튼이 카드와 함께 사라지므로 다음(없으면 앞) 카드 이름으로, 마지막 카드였으면 '새 카드 만들기'로 포커스를 옮긴다.
     const index = visible.findIndex((g) => g.giftId === giftId);
     const neighbor = visible[index + 1] ?? visible[index - 1];
     requestAnimationFrame(() => {
@@ -206,21 +206,21 @@ export function MyGiftList({ gifts, isAnonymous }: { gifts: MyGift[]; isAnonymou
       (target ?? listRef.current)?.focus();
     });
     setRemoved((prev) => new Set(prev).add(giftId));
-    toast("선물을 삭제했어요. 보낸 링크와 사진은 이제 열리지 않아요.");
-    // 새 선물 만들기 가능 여부(비로그인 1개 제한) 등을 서버 기준으로 다시 그린다.
+    toast("카드를 삭제했어요.");
+    // 새 카드 만들기 가능 여부(비로그인 1개 제한) 등을 서버 기준으로 다시 그린다.
     router.refresh();
   };
 
   return (
-    <section aria-label="선물 목록" ref={listRef} tabIndex={-1}>
+    <section aria-label="카드 목록" ref={listRef} tabIndex={-1}>
       {visible.length > 0 && (canCreate ? <NewGiftButton /> : (
         <p className={styles.notice}>
-          로그인 없이는 선물을 하나만 만들 수 있어요. 더 만들려면 <Link href="/start">구글로 저장</Link>해 주세요.
+          로그인 없이는 하나만 만들 수 있어요. 더 만들려면 <Link href="/start">구글로 저장</Link>해 주세요.
         </p>
       ))}
       {visible.length === 0 ? (
         <div className={styles.emptyList}>
-          <p>아직 만든 선물이 없어요.</p>
+          <p>아직 만든 카드가 없어요.</p>
           {canCreate && <NewGiftButton />}
         </div>
       ) : (

@@ -27,7 +27,7 @@ export function NewGiftButton() {
   return (
     <>
       <button type="button" className={styles.primaryButton} disabled={busy} onClick={create}>
-        {busy ? "준비하는 중…" : "새 선물 만들기"}
+        {busy ? "준비하는 중…" : "새 카드 만들기"}
       </button>
       {message && (
         <p className={styles.error} role="alert">

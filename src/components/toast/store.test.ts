@@ -5,8 +5,8 @@ import { createToastStore } from "./store.ts";
 test("알림을 띄우고 정한 시간이 지나면 사라진다", () => {
   const timers: (() => void)[] = [];
   const store = createToastStore((fn) => { timers.push(fn); return timers.length; });
-  store.show("선물을 삭제했어요.");
-  assert.deepEqual(store.get().map((t) => t.message), ["선물을 삭제했어요."]);
+  store.show("카드를 삭제했어요.");
+  assert.deepEqual(store.get().map((t) => t.message), ["카드를 삭제했어요."]);
   timers[0]();
   assert.deepEqual(store.get(), []);
 });

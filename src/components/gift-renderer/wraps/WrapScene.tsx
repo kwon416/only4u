@@ -3,7 +3,7 @@ import { Snowfall } from "@/components/winter/Snowfall";
 import { WinterLand, WinterSky } from "@/components/winter/WinterScene";
 import styles from "./wraps.module.css";
 
-// 선물 포장별 배경 그림. 색은 렌더러 루트의 data-wrap이 바꾸는 토큰을 쓴다(wraps.module.css).
+// 카드 디자인별 배경 그림. 색은 렌더러 루트의 data-wrap이 바꾸는 토큰을 쓴다(wraps.module.css).
 // 장식이므로 모두 aria-hidden이다.
 
 /** 종이 전체(표지) 또는 위쪽 띠(연 뒤 장면) 뒤를 채우는 바탕. 부모는 position: relative, isolation: isolate. */
@@ -25,7 +25,7 @@ export function WrapGround({ wrap, className }: { wrap: WrapId; className?: stri
   if (wrap === "snow-night") return <WinterLand className={className} />;
   return (
     <div className={className ? `${styles.ground} ${className}` : styles.ground} aria-hidden="true">
-      {wrap === "red-ribbon" ? <GiftPile /> : <Hearth />}
+      {wrap === "red-ribbon" ? <CardRow /> : <Hearth />}
     </div>
   );
 }
@@ -48,22 +48,30 @@ function RibbonCorner() {
   );
 }
 
-/** 바닥에 쌓인 선물 상자들 */
-function GiftPile() {
-  const boxes: [number, number, number, number, string][] = [
-    [-150, 150, 70, 60, "boxRed"], [-70, 170, 54, 40, "boxGreen"], [40, 140, 86, 70, "boxGold"],
-    [140, 168, 58, 42, "boxRed"], [210, 150, 74, 60, "boxGreen"], [300, 172, 50, 38, "boxGold"], [360, 146, 72, 64, "boxRed"],
-    [450, 166, 60, 44, "boxGreen"], [530, 150, 74, 60, "boxGold"],
+/** 바닥에 세워 둔 카드와 봉투들 */
+function CardRow() {
+  const items: [kind: "card" | "envelope", x: number, w: number, h: number, tone: string, tilt: number][] = [
+    ["envelope", -150, 82, 54, "toneRed", -4], ["card", -50, 50, 66, "toneGreen", 3], ["envelope", 20, 88, 58, "toneGold", -3],
+    ["card", 126, 48, 64, "toneRed", 4], ["envelope", 186, 82, 54, "toneGreen", 2], ["card", 286, 52, 70, "toneGold", -4],
+    ["envelope", 350, 84, 56, "toneRed", 3], ["card", 450, 50, 66, "toneGreen", -3], ["envelope", 520, 86, 56, "toneGold", 3],
   ];
   return (
     <svg viewBox="-400 0 1200 240" preserveAspectRatio="xMidYMax slice" focusable="false">
       <path className={styles.floor} d="M-400 206 C-200 196 0 212 200 204 S600 196 800 206 L800 240 L-400 240 Z" />
-      {boxes.map(([x, y, w, h, tone], i) => (
-        <g key={i}>
-          <rect className={styles[tone]} x={x} y={y} width={w} height={h} rx="3" />
-          <rect className={styles.boxRibbon} x={x + w / 2 - 4} y={y} width="8" height={h} />
-          <rect className={styles.boxRibbon} x={x} y={y + h / 2 - 4} width={w} height="8" />
-          <path className={styles.boxRibbon} d={`M${x + w / 2} ${y} c-10 -14 -24 -10 -18 -2 c3 3 12 3 18 2 Z M${x + w / 2} ${y} c10 -14 24 -10 18 -2 c-3 3 -12 3 -18 2 Z`} />
+      {items.map(([kind, x, w, h, tone, tilt]) => (
+        <g key={x} transform={`translate(${x} ${212 - h}) rotate(${tilt} ${w / 2} ${h})`}>
+          <rect className={styles[tone]} width={w} height={h} rx="3" />
+          {kind === "envelope" ? (
+            <>
+              <path className={styles.paperLine} d={`M3 3 L${w / 2} ${h * 0.56} L${w - 3} 3`} />
+              <circle className={styles.paperMark} cx={w / 2} cy={h * 0.54} r="6" />
+            </>
+          ) : (
+            <>
+              <rect className={styles.paperLine} x="5" y="5" width={w - 10} height={h - 10} rx="2" />
+              <path className={styles.paperMark} d={`M${w / 2} ${h * 0.24} l${w * 0.2} ${h * 0.24} h-${w * 0.08} l${w * 0.12} ${h * 0.2} h-${w * 0.48} l${w * 0.12} -${h * 0.2} h-${w * 0.08} Z`} />
+            </>
+          )}
         </g>
       ))}
     </svg>

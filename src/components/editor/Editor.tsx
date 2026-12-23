@@ -530,7 +530,7 @@ export function Editor({ initial, isAnonymous }: Props) {
           <button type="button" className={styles.smallButton} onClick={copyMine}>내 글 복사하기</button>
           <p role="status">{copyResult}</p>
           <textarea className={styles.input} readOnly rows={6} value={recoveryText} aria-label="복사할 내 글" onFocus={(e) => e.currentTarget.select()} />
-          <Link href="/my" onNavigate={(event) => navigateAfterSave("/my", event)}>내 선물로 가기</Link>
+          <Link href="/my" onNavigate={(event) => navigateAfterSave("/my", event)}>내 카드로 가기</Link>
         </div>
       </div>
     );
@@ -540,7 +540,7 @@ export function Editor({ initial, isAnonymous }: Props) {
     <div className={wide ? `${styles.page} ${styles.pageWide}` : styles.page} role="main" ref={pageRef}>
       <header className={styles.top} ref={topRef}>
         <Link href="/my" className={styles.back} onNavigate={(event) => navigateAfterSave("/my", event)}>
-          ← 내 선물
+          ← 내 카드
         </Link>
         <SaveStatus
           state={saveState}
@@ -558,7 +558,7 @@ export function Editor({ initial, isAnonymous }: Props) {
       {saveState.status === "conflict" && (
         <div className={styles.alert} role="alert" ref={conflictRef}>
           <p>
-            <strong>다른 탭이나 기기에서 먼저 저장한 내용이 있어요.</strong> 덮어쓰지 않도록 자동 저장을 멈췄어요.
+            <strong>다른 곳에서 먼저 저장한 내용이 있어요.</strong> 자동 저장을 멈췄어요.
           </p>
           <div className={styles.row}>
             <button type="button" className={styles.smallButton} onClick={copyMine}>
@@ -568,7 +568,7 @@ export function Editor({ initial, isAnonymous }: Props) {
               서버 버전 불러오기
             </button>
           </div>
-          <p className={styles.help}>서버 버전을 불러오면 이 화면에서 고친 내용은 사라져요. 먼저 내 글을 복사해 두세요.</p>
+          <p className={styles.help}>불러오면 지금 고친 내용은 사라져요. 먼저 내 글을 복사해 두세요.</p>
           {copyResult && <p>{copyResult}</p>}
           {copyText !== null && (
             <textarea className={styles.input} readOnly rows={6} value={copyText} aria-label="복사할 내 글" onFocus={(e) => e.currentTarget.select()} />
@@ -594,10 +594,10 @@ export function Editor({ initial, isAnonymous }: Props) {
       <div className={wide ? styles.split : undefined}>
       {(wide || view === "edit") && (
         <form className={styles.form} onSubmit={(e) => e.preventDefault()} noValidate>
-          <h1 className={styles.title}>크리스마스 선물 만들기</h1>
+          <h1 className={styles.title}>크리스마스 카드 만들기</h1>
           {initial.firstPublishedAt && (
             <div className={styles.editSummary}>
-              <p>수정 내용을 반영하면 받은 사람도 볼 수 있어요. <Link href={`/share/${giftId}`} onNavigate={(event) => navigateAfterSave(`/share/${giftId}`, event)}>보낸 링크 보기</Link></p>
+              <p>다시 발행해야 받은 사람에게 보여요. <Link href={`/share/${giftId}`} onNavigate={(event) => navigateAfterSave(`/share/${giftId}`, event)}>보낸 링크 보기</Link></p>
             </div>
           )}
           {/* 비어 있는 칸은 각 칸 아래에 안내한다. 화면 읽기 프로그램에는 한 번에 알린다. */}
@@ -624,7 +624,7 @@ export function Editor({ initial, isAnonymous }: Props) {
           />
 
           <div className={styles.section}>
-            <TextField id="draft-letter" label="전하고 싶은 마음" value={fields.letter} onChange={setField("letter")}
+            <TextField id="draft-letter" label="전하고 싶은 말" value={fields.letter} onChange={setField("letter")}
               max={LIMITS.letter.max} required multiline rows={10} sectionLabel error={missingError("letter")} />
           </div>
 
@@ -639,7 +639,7 @@ export function Editor({ initial, isAnonymous }: Props) {
               rows={3}
               sectionLabel
               placeholder="예: 25일에 케이크 들고 갈게"
-              help="선물 마지막 장면에 보여요. 주소나 비밀번호는 적지 마세요."
+              help="마지막 장면에 보여요. 주소·비밀번호는 적지 마세요."
             />
           </div>
 
@@ -647,7 +647,7 @@ export function Editor({ initial, isAnonymous }: Props) {
             // 맨 아래 대신 화면 아래에 떠 있는 버튼. 살짝 내려 쓰기 시작하면 나타난다.
             <div data-floating={showFloating} className={showFloating ? `${styles.floatingAction} ${styles.floatingVisible}` : styles.floatingAction}>
               <button type="button" className={styles.primaryButton} onClick={previewForPublish}>
-                선물 미리보기
+                카드 미리보기
               </button>
             </div>
           )}

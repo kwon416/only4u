@@ -18,7 +18,7 @@ export type GiftDraft = {
   photos: DraftPhoto[];
   letter: string;
   giftHint: string;
-  /** 선물 포장. 기존 문서에는 없을 수 있어 읽을 때 기본값을 채운다. */
+  /** 카드 디자인. 기존 문서에는 없을 수 있어 읽을 때 기본값을 채운다. */
   wrap: WrapId;
 };
 

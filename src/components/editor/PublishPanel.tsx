@@ -95,17 +95,17 @@ export function PublishPanel({ giftId, isAnonymous, expiresAt, confirmedExpiresA
       <div className={styles.notice}>
         {republish ? (
           <p>
-            같은 링크에 수정 내용이 보여요. <strong suppressHydrationWarning>{expiry.date}</strong>까지 열려요.
+            같은 링크에 반영돼요. <strong suppressHydrationWarning>{expiry.date}</strong>까지 열려요.
           </p>
         ) : expiry.date !== null ? (
           <p>
-            <strong>{expiry.date}</strong>{expiry.exact ? "까지" : "쯤까지"} 열리고 그 뒤 자동으로 지워져요. 고쳐도 늘어나지 않아요.
+            <strong>{expiry.date}</strong>{expiry.exact ? "까지" : "쯤까지"} 열려요.
           </p>
         ) : (
-          <p>{clockUnavailable ? "만료 예정일을 확인하지 못했어요. 인터넷 연결을 확인한 뒤 잠시 기다려 주세요." : "만료 예정일을 확인하고 있어요."}</p>
+          <p>{clockUnavailable ? "만료일을 확인하지 못했어요. 인터넷 연결을 확인해 주세요." : "만료일을 확인하고 있어요."}</p>
         )}
-        <p>링크를 받은 사람은 다른 사람에게 전달할 수 있어요.</p>
-        {isAnonymous && <p>이 브라우저에서만 고치거나 지울 수 있어요. 브라우저 기록을 지우면 관리할 수 없어요.</p>}
+        <p>링크가 있으면 누구나 볼 수 있어요.</p>
+        {isAnonymous && <p>이 브라우저에서만 수정·삭제할 수 있어요. 기록을 지우면 할 수 없어요.</p>}
       </div>
 
       {republish && upToDate && blockers.length === 0 && (
@@ -117,7 +117,7 @@ export function PublishPanel({ giftId, isAnonymous, expiresAt, confirmedExpiresA
       {blockers.length > 0 && (
         <div className={styles.alert}>
           <p>
-            <strong>발행하려면 먼저 확인해 주세요</strong>
+            <strong>먼저 확인해 주세요</strong>
           </p>
           <ul>
             {blockers.map((b) => (
@@ -132,7 +132,7 @@ export function PublishPanel({ giftId, isAnonymous, expiresAt, confirmedExpiresA
       {needsConsent && (
         <label className={styles.checkRow}>
           <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-          <span>써도 되는 사진이고, 사진 속 사람에게도 허락을 받았어요.</span>
+          <span>사진을 써도 된다는 허락을 받았어요.</span>
         </label>
       )}
 

@@ -146,7 +146,7 @@ test("flush는 대기 중인 저장을 바로 보내고 결과를 알려 준다"
   assert.equal(sent.length, 1);
 });
 
-test("flush 실패면 false, 삭제된 선물(gone)은 더 보내지 않는다", async () => {
+test("flush 실패면 false, 삭제된 카드(gone)는 더 보내지 않는다", async () => {
   const { c, sent } = setup(async () => ({ ok: false, kind: "gone", message: "없음" }));
   c.update("a");
   assert.equal(await c.flush(), false);

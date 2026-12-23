@@ -90,7 +90,7 @@ test("정리: 전체 순서와 개수", async () => {
   assert.deepEqual(calls.deletedUsers, ["u-old"]);
 });
 
-test("정리: 선물 파일 삭제가 실패하면 행을 지우지 않고 다음 실행으로 미룬다", async () => {
+test("정리: 카드 파일 삭제가 실패하면 행을 지우지 않고 다음 실행으로 미룬다", async () => {
   const { ports, calls } = fakePorts({ removeFiles: async () => false });
   const report = await runCleanup(ports, OPTIONS);
   assert.equal(report.purgedGifts, 1); // g2는 빈 폴더라 행 삭제
@@ -106,7 +106,7 @@ test("정리: 선물 파일 삭제가 실패하면 행을 지우지 않고 다�
   assert.ok(!calls.rpc.includes("mark_originals_deleted"));
 });
 
-test("정리: 폴더 목록을 못 읽으면 그 선물은 건너뛴다", async () => {
+test("정리: 폴더 목록을 못 읽으면 그 카드는 건너뛴다", async () => {
   const { ports } = fakePorts({ listFolder: async (f) => (f.endsWith("g1") ? null : []) });
   const report = await runCleanup(ports, OPTIONS);
   assert.equal(report.purgedGifts, 1);

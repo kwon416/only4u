@@ -22,13 +22,13 @@ export default async function StartPage() {
     <WinterPage>
       <main className={styles.main}>
         <h1 className={styles.title}>
-          {user ? (user.isAnonymous ? "선물 보관과 관리" : "내 계정") : "선물 시작하기"}
+          {user ? (user.isAnonymous ? "카드 보관과 관리" : "내 계정") : "카드 만들기"}
         </h1>
 
         {user && (
           <p>
             <Link className={user.isAnonymous ? styles.secondaryButton : styles.primaryButton} href="/my">
-              내 선물
+              내 카드
             </Link>
           </p>
         )}
@@ -45,8 +45,8 @@ export default async function StartPage() {
           <section className={styles.card} aria-labelledby="status-anon">
             <h2 id="status-anon" className={styles.cardTitle}>로그인 없이 시작한 상태예요</h2>
             <ul className={styles.notes}>
-              <li>7일 동안 보관돼요. 구글로 저장하면 30일로 늘어나요.</li>
-              <li>이 브라우저에서만 고칠 수 있어요. 브라우저 기록을 지우면 관리할 수 없어요.</li>
+              <li>7일 동안 열려요. 구글로 저장하면 30일로 늘어나요.</li>
+              <li>이 브라우저에서만 수정·삭제할 수 있어요. 기록을 지우면 할 수 없어요.</li>
             </ul>
             {inApp ? (
               <p className={styles.muted}>구글 저장은 기본 브라우저에서 할 수 있어요.</p>

@@ -25,7 +25,7 @@ export type RenderGift = {
   letter: string;
   /** 하나 더 전하는 말(빈 문자열 가능). 마무리 장면에 바로 보인다. */
   giftHint: string;
-  /** 선물 포장(테마+마무리 연출) */
+  /** 카드 디자인(테마+마무리 연출) */
   wrap: WrapId;
 };
 
@@ -42,14 +42,14 @@ export type GiftRendererProps = {
 };
 
 // ---------------------------------------------------------------------------
-// 수신 화면(W6)용: 표지는 별명만으로 그리고, 사진·편지·힌트는 “선물 열기”를 누른 뒤에 받아 온다.
+// 수신 화면(W6)용: 표지는 별명만으로 그리고, 사진·편지·힌트는 “카드 열기”를 누른 뒤에 받아 온다.
 // ---------------------------------------------------------------------------
 
 /** 표지에 보여 줄 수 있는 정보. 사진·편지·힌트는 넣지 않는다. */
 export type RenderCover = {
   recipientName: string;
   senderName: string;
-  /** 선물 포장. 개인 내용이 아니라 표지부터 쓴다. */
+  /** 카드 디자인. 개인 내용이 아니라 표지부터 쓴다. */
   wrap: WrapId;
 };
 
@@ -61,7 +61,7 @@ export type LoadGiftResult =
 export type LazyGiftRendererProps = {
   mode: "recipient";
   cover: RenderCover;
-  /** “선물 열기”를 누를 때 처음 호출한다. 성공하기 전에는 다시 누를 때만 다시 호출한다. */
+  /** “카드 열기”를 누를 때 처음 호출한다. 성공하기 전에는 다시 누를 때만 다시 호출한다. */
   loadGift: () => Promise<LoadGiftResult>;
   /** 수신 화면 하단 “신고·노출 중지 요청” 링크 */
   reportHref?: string;

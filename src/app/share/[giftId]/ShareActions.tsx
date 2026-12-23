@@ -24,7 +24,7 @@ function useCanShare(): boolean {
 }
 
 // 메신저에 붙는 문구에는 별명·사진·편지를 넣지 않는다.
-const SHARE_TEXT = "only4u 크리스마스 선물이 도착했어요.";
+const SHARE_TEXT = "only4u 크리스마스 카드가 도착했어요.";
 
 export function ShareActions({ token }: { token: string }) {
   const url = useShareUrl(token);
@@ -57,7 +57,7 @@ export function ShareActions({ token }: { token: string }) {
   return (
     <div>
       <label htmlFor="share-url" className={styles.subtitle}>
-        선물 링크
+        카드 링크
       </label>
       <input
         id="share-url"

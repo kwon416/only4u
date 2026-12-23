@@ -1,4 +1,4 @@
-// 선물 포장: 테마(표지·색·배경 효과)와 마무리 연출을 묶은 것. 보내는 사람이 미리보기에서 하나 고른다.
+// 카드 디자인: 테마(표지·색·배경 효과)와 마무리 연출을 묶은 것. 보내는 사람이 미리보기에서 하나 고른다.
 // 값을 바꾸면 docs/gift-draft.schema.json과 DB 함수 assert_draft_shape도 함께 바꾼다.
 export const WRAP_IDS = ["snow-night", "red-ribbon", "fireplace"] as const;
 
