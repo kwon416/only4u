@@ -23,7 +23,6 @@ const sampleGift: RenderGift = {
   photos: [
     { id: "sample-street", src: "/sample/winter-street.webp", width: 664, height: 548, caption: "함께 걷던 겨울" },
     { id: "sample-bakery", src: "/sample/winter-bakery.webp", width: 1374, height: 1145, caption: "눈 내리던 날, 작은 빵집 앞에서" },
-    { id: "sample-village", src: "/sample/snowy-window.svg", width: 960, height: 640, caption: "눈 내리는 마을" },
   ],
   letter: "창가에 작은 별을 걸어 뒀어. 어두워지면 마을의 불빛과 함께 빛날 거야.\n오늘 네 하루에도 작은 불빛 하나가 켜지길 바라.",
   giftHint: "별이 그려진 종이봉투 안을 열어 봐.",
