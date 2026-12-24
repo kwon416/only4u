@@ -36,8 +36,8 @@ export default function Home() {
       <section className={styles.hero} aria-labelledby="hero-heading">
         <PostHeader right={<HomeTopLink className={styles.topLink} />} />
         <div className={styles.heroCopy}>
-          <PostLabel>크리스마스 우체국</PostLabel>
-          <h1 id="hero-heading">한 사람에게,<br /> 크리스마스 우편</h1>
+          <PostLabel>크리스마스 카드</PostLabel>
+          <h1 id="hero-heading">한 사람에게,<br /> 크리스마스 편지</h1>
           <p>오래 간직하고 싶은 이야기를 한 통의 편지에.</p>
         </div>
         <div className={styles.heroArt}>
@@ -48,7 +48,7 @@ export default function Home() {
           <StartGiftButton />
           <a className={styles.sampleLink} href="#sample-heading"><span>미리보기</span><ArrowRight /></a>
         </div>
-        <p className={styles.postmark} aria-hidden="true"><StarMark />12월의 특별 우편 · 제1224호<StarMark /></p>
+        <p className={styles.postmark} aria-hidden="true"><StarMark />12월의 특별한 편지 · 제1224호<StarMark /></p>
       </section>
       <div className={styles.home}>
         <section className={styles.sample} aria-labelledby="sample-heading">

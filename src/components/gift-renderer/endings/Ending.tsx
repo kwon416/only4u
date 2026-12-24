@@ -4,6 +4,7 @@ import { useEffect, useId, useRef } from "react";
 import confetti from "canvas-confetti";
 import { motion } from "motion/react";
 import type { WrapId } from "../../../lib/draft/wrap";
+import { FoilHeartArt } from "./FoilHeartArt";
 import styles from "./endings.module.css";
 
 // 마무리 장면: 포장별 연출(3~4초) 뒤에 서명과 "하나 더 전하는 말"이 정지 화면으로 남는다.
@@ -22,7 +23,7 @@ type Props = {
 
 type Burst = (fire: confetti.CreateTypes) => number | undefined;
 
-const BURSTS: Record<Exclude<WrapId, "fireplace">, Burst> = {
+const BURSTS: Record<WrapId, Burst> = {
   // 위에서 별빛이 쏟아진다
   "snow-night": (fire) => {
     fire({ particleCount: 70, spread: 160, startVelocity: 18, gravity: 0.55, ticks: 260, origin: { x: 0.5, y: -0.05 },
@@ -34,6 +35,11 @@ const BURSTS: Record<Exclude<WrapId, "fireplace">, Burst> = {
     return window.setTimeout(() => fire({ particleCount: 60, spread: 80, startVelocity: 32, gravity: 0.8, ticks: 220, origin: { x: 0.5, y: 0.62 },
       shapes: ["circle"], colors: ["#b3283a", "#f2a7b3", "#fffdf7", "#e3be70"], scalar: 0.9 }), 900);
   },
+  // 불꽃이 켜지면 따뜻한 불티가 흩어진다
+  fireplace: (fire) => {
+    return window.setTimeout(() => fire({ particleCount: 50, spread: 360, startVelocity: 14, gravity: 0.4, ticks: 220, origin: { x: 0.5, y: 0.42 },
+      shapes: ["circle"], colors: ["#ffd9a8", "#e0793a", "#e3be70"], scalar: 0.8 }), 1500);
+  },
 };
 
 export function Ending({ wrap, sender, message, reducedMotion }: Props) {
@@ -41,7 +47,7 @@ export function Ending({ wrap, sender, message, reducedMotion }: Props) {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (reducedMotion || wrap === "fireplace" || !canvas) return;
+    if (reducedMotion || !canvas) return;
     const fire = confetti.create(canvas, { resize: true, disableForReducedMotion: true });
     const timer = BURSTS[wrap](fire);
     return () => {
@@ -61,8 +67,8 @@ export function Ending({ wrap, sender, message, reducedMotion }: Props) {
       <div className={styles.stage} aria-hidden="true">
         {wrap === "snow-night" && <StarArt still={reducedMotion} />}
         {wrap === "red-ribbon" && <BloomArt still={reducedMotion} />}
-        {wrap === "fireplace" && <HearthArt still={reducedMotion} />}
-        {wrap !== "fireplace" && <canvas ref={canvasRef} className={styles.canvas} />}
+        {wrap === "fireplace" && <FoilHeartArt still={reducedMotion} />}
+        <canvas ref={canvasRef} className={styles.canvas} />
       </div>
       <motion.div className={styles.words} {...reveal}>
         <p className={styles.signature}>{sender}의 크리스마스 카드</p>
@@ -121,50 +127,6 @@ function BloomArt({ still }: { still: boolean }) {
           initial={{ scaleY: 1 }} animate={{ scaleY: 0 }}
           transition={{ delay: 0.3, duration: 0.3, ease: "easeIn" }} style={{ transformOrigin: "50% 0%" }} />
       )}
-    </svg>
-  );
-}
-
-/** 따뜻한 벽난로: 금박 하트 안에 불이 켜지고 양옆에 겨울 잎이 드러난다. */
-function HearthArt({ still }: { still: boolean }) {
-  const glow = useId();
-  const foil = useId();
-  return (
-    <svg className={styles.art} viewBox="0 0 200 160" focusable="false">
-      <defs>
-        <radialGradient id={glow}>
-          <stop stopColor="var(--wrap-fire)" stopOpacity=".58" />
-          <stop offset="1" stopColor="var(--wrap-fire)" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id={foil} x2="0" y2="1">
-          <stop stopColor="var(--color-gold-2)" />
-          <stop offset=".55" stopColor="var(--color-gold)" />
-          <stop offset="1" stopColor="var(--wrap-fire)" />
-        </linearGradient>
-      </defs>
-      <motion.circle cx="100" cy="82" r="76" fill={`url(#${glow})`}
-        initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.8 }} />
-      <motion.path fill="none" stroke={`url(#${foil})`} strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round"
-        d="M100 122 C88 111 50 87 50 60 C50 33 83 26 100 49 C117 26 150 33 150 60 C150 87 112 111 100 122 Z"
-        initial={still ? false : { pathLength: 0 }} animate={{ pathLength: 1 }}
-        transition={{ duration: 1.45, ease: "easeInOut" }} />
-      <motion.g initial={still ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.85, duration: 0.85, ease: "easeOut" }}>
-        <path fill={`url(#${foil})`} d="M100 100 C84 100 80 85 90 73 Q89 81 94 82 C91 71 104 66 100 55 Q113 65 108 79 Q113 77 113 71 C125 90 111 100 100 100Z" />
-        <path fill="var(--color-gold-2)" d="M100 100 Q89 95 100 80 Q100 86 105 89 Q109 96 100 100Z" />
-      </motion.g>
-      <motion.g fill="var(--color-gold)" initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }}
-        transition={{ delay: 1.35, duration: 0.8 }}>
-        {[1, -1].map((side) => (
-          <g key={side} transform={side === 1 ? undefined : "translate(200 0) scale(-1 1)"}>
-            <path d="M87 125 Q56 118 39 88" fill="none" stroke="var(--color-gold)" strokeWidth=".65" />
-            <path d="M45 97 Q34 94 33 81 Q43 85 45 97 M55 109 Q43 108 37 99 Q48 100 55 109 M68 118 Q56 121 49 113 Q59 112 68 118 M66 117 Q56 110 58 99 Q66 106 66 117 M79 123 Q69 119 70 111 Q77 115 79 123" />
-            <circle cx="44" cy="118" r="1.6" /><circle cx="50" cy="123" r="1" />
-            <path d="M33 48 Q34 56 39 57 Q34 58 33 66 Q32 58 27 57 Q32 56 33 48" />
-          </g>
-        ))}
-        <path d="M100 13 Q101 24 108 25 Q101 26 100 37 Q99 26 92 25 Q99 24 100 13 M100 130 L103 135 L100 140 L97 135Z" />
-      </motion.g>
     </svg>
   );
 }
