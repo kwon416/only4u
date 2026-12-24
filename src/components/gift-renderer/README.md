@@ -7,11 +7,11 @@
 ## 구성과 구현 계획
 
 - `scenes.ts`: 표지 → 입력 순서의 사진 → 편지 → 마무리(항상). 장면 키는 사진 ID를 사용한다.
-- `story.ts`·`StoryPhotos.tsx`: 사진 스토리(장당 5초 항상 자동 넘김, 탭·스와이프, 길게 눌러 멈춤). 화면 버튼 없음. `playback`은 휴대폰 미리보기에서 `auto`(발행 영역을 보는 동안 `paused`), PC 작성 칸 옆 미리보기에서 `still`이다. PC는 `embedded`로 표지를 낮춘다. 넘김 여부는 `canAutoAdvance`가 정한다.
-- `wraps/`: 카드 디자인 3종의 배경 그림. 색은 렌더러 루트 `data-wrap`의 토큰으로 바꾼다.
+- `story.ts`·`StoryPhotos.tsx`: 사진 스토리(장당 5초 항상 자동 넘김, 탭·스와이프, 길게 눌러 멈춤). 화면 버튼 없음. `playback`은 휴대폰 미리보기에서 `auto`(발행 영역을 보는 동안 `paused`), PC 작성 칸 옆 미리보기에서 `still`이다. 한 화면에 담을 높이는 놓이는 쪽이 CSS 변수 `--card-h`로 정한다. 넘김 여부는 `canAutoAdvance`가 정한다.
+- 카드 디자인 3종은 배치가 같고 렌더러 루트 `data-wrap`의 색 토큰과 내리는 것만 다르다. 봉투 그림은 `../post/Envelope.tsx`.
 - `endings/`: 포장별 마무리 연출(Motion·canvas-confetti)과 서명·하나 더 전하는 말.
 - `GiftRenderer.tsx`: 현재 장면만 마운트, 버튼 이동, 제목 포커스, 한 곳의 진행 라이브 알림, 동일 URL 사진 재시도.
-- `GiftRenderer.module.css`: 종이색·소나무색의 고정 크리스마스 테마와 직접 만든 CSS 장식. 시스템 글꼴, 가변 너비, 자연스러운 문서 스크롤.
+- `GiftRenderer.module.css`: Figma ‘도착한 편지·사진·펼쳐진 손편지’ 배치. 사진 크기는 남은 자리(container query)와 원본 비율로 정해 잘리지 않는다.
 - `/dev/renderer`: 1장·6장(세 번째 사진 실패)·인지 문자 2,000자 편지·힌트 없음. 프로덕션은 404.
 - `public/dev/generate-images.mjs`: 외부 자료 없이 세 비율의 단색 SVG 생성. 사용자 업로드 형식에 SVG를 추가하는 작업은 아니다.
 
@@ -27,6 +27,7 @@
 검토할 경계: 사진 설명 없음, 사진 실패 후에도 편지 이동, 작성 중 사진 삭제/힌트 제거,
 여러 렌더러의 포커스 간섭, 길거나 태그처럼 생긴 일반 텍스트.
 
+(`verify-browser.mjs`는 이전 화면의 문구와 마크업을 기준으로 해, 지금 화면에서는 그대로 통과하지 않는다.)
 브라우저 자동 검사는 개발 서버를 켠 상태에서 `node src/components/gift-renderer/verify-browser.mjs`로 실행한다.
 기본 브라우저는 Windows의 Microsoft Edge이며 `RENDERER_BROWSER`, `RENDERER_URL`로 실행 파일과 서버 주소를 바꿀 수 있다.
 새 테스트 의존성 없이 Chromium DevTools Protocol을 사용한다. 200% 글자 확대와 720px 화면의 200% 확대에 해당하는 360 CSS px 재배치를 검사한다.
@@ -38,7 +39,7 @@
 
 ## 통합 담당에게
 
-표지에서는 사진 요소와 편지·힌트 본문을 렌더링하지 않는다. 사진은 `카드 열기` 후 현재 장면에서만 요청한다.
+표지에서는 사진 요소와 편지·힌트 본문을 렌더링하지 않는다. 사진은 `봉투 열기` 후 현재 장면에서만 요청한다.
 W6 수신 화면은 클라이언트 컴포넌트에서 `<GiftRenderer mode="recipient" cover={cover} loadGift={loadGift} reportHref="/report" />`를 사용한다.
 표지 응답에는 두 별명만 넣고, `loadGift`는 본문 요청을 시작하는 함수로 전달한다. 렌더러가 개봉 버튼을 눌렀을 때 처음 호출한다.
 실패 응답의 `message`에는 수신자에게 바로 보여 줄 한국어만 넣고, 다시 시도할 수 있는 경우에만 `retryable: true`를 반환한다.

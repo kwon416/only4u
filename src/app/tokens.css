@@ -12,68 +12,41 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 300ms; --dur-reveal: 600ms;
 
-  /* 종이: 바탕, 카드·종이면, 옅은 채움 */
-  --color-paper: #f3f5f9; --color-paper-2: #fffdf7; --color-paper-3: #f1ece6;
-  /* 글자: 본문, 소나무 잉크(선물 화면), 흐린 글자(앱·선물 화면) */
-  --color-ink: #2a2522; --color-ink-2: #203e34; --color-muted: #6b625c; --color-muted-2: #53675e;
-  /* 선: 앱 화면, 선물 화면 */
-  --color-rule: #eadfd6; --color-rule-2: #d7ded2;
-  /* 주 색(소나무 초록)과 그 위 글자, 눌림·hover, 포커스 */
-  --color-accent: #174b3b; --color-accent-ink: #fffdf7; --color-accent-hover: #24644e; --color-accent-soft: #e9efe5; --color-focus: #174b3b;
-  /* 상태: 오류·삭제·저장 실패에만 빨강 */
-  --color-error: #a1160f; --color-error-soft: #fbe4e1; --color-error-rule: #efb7b0;
-  --color-success: #1d5b33; --color-success-soft: #e7f2ea;
-  --color-notice-soft: #fff6e8;
-  /* 장식(선물 화면 전용): 열매, 금색, 불빛 */
-  /* 겨울 밤 장면(소개·수신 표지): 밤하늘 위·아래, 먼 산, 눈밭, 눈 그림자, 바깥 서리 바탕, 밤 위 흐린 글자, 장식 빨강(오류에 쓰지 않음) */
-  --color-night: #14223f; --color-night-2: #2c4573; --color-night-3: #3b5486;
-  --color-snow: #f6f1f4; --color-snow-2: #dfe5ef; --color-frost: #edf2f8;
-  --color-night-ink: var(--color-paper-2); --color-night-muted: #cdd6e8; --color-ornament-red: #c43a43;
-  --color-berry: #9d303c; --color-ornament: #a77a37; --color-gold: #d8af57; --color-gold-2: #e3be70; --color-glow: #e6bd6b66;
+  /* 종이: 바탕(우체국 종이), 편지지, 옅은 채움(폴라로이드 선반) */
+  --color-paper: #f5eddc; --color-paper-2: #fff7e8; --color-paper-3: #e9ddc7; --color-polaroid: #fef5e4;
+  /* 글자: 본문(갈색 잉크), 제목(짙은 초록), 흐린 글자 */
+  --color-ink: #493125; --color-ink-2: #233c31; --color-muted: #74594a; --color-muted-2: #74594a;
+  /* 선: 편지지 테두리, 인쇄 테두리 */
+  --color-rule: #d5be9b; --color-rule-2: #ccb592;
+  /* 주 색(우체국 빨강)과 그 위 글자, 눌림·hover, 보조 버튼(초록), 포커스 */
+  --color-accent: #8f292d; --color-accent-ink: #f6e9d1; --color-accent-hover: #7a2226; --color-accent-soft: #f3e0cd; --color-focus: #233c31;
+  /* 상태: 오류·삭제·저장 실패. 주 버튼도 빨강이므로 늘 글자로 함께 알린다 */
+  --color-error: #a1160f; --color-error-soft: #fbe4da; --color-error-rule: #e3a99b;
+  --color-success: #1d5b33; --color-success-soft: #e3ebd5;
+  --color-notice-soft: #f7e7c9;
+  /* 받는 화면의 밤(짙은 초록 종이). 카드 디자인마다 GiftRenderer.module.css가 바꿔 끼운다 */
+  --color-night: #1d382e; --color-night-2: #11271f;
+  --color-night-ink: #f6e9d1; --color-night-muted: #ead8b6;
+  --color-gold: #d9ba82; --color-gold-2: #eed8ad;
 
-  /* 글꼴: 제목은 명조, 본문은 시스템 고딕, 로고는 세리프 */
-  --font-display: var(--font-gowun-batang), "AppleMyungjo", "Batang", Georgia, ui-serif, serif;
-  --font-body: system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", ui-sans-serif, sans-serif;
-  --font-brand: Georgia, ui-serif, serif;
-  --font-outlier: var(--font-body);
+  /* 우체국 머리말·분류 문구(밤 위에서는 렌더러가 금색으로 바꾼다) */
+  --post-label: var(--color-accent); --post-rule: color-mix(in srgb, var(--color-accent) 34%, transparent); --post-shadow: #35211530;
+
+  /* 글꼴: 제목은 명조, 본문은 시스템 고딕(안드로이드는 Noto Sans KR), 로고·숫자·손글씨 */
+  --font-display: var(--font-noto-serif-kr), "AppleMyungjo", "Batang", Georgia, ui-serif, serif;
+  --font-body: "Noto Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", ui-sans-serif, sans-serif;
+  --font-brand: var(--font-marck-script), "Snell Roundhand", cursive;
+  --font-numeral: var(--font-cormorant), Georgia, serif;
+  --font-hand: var(--font-nanum-pen), "Nanum Pen Script", cursive;
 
   /* 모양 */
-  --radius-card: 12px; --radius-control: 8px; --radius-pill: 999px; --radius-frame: 28px; --rule-hair: 1px; --shadow-card: none;
-  --shadow-frame: 0 24px 56px -28px color-mix(in oklab, var(--color-night) 55%, transparent);
-  --control-height: 48px; --control-height-main: 52px;
+  --radius-card: 3px; --radius-control: 4px; --radius-pill: 999px; --rule-hair: 1px; 
+  --shadow-paper: 0 6px 16px var(--post-shadow);
+  --control-height: 48px; --control-height-main: 54px;
   --tracking-display: -0.02em;
 
   /* 레이아웃(모바일 중심) */
   --container: 44rem; --gutter: 16px;
 
   --z-base: 1; --z-raised: 10; --z-sticky: 200; --z-modal: 400; --z-toast: 500;
-}
-
-@media (prefers-color-scheme: dark) {
-  [data-app-sheet] {
-    color-scheme: dark;
-    --color-paper: #121c25;
-    --color-paper-2: #1c2a35;
-    --color-paper-3: #263744;
-    --color-ink: #f6f4ef;
-    --color-ink-2: #e3f1e8;
-    --color-muted: #bac6cf;
-    --color-muted-2: #afc8be;
-    --color-rule: #637581;
-    --color-rule-2: #627c75;
-    --color-accent: #95dec1;
-    --color-accent-hover: #b7efd9;
-    --color-accent-ink: #10291e;
-    --color-accent-soft: #203e34;
-    --color-focus: var(--color-gold-2);
-    --color-error: #ffafa9;
-    --color-error-soft: #452426;
-    --color-error-rule: #da827b;
-    --color-success: #a1e9bb;
-    --color-success-soft: #163b2c;
-    --color-notice-soft: #3a3023;
-    color: var(--color-ink);
-    caret-color: var(--color-accent);
-  }
-  [data-app-sheet] section[data-wrap] { color-scheme: light; }
 }

@@ -1,70 +1,17 @@
-/* Hallmark · theme: brand · redesign: restyle · system in design.md, stamp in src/app/globals.css */
-.main {
-  min-height: 100dvh;
-  padding: max(var(--space-md), env(safe-area-inset-top)) max(var(--space-sm), env(safe-area-inset-right)) max(var(--space-xl), env(safe-area-inset-bottom)) max(var(--space-sm), env(safe-area-inset-left));
-  background: linear-gradient(180deg, var(--color-frost) 0%, var(--color-paper) 80%);
-}
-.main > * { max-width: var(--container); margin-inline: auto; }
+.main { --card-h: 100dvh; min-block-size: 100dvh; }
+/* 편지가 길어 스크롤바가 생겨도 데스크톱에서 화면 폭이 흔들리지 않게 자리를 늘 비워 둔다 */
+:global(html):has(.main) { scrollbar-gutter: stable; }
 
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.panel {
-  margin: 15vh auto var(--space-lg);
-  padding: var(--space-lg) var(--space-lg);
-  background: var(--color-paper-2);
-  border: var(--rule-hair) solid var(--color-rule-2);
-  border-top: 5px solid var(--color-accent);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-frame);
-  text-align: center;
-}
-
-.title {
-  color: var(--color-accent);
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  margin: 0 0 var(--space-sm);
-}
-
-.muted {
-  color: var(--color-muted-2);
-  font-size: var(--text-sm);
-}
-
-.button { composes: primary tall from "../../components/ui/button.module.css"; margin-top: var(--space-sm); }
-
-.footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2xs) var(--space-lg);
-}
-
-.footer a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--color-muted-2);
-}
-
-/* 안내 카드는 떠오르며 나타나고, 확인 중에는 눈송이 세 개가 차례로 통통 튄다 */
-.panel { animation: panelIn var(--dur-reveal) var(--ease-out) both; }
+/* 카드를 불러오기 전·열 수 없을 때는 우체국 종이 틀에 안내만 둔다 */
+.panel { margin-block: 12vh var(--space-lg); text-align: center; animation: panelIn var(--dur-reveal) var(--ease-out) both; }
 @keyframes panelIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.title { margin: 0 0 var(--space-sm); font-family: var(--font-display); font-size: var(--text-xl); }
+.button { composes: primary tall from "../../components/ui/button.module.css"; margin-block-start: var(--space-sm); }
+.footer { text-align: center; font-size: var(--text-sm); }
+.footer a { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--color-muted-2); }
 .dots { display: inline-flex; gap: var(--space-xs); margin-block-end: var(--space-xs); }
-.dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--color-night-3); animation: hop 900ms var(--ease-in-out) infinite; }
+.dots i { inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--color-accent); animation: hop 900ms var(--ease-in-out) infinite; }
 .dots i:nth-child(2) { animation-delay: 150ms; }
 .dots i:nth-child(3) { animation-delay: 300ms; }
 @keyframes hop { 0%, 100% { transform: translateY(0); opacity: .45; } 40% { transform: translateY(-6px); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .panel, .dots i { animation: none; } }
-
-/* 편지가 길어 스크롤바가 생겨도 데스크톱에서 화면 폭이 흔들리지 않게 자리를 늘 비워 둔다 */
-:global(html):has(.main) { scrollbar-gutter: stable; }

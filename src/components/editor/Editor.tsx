@@ -28,6 +28,7 @@ import {
   type PhotoItem,
   type PhotoUpload,
 } from "./model";
+import { ArrowLeft, MailIcon } from "@/components/post/icons";
 import { toast, toastStore } from "@/components/toast/store";
 import { PhotoList } from "./PhotoList";
 import { PublishPanel } from "./PublishPanel";
@@ -136,7 +137,9 @@ export function Editor({ initial, isAnonymous }: Props) {
     const update = () => {
       const active = document.activeElement;
       const typing = active instanceof HTMLElement && active.matches("input:not([type=checkbox]):not([type=file]), textarea");
-      setShowFloating(window.scrollY > 120 && !typing);
+      // 화면이 길어 120px도 내릴 수 없으면 처음부터 보인다.
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      setShowFloating((window.scrollY > 120 || scrollable <= 240) && !typing);
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -169,7 +172,6 @@ export function Editor({ initial, isAnonymous }: Props) {
   };
 
   const openPreview = () => {
-    if (view === "preview") window.scrollTo(0, 0);
     setFocusRequest(null);
     setRendererKey((key) => key + 1);
     setView("preview");
@@ -537,11 +539,13 @@ export function Editor({ initial, isAnonymous }: Props) {
   }
 
   return (
-    <div className={wide ? `${styles.page} ${styles.pageWide}` : styles.page} role="main" ref={pageRef}>
+    <div className={styles.page} role="main" ref={pageRef}>
       <header className={styles.top} ref={topRef}>
-        <Link href="/my" className={styles.back} onNavigate={(event) => navigateAfterSave("/my", event)}>
-          ← 내 카드
-        </Link>
+        {!wide && view === "preview" ? (
+          <button type="button" className={styles.back} onClick={() => setView("edit")}><ArrowLeft />편지 고치기</button>
+        ) : (
+          <Link href="/my" className={styles.back} onNavigate={(event) => navigateAfterSave("/my", event)}>내 카드</Link>
+        )}
         <SaveStatus
           state={saveState}
           uploading={fields.photos.filter((p) => p.upload && p.upload.stage !== "failed").length}
@@ -577,24 +581,14 @@ export function Editor({ initial, isAnonymous }: Props) {
         </div>
       )}
 
-      {!wide && <div className={styles.tabs} role="group" aria-label="화면 전환">
-        <button type="button" className={view === "edit" ? styles.tabActive : styles.tab} aria-pressed={view === "edit"} onClick={() => setView("edit")}>
-          작성
-        </button>
-        <button
-          type="button"
-          className={view === "preview" ? styles.tabActive : styles.tab}
-          aria-pressed={view === "preview"}
-          onClick={openPreview}
-        >
-          미리보기
-        </button>
-      </div>}
-
       <div className={wide ? styles.split : undefined}>
       {(wide || view === "edit") && (
         <form className={styles.form} onSubmit={(e) => e.preventDefault()} noValidate>
-          <h1 className={styles.title}>크리스마스 카드 만들기</h1>
+          <div className={styles.intro}>
+            <p className={styles.kicker}>겨울 특별 우편 / 편지 쓰기</p>
+            <h1 className={styles.title}>손편지 쓰기</h1>
+            <p>올해 꼭 전하고 싶은 이야기를 적어 보세요.</p>
+          </div>
           {initial.firstPublishedAt && (
             <div className={styles.editSummary}>
               <p>다시 발행해야 받은 사람에게 보여요. <Link href={`/share/${giftId}`} onNavigate={(event) => navigateAfterSave(`/share/${giftId}`, event)}>보낸 링크 보기</Link></p>
@@ -603,12 +597,12 @@ export function Editor({ initial, isAnonymous }: Props) {
           {/* 비어 있는 칸은 각 칸 아래에 안내한다. 화면 읽기 프로그램에는 한 번에 알린다. */}
           <p className={styles.srOnly} role="alert">{showMissing && missingIssues.length > 0 ? `필수 항목 ${missingIssues.length}개를 채워 주세요.` : ""}</p>
 
-          <section className={styles.section} aria-labelledby="names-title">
-            <h2 id="names-title" className={styles.sectionTitle}>
-              누구에게 보내나요?
-            </h2>
-            <TextField id="draft-recipientName" label="받는 사람 별명" value={fields.recipientName} onChange={setField("recipientName")} max={LIMITS.name.max} required placeholder="예: 눈사람" error={missingError("recipientName")} />
-            <TextField id="draft-senderName" label="보내는 사람 별명" value={fields.senderName} onChange={setField("senderName")} max={LIMITS.name.max} required placeholder="예: 루돌프" error={missingError("senderName")} />
+          <section className={styles.letterSheet} aria-label="편지지">
+            <p className={styles.letterMark} aria-hidden="true"><span>크리스마스 편지지</span><span className={styles.letterDate}>12. 24.</span></p>
+            <TextField id="draft-recipientName" label="받는 사람" variant="name" value={fields.recipientName} onChange={setField("recipientName")} max={LIMITS.name.max} required placeholder="별명" error={missingError("recipientName")} />
+            <TextField id="draft-letter" label="전하고 싶은 말" variant="letter" value={fields.letter} onChange={setField("letter")}
+              max={LIMITS.letter.max} required multiline rows={6} placeholder="전하고 싶은 말을 적어 주세요." error={missingError("letter")} />
+            <TextField id="draft-senderName" label="보내는 사람" variant="name" value={fields.senderName} onChange={setField("senderName")} max={LIMITS.name.max} required placeholder="별명" error={missingError("senderName")} />
           </section>
 
           <PhotoList
@@ -623,12 +617,7 @@ export function Editor({ initial, isAnonymous }: Props) {
             onCaption={(id, caption) => patchItem(id, { caption })}
           />
 
-          <div className={styles.section}>
-            <TextField id="draft-letter" label="전하고 싶은 말" value={fields.letter} onChange={setField("letter")}
-              max={LIMITS.letter.max} required multiline rows={10} sectionLabel error={missingError("letter")} />
-          </div>
-
-          <div className={styles.section}>
+          <div className={styles.shelfSection}>
             <TextField
               id="draft-giftHint"
               label="하나 더 전하는 말"
@@ -647,7 +636,7 @@ export function Editor({ initial, isAnonymous }: Props) {
             // 맨 아래 대신 화면 아래에 떠 있는 버튼. 살짝 내려 쓰기 시작하면 나타난다.
             <div data-floating={showFloating} className={showFloating ? `${styles.floatingAction} ${styles.floatingVisible}` : styles.floatingAction}>
               <button type="button" className={styles.primaryButton} onClick={previewForPublish}>
-                카드 미리보기
+                <MailIcon />봉투 미리보기
               </button>
             </div>
           )}
@@ -657,7 +646,7 @@ export function Editor({ initial, isAnonymous }: Props) {
         <section ref={previewRef} className={wide ? styles.previewArea : `${styles.previewArea} ${styles.previewDocked}`} aria-label="받는 화면 미리보기">
           <WrapPicker value={fields.wrap} onChange={(wrap) => setFields((f) => ({ ...f, wrap }))} />
           <div className={styles.previewGift}>
-            <GiftRenderer key={rendererKey} gift={previewGift} mode="preview" embedded={wide}
+            <GiftRenderer key={rendererKey} gift={previewGift} mode="preview"
               // 휴대폰은 받는 화면처럼 넘긴다. 발행 영역을 보는 동안은 화면이 밀리지 않게 멈춘다. PC는 작성 중이라 넘기지 않는다.
               playback={wide ? "still" : publishInView ? "paused" : "auto"} />
           </div>
@@ -675,11 +664,6 @@ export function Editor({ initial, isAnonymous }: Props) {
             onNavigateShare={(event) => navigateAfterSave(`/share/${giftId}`, event)}
             needsConsent={needsConsent}
           />
-          {!wide && (
-            <button type="button" className={styles.secondaryButton} onClick={() => setView("edit")}>
-              작성으로 돌아가기
-            </button>
-          )}
           {!wide && (
             <div data-floating={!publishInView} className={publishInView ? styles.floatingAction : `${styles.floatingAction} ${styles.floatingVisible}`}>
               <button type="button" className={styles.primaryButton} disabled={publishing} onClick={publishShortcut.onClick}>

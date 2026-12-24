@@ -59,12 +59,13 @@ const HOLD_MS = 300;
  * 사진 위 터치 영역. 왼쪽 1/3 탭은 이전, 나머지 탭은 다음, 좌우로 밀면 넘기고, 길게 누르면 잠시 멈춘다.
  * 안쪽의 버튼(사진 다시 시도 등)을 누른 것은 넘김으로 보지 않는다.
  */
-export function StoryTapZone({ onAction, onHoldChange, children, tap = true }: {
+export function StoryTapZone({ onAction, onHoldChange, children, tap = true, className }: {
   onAction: (action: "prev" | "next") => void;
   /** false면 좌우로 밀기만 받는다(편지처럼 읽는 장면). 탭·길게 누르기는 무시한다. */
   tap?: boolean;
   onHoldChange: (holding: boolean) => void;
   children: React.ReactNode;
+  className?: string;
 }) {
   const start = useRef<{ x: number; y: number; id: number } | null>(null);
   const holdTimer = useRef<number | undefined>(undefined);
@@ -91,7 +92,7 @@ export function StoryTapZone({ onAction, onHoldChange, children, tap = true }: {
 
   return (
     <div
-      className={tap ? styles.tapZone : styles.swipeZone}
+      className={[tap ? styles.tapZone : styles.swipeZone, className].filter(Boolean).join(" ")}
       onPointerDown={(event) => {
         if (!event.isPrimary || event.button !== 0 || (event.target as Element).closest("button, a")) return;
         start.current = { x: event.clientX, y: event.clientY, id: event.pointerId };

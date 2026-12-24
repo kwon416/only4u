@@ -5,6 +5,7 @@ import { ownerThumbnailUrl } from "@/lib/upload/client";
 import { PHOTO_ACCEPT } from "@/lib/upload/precheck";
 import { LIMITS } from "@/lib/draft/limits";
 import type { PhotoItem } from "./model";
+import { AddPhotoIcon } from "@/components/post/icons";
 import { TextField } from "./TextField";
 import styles from "./editor.module.css";
 
@@ -37,7 +38,9 @@ function reorder(onMove: Props["onMove"], from: number, to: number) {
   for (let i = from; i !== to; i += step) onMove(i, step);
 }
 
-type Drag = { id: string; from: number; to: number; dy: number; startY: number; mids: number[]; heights: number[] };
+/** 자리마다의 왼쪽 위와 가운데(문서 좌표). 선반은 여러 줄이라 가로·세로를 함께 본다. */
+type Slot = { x: number; y: number; cx: number; cy: number };
+type Drag = { id: string; from: number; to: number; dx: number; dy: number; startX: number; startY: number; slots: Slot[] };
 
 function stageText(item: PhotoItem): string | null {
   const u = item.upload;
@@ -80,7 +83,7 @@ function PhotoRow(props: RowProps) {
 
   return (
     <li className={props.dragging ? `${styles.photoRow} ${styles.photoRowDragging}` : styles.photoRow} style={props.style} data-photo-row={item.id}>
-      <div className={styles.photoLine}>
+      <div className={styles.photoCard}>
         {/* 사진 칸을 누르면 이 자리의 사진을 다른 사진으로 바꾼다. */}
         <button
           type="button"
@@ -115,7 +118,7 @@ function PhotoRow(props: RowProps) {
           className={styles.dragHandle}
           data-handle={item.id}
           disabled={total < 2}
-          aria-label={`${label} 순서 바꾸기. 끌어서 옮기거나 위아래 화살표 키로 옮겨요`}
+          aria-label={`${label} 순서 바꾸기. 끌어서 옮기거나 화살표 키로 옮겨요`}
           onPointerDown={(e) => props.onHandleDown(e, item.id, index)}
           onKeyDown={(e) => props.onHandleKey(e, item.id, index)}
         >
@@ -182,13 +185,12 @@ export function PhotoList(props: Props) {
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     const rows = Array.from(listRef.current.querySelectorAll<HTMLElement>("[data-photo-row]"));
-    const rects = rows.map((row) => row.getBoundingClientRect());
-    update({
-      id, from, to: from, dy: 0,
-      startY: e.clientY + window.scrollY,
-      mids: rects.map((r) => r.top + window.scrollY + r.height / 2),
-      heights: rects.map((r) => r.height),
+    const slots = rows.map((row): Slot => {
+      const r = row.getBoundingClientRect();
+      const y = r.top + window.scrollY;
+      return { x: r.left, y, cx: r.left + r.width / 2, cy: y + r.height / 2 };
     });
+    update({ id, from, to: from, dx: 0, dy: 0, startX: e.clientX, startY: e.clientY + window.scrollY, slots });
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
@@ -197,12 +199,13 @@ export function PhotoList(props: Props) {
     // 화면 끝에 가까우면 조금씩 스크롤해서 긴 목록도 옮길 수 있게 한다.
     if (e.clientY < 72) window.scrollBy(0, -12);
     else if (e.clientY > window.innerHeight - 72) window.scrollBy(0, 12);
+    const dx = e.clientX - d.startX;
     const dy = e.clientY + window.scrollY - d.startY;
-    const center = d.mids[d.from] + dy;
-    let to = d.from;
-    while (to < d.mids.length - 1 && center > d.mids[to + 1]) to += 1;
-    while (to > 0 && center < d.mids[to - 1]) to -= 1;
-    update({ ...d, dy, to });
+    // 끄는 사진의 가운데와 가장 가까운 자리로 간다.
+    const own = d.slots[d.from];
+    const distance = (slot: Slot) => Math.hypot(own.cx + dx - slot.cx, own.cy + dy - slot.cy);
+    const to = d.slots.reduce((best, slot, i) => (distance(slot) < distance(d.slots[best]) ? i : best), d.from);
+    update({ ...d, dx, dy, to });
   };
 
   const finish = (commit: boolean) => {
@@ -217,7 +220,7 @@ export function PhotoList(props: Props) {
   };
 
   const onHandleKey = (e: React.KeyboardEvent<HTMLButtonElement>, id: string, index: number) => {
-    const delta = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0;
+    const delta = e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : 0;
     if (!delta) return;
     e.preventDefault();
     const to = index + delta;
@@ -230,23 +233,23 @@ export function PhotoList(props: Props) {
   // 끄는 동안 다른 사진은 비켜 선다(실제 순서는 놓을 때 바꾼다).
   const rowStyle = (index: number): React.CSSProperties | undefined => {
     if (!drag) return undefined;
-    if (index === drag.from) return { transform: `translateY(${drag.dy}px)` };
-    const h = drag.heights[drag.from];
-    if (drag.from < index && index <= drag.to) return { transform: `translateY(${-h}px)` };
-    if (drag.to <= index && index < drag.from) return { transform: `translateY(${h}px)` };
-    return undefined;
+    if (index === drag.from) return { transform: `translate(${drag.dx}px, ${drag.dy}px)` };
+    const shift = drag.from < index && index <= drag.to ? -1 : drag.to <= index && index < drag.from ? 1 : 0;
+    if (!shift) return undefined;
+    const slot = drag.slots[index];
+    const next = drag.slots[index + shift];
+    return { transform: `translate(${next.x - slot.x}px, ${next.y - slot.y}px)` };
   };
 
   return (
-    <section className={styles.section} aria-labelledby="photos-title">
+    <section className={styles.shelfSection} aria-labelledby="photos-title">
       <div className={styles.labelRow}>
         <h2 id="photos-title" className={styles.sectionTitle} tabIndex={-1}>
-          함께한 추억 <span className={styles.required}>(필수, 1~{LIMITS.photos.max}장)</span>
+          추억 한 장<span className={styles.srOnly}> (필수, 1~{LIMITS.photos.max}장)</span>
         </h2>
-        <span className={styles.count}>
-          {photos.length}/{LIMITS.photos.max}
-        </span>
+        <span className={styles.count}>사진 {photos.length} / {LIMITS.photos.max}</span>
       </div>
+      <p className={styles.help}>편지에 함께 넣을 사진을 골라 주세요.</p>
       {props.missingError && <p id="photos-required-error" className={styles.fieldError}>{props.missingError}</p>}
 
       <p className={styles.srOnly} aria-live="polite">{announce}</p>
@@ -259,6 +262,7 @@ export function PhotoList(props: Props) {
         </div>
       )}
 
+      <div className={styles.shelf}>
       {photos.length > 0 && (
         <ol
           ref={listRef}
@@ -290,15 +294,17 @@ export function PhotoList(props: Props) {
 
       <button
         type="button"
-        className={photos.length > 0 ? `${styles.addPhoto} ${styles.addPhotoAttached}` : styles.addPhoto}
+        className={styles.addPhoto}
         id="add-photos"
         disabled={slots <= 0}
         aria-describedby={props.missingError ? "photos-required-error" : undefined}
         data-invalid={!!props.missingError || undefined}
         onClick={() => addRef.current?.click()}
       >
-        {slots > 0 ? "사진 추가" : `사진은 ${LIMITS.photos.max}장까지 넣을 수 있어요`}
+        <AddPhotoIcon />
+        {slots > 0 ? "사진 추가" : `${LIMITS.photos.max}장을 다 넣었어요`}
       </button>
+      </div>
       <input
         ref={addRef}
         type="file"

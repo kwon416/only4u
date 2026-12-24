@@ -6,7 +6,7 @@ import { loadOwnerDraft } from "@/lib/draft/load";
 import { isUuid } from "@/lib/http/api";
 import { Editor } from "@/components/editor/Editor";
 import styles from "../create.module.css";
-import { WinterPage } from "@/components/winter/WinterBand";
+import { PostPage } from "@/components/post/PostPage";
 
 export const metadata: Metadata = { title: "카드 만들기 · only4u", robots: { index: false } };
 
@@ -22,7 +22,7 @@ export default async function EditGiftPage({ params }: PageProps<"/create/[giftI
 
   if (draft.isExpired || draft.status !== "active") {
     return (
-      <WinterPage>
+      <PostPage label="발신 우편">
         <main className={styles.main}>
           <h1 className={styles.title}>{draft.isExpired ? "보관 기간이 끝난 카드예요" : "지금은 수정할 수 없는 카드예요"}</h1>
           <p>
@@ -34,14 +34,14 @@ export default async function EditGiftPage({ params }: PageProps<"/create/[giftI
             <Link href="/my">내 카드로 돌아가기</Link>
           </p>
         </main>
-      </WinterPage>
+      </PostPage>
     );
   }
 
   // 선물이 바뀌면 편집기 상태를 새로 만든다.
   return (
-    <WinterPage editing>
+    <PostPage editing wide label="발신 우편">
       <Editor key={draft.giftId} initial={draft} isAnonymous={user.isAnonymous} />
-    </WinterPage>
+    </PostPage>
   );
 }

@@ -1,8 +1,7 @@
-/* Hallmark · theme: brand · redesign: restyle · system in design.md, stamp in src/app/globals.css */
 .page {
   max-width: 40rem;
   margin-inline: auto;
-  padding: clamp(var(--space-xl), 10vw, var(--space-3xl)) max(var(--space-md), env(safe-area-inset-right)) var(--space-2xl) max(var(--space-md), env(safe-area-inset-left));
+  padding-block-start: var(--space-lg);
 }
 
 .page h1 {

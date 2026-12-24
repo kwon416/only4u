@@ -1,203 +1,177 @@
-/* Hallmark · theme: brand · redesign: restyle · system in design.md, stamp in src/app/globals.css */
-/* 선물 렌더러(미리보기·수신 공용). 색·글꼴·간격은 src/app/tokens.css 토큰만 쓴다(design.md). */
+/* 선물 렌더러(미리보기·수신 공용). Figma 03 도착한 편지 · 04 사진 · 05 펼쳐진 손편지. 색·글꼴·간격은 토큰만 쓴다(design.md). */
+/* 한 화면에 담을 높이는 놓이는 곳이 --card-h로 정한다(받는 화면은 100dvh). */
 .renderer {
-  width: 100%;
-  max-width: var(--container);
-  min-width: 0;
+  inline-size: 100%;
+  max-inline-size: 30rem;
+  min-inline-size: 0;
   margin-inline: auto;
-  color: var(--color-ink-2);
+  color: var(--color-night-ink);
   font-family: var(--font-body);
   font-size: var(--text-md);
   line-height: 1.7;
   overflow-wrap: anywhere;
+  --post-logo: currentColor;
+  --post-label: var(--color-gold);
+  --post-rule: color-mix(in srgb, var(--color-gold) 34%, transparent);
+  --post-shadow: #1a0f0866;
+  --wrap-glow: transparent;
+  /* 마무리 그림용 */
+  --wrap-red: #b3283a; --wrap-red-dark: #6d1420; --wrap-pine: #4d8a68; --wrap-progress: var(--color-gold); --wrap-fire: #e0793a;
 }
-
-/* 선물 포장별 색. 표지·띠·버튼이 쓰는 토큰을 포장마다 바꿔 끼운다(snow-night는 기본 토큰 그대로). */
-.renderer {
-  --wrap-red: var(--color-ornament-red); --wrap-red-dark: var(--color-berry); --wrap-pine: var(--color-accent);
-  --wrap-progress: var(--color-gold-2);
-  --wrap-fire: #e0793a; --wrap-brick: #7a3b2e; --wrap-wood: #5a3524; --wrap-soot: #1c0f0b;
-}
-.renderer[data-wrap="red-ribbon"] {
-  --color-night: #f8efe2; --color-night-2: #f1e2cc; --color-night-3: #ead7c0;
-  --color-night-ink: #3b1f1c; --color-night-muted: #6e4a40;
-  --color-snow: #f4e7d6; --color-snow-2: #ead7c0;
-  --color-accent: #a3262e; --color-accent-hover: #8a1f27; --color-accent-soft: #f6e3df; --color-focus: #a3262e;
-  --wrap-progress: var(--color-accent);
-  --wrap-red: #b3283a; --wrap-red-dark: #861b2a; --wrap-pine: #2f6b4f;
-}
+/* 카드 디자인은 같은 배치에 종이 색과 내리는 것만 다르다. snow-night가 Figma 원본 색이다. */
+.renderer[data-wrap="red-ribbon"] { --color-night: #67201f; --color-night-2: #3f1114; --wrap-red: #d2505a; --wrap-red-dark: #8d1f2b; }
 .renderer[data-wrap="red-ribbon"] canvas { color: var(--color-gold); }
-.renderer[data-wrap="fireplace"] {
-  --color-night: #2b1712; --color-night-2: #4a2419; --color-night-3: #5e2f20;
-  --color-night-ink: #fdf2e4; --color-night-muted: #ecd3bb;
-  --color-snow: #efe0cc; --color-snow-2: #e2cdb4;
-  --color-accent: #9c3b22; --color-accent-hover: #823019; --color-accent-soft: #f6e6da; --color-focus: #9c3b22;
-  --wrap-pine: #3d6b4a;
-}
+.renderer[data-wrap="fireplace"] { --color-night: #4a2a1b; --color-night-2: #25130c; --wrap-glow: #e0793a59; }
 .renderer[data-wrap="fireplace"] canvas { color: #ffd9a8; }
 
 .renderer *, .renderer *::before, .renderer *::after { box-sizing: border-box; }
 .renderer button, .renderer a { -webkit-tap-highlight-color: transparent; }
-.renderer :focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: var(--space-2xs);
-}
-.paper { position: relative; isolation: isolate; overflow: hidden; padding: clamp(var(--space-md), 4vw, var(--space-xl)); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-frame); box-shadow: var(--shadow-frame); }
-/* 표지: 밤하늘 카드. 글자는 하늘 위, 버튼은 눈 둔덕 위에 둔다 */
-.nightPaper { padding-block-end: 0; color: var(--color-night-ink); background: var(--color-night); border: 0; border-radius: var(--radius-frame); }
-.nightPaper .header { border-bottom-color: color-mix(in oklab, var(--color-night-ink) 18%, transparent); }
-.nightPaper .brand { color: var(--color-night-ink); }
-.nightPaper .title, .nightPaper .sender { text-shadow: 0 1px 14px var(--color-night), 0 0 2px var(--color-night); }
-.nightPaper .sender { color: var(--color-night-muted); }
-.nightPaper .placeholder { color: var(--color-night-muted); }
-.nightPaper .cover { padding-block-end: 0; }
-.nightPaper .title:focus-visible { outline-color: var(--color-gold-2); }
-.header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-xs) var(--space-md); padding-block-end: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule-2); }
-.brand { color: var(--color-accent); font-family: var(--font-brand); font-size: var(--text-xl); font-weight: 700; text-decoration: none; }
-a.brand { display: inline-flex; align-items: center; min-height: 44px; }
-.smallText { color: var(--color-muted-2); font-size: var(--text-sm); }
-/* 연 뒤 장면: 표지의 밤하늘이 위쪽 띠로 남는다. 종이 안쪽 여백만큼 바깥으로 넓혀 가장자리까지 채운다 */
-.nightHeader {
-  --bleed: clamp(var(--space-md), 4vw, var(--space-xl));
+.renderer :focus-visible { outline: 3px solid var(--color-gold-2); outline-offset: var(--space-2xs); }
+/* 장면이 바뀔 때 스크립트가 옮기는 초점이라 테두리를 그리지 않는다. 조작할 수 있는 요소가 아니다. */
+.renderer .title:focus-visible { outline: none; }
+
+.paper {
   position: relative;
   isolation: isolate;
-  align-items: center;
-  margin: calc(-1 * var(--bleed)) calc(-1 * var(--bleed)) 0;
-  padding: var(--space-md) var(--bleed);
-  border-bottom: 0;
-  color: var(--color-night-ink);
-}
-.nightHeader .brand { color: var(--color-night-ink); }
-.renderer:not([data-wrap="red-ribbon"]) :is(.nightPaper > .header, .nightHeader) :focus-visible {
-  outline-color: var(--color-gold-2);
-}
-.photoPaper .nightHeader { margin-block-start: calc(-1 * var(--space-sm)); padding-block: var(--space-sm); }
-/* 진행 점: 편지·마무리 차례. 지난 것은 눈색, 지금은 금색 */
-.progress { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
-.progress i { inline-size: 6px; block-size: 6px; border-radius: 50%; background: color-mix(in oklab, var(--color-night-ink) 35%, transparent); }
-.progress i.seen { background: var(--color-night-muted); }
-.progress i.current { inline-size: 18px; border-radius: 3px; background: var(--wrap-progress); }
-.lights { position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: radial-gradient(circle at 8% 30%, var(--color-glow) 0 2px, transparent 3px), radial-gradient(circle at 93% 62%, var(--color-glow) 0 3px, transparent 4px), radial-gradient(circle at 85% 18%, var(--color-glow) 0 2px, transparent 3px); animation: glimmer 4s ease-in-out 1; }
-@keyframes glimmer { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
-.cover {
   display: flex;
-  align-items: center;
-  justify-content: flex-start;
   flex-direction: column;
-  /* 받는 화면에서 아래 신고 링크까지 한 화면에 들어가게(표지에서 사진으로 넘어갈 때 스크롤바가 사라지며 움찔이지 않게) */
-  min-block-size: calc(100svh - 15rem - env(safe-area-inset-bottom));
-  text-align: center;
-  padding-block: var(--space-lg);
+  min-block-size: var(--card-h, 40rem);
+  padding: max(25px, env(safe-area-inset-top)) max(26px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(26px, env(safe-area-inset-left));
+  overflow: hidden;
+  background: radial-gradient(ellipse 90% 45% at 50% 100%, var(--wrap-glow), transparent 75%), linear-gradient(180deg, var(--color-night), var(--color-night-2));
 }
-.cover .primaryButton { inline-size: min(100%, 16rem); min-block-size: var(--control-height-main); }
-.coverLand { flex: 1 0 auto; align-self: stretch; margin-inline: calc(-1 * clamp(var(--space-md), 4vw, var(--space-xl))); }
-.coverActions {
-  align-self: stretch;
-  margin-inline: calc(-1 * clamp(var(--space-md), 4vw, var(--space-xl)));
-  padding: var(--space-2xs) clamp(var(--space-md), 4vw, var(--space-xl)) var(--space-lg);
-  color: var(--color-ink-2);
-  background: var(--color-snow);
-}
-.coverButtons { display: grid; justify-items: center; }
-.title { margin: var(--space-lg) 0; font-family: var(--font-display); font-size: clamp(1.5rem, 5vw, 2rem); font-weight: 700; line-height: 1.5; letter-spacing: var(--tracking-display); scroll-margin-block: var(--space-lg); }
-.cover .title { max-width: min(17ch, 100%); font-size: var(--text-display); }
-.dedication { display: block; font-size: 1.125em; }
-.sender { margin: 0 0 var(--space-md); }
-/* 빨간 리본: 오른쪽 세로 띠(wraps.module.css의 --rw 기준)에 글자가 겹치지 않게 양쪽을 같은 만큼 비운다 */
-.renderer[data-wrap="red-ribbon"] .cover :is(.title, .sender) {
-  --ribbon-room: max(0px, min(13%, 3.3rem) + var(--space-sm) - clamp(var(--space-md), 4vw, var(--space-xl)));
-  max-inline-size: min(17ch, 100% - 2 * var(--ribbon-room));
-}
-.renderer[data-wrap="red-ribbon"] .cover .sender { max-inline-size: calc(100% - 2 * var(--ribbon-room)); }
-.envelope { width: 6.5rem; height: 6.5rem; margin-block: var(--space-sm) var(--space-2xs); animation: bob 3.6s var(--ease-in-out) infinite; }
-.envelope svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.envelopeShadow { fill: var(--color-night); opacity: .5; }
-.envelopeBack { fill: var(--color-berry); }
-.envelopeFront { fill: var(--color-ornament-red); }
-.envelopeFold { fill: none; stroke: var(--color-berry); stroke-width: 1.5; stroke-linecap: round; }
-.cardPaper { fill: var(--color-paper-2); stroke: var(--color-gold-2); stroke-width: 1.5; }
-.cardTree { fill: var(--color-ink-2); }
-.cardGold { fill: var(--color-gold); }
-@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-@media (max-height: 37rem) {
-  .cover { padding-block: var(--space-xs); }
-  .cover .title { margin-block: var(--space-xs); }
-  .cover .sender { margin-bottom: var(--space-sm); }
-  .envelope { width: 3.5rem; height: 3.5rem; margin-block: 0; }
-  .coverActions { padding-block-end: var(--space-sm); }
-  .coverLand { min-block-size: 4rem; }
-}
-/* PC 편집 화면의 미리보기 칸: 머리띠·막대·포장 고르기를 뺀 높이에 표지를 맞춘다 */
-.renderer[data-embedded] .cover { min-block-size: max(0px, 100svh - 26rem); }
-@media (max-height: 65rem) {
-  .renderer[data-embedded] .nightPaper { padding-block-start: var(--space-sm); }
-  .renderer[data-embedded] .nightPaper .header { padding-block-end: var(--space-2xs); }
-  .renderer[data-embedded] .cover { padding-block: var(--space-2xs) 0; }
-  .renderer[data-embedded] .cover .title { margin-block: var(--space-2xs); font-size: var(--text-xl); }
-  .renderer[data-embedded] .cover .sender { margin-block-end: var(--space-2xs); }
-  .renderer[data-embedded] .envelope { width: 3.5rem; height: 3.5rem; margin-block: 0; }
-  .renderer[data-embedded] .coverLand { min-block-size: 4rem; }
-  .renderer[data-embedded] .coverActions { padding-block-end: var(--space-sm); }
-}
-/* 버튼 모양은 components/ui/button.module.css가 정한다 */
-.primaryButton { composes: primary from "../ui/button.module.css"; }
-.secondaryButton { composes: secondary from "../ui/button.module.css"; }
-.openError { max-width: 34ch; margin: 0 0 var(--space-md); color: var(--color-error); }
-.scene { padding-block: var(--space-sm) var(--space-lg); animation: sceneIn var(--dur-long) var(--ease-out) both; }
-@keyframes sceneIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.photo { margin: 0; }
-.photoPaper {
-  --photo-height: clamp(6rem, var(--photo-space, 20svh), 72svh);
-  padding-block: var(--space-sm);
-  scroll-margin-block: var(--save-bar-clearance, 0px) var(--preview-dock, 0px);
-}
-.photoPaper .header { padding-block-end: var(--space-xs); }
-.photoPaper .scene { padding-block: var(--space-2xs) var(--space-sm); animation: none; }
-/* 사진 장면의 제목은 번호만 작게. 사진이 주인공이다 */
-.photoPaper .title { margin-block: var(--space-xs); color: var(--color-muted-2); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600; letter-spacing: 0; line-height: 1.5; }
-.photoPaper .navigation { padding-block-start: var(--space-sm); }
-/* 모든 사진을 같은 높이의 틀에 담는다. 사진마다 페이지 높이가 바뀌어 스크롤바가 생겼다 사라지며 움찔이지 않게 한다. */
-.photoFrame {
+/* 종이 결과 금박 안쪽 테두리 */
+.paper::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url("/post/grain.webp") 50% 0 / 240px; mix-blend-mode: soft-light; opacity: .25; pointer-events: none; }
+.paper::after { content: ""; position: absolute; inset: 13px; z-index: -1; border: var(--rule-hair) solid color-mix(in srgb, var(--color-gold) 29%, transparent); pointer-events: none; }
+
+.brand { color: inherit; font-family: var(--font-brand); font-size: 2.125rem; line-height: 44px; text-decoration: none; }
+.homeLink { display: inline-flex; align-items: center; gap: 3px; min-inline-size: 52px; min-block-size: 44px; color: inherit; font-size: 0.75rem; font-weight: 500; text-decoration: none; }
+
+.heading { display: grid; justify-items: center; gap: 10px; padding-block-start: 48px; text-align: center; }
+.title { max-inline-size: 100%; margin: 0; overflow-wrap: anywhere; color: inherit; font-family: var(--font-display); font-size: clamp(1.75rem, 8.7vw, 2.125rem); font-weight: 600; line-height: 1.353; letter-spacing: -.035em; scroll-margin-block: var(--space-lg); }
+.dedication { display: inline-block; }
+.coverPaper .dedication { display: block; }
+.sender { margin: 0; color: var(--color-night-muted); font-size: 0.8125rem; line-height: 21px; }
+.placeholder { opacity: .65; }
+
+/* 표지 */
+.sealed { display: grid; justify-items: center; margin-block: auto; padding-block: 28px; cursor: pointer; }
+.envelope { inline-size: min(318px, 100%); block-size: auto; aspect-ratio: 318 / 186; }
+.actions { display: grid; justify-items: center; gap: 9px; padding-block-end: 24px; }
+.guide { margin: 0; color: var(--color-night-muted); font-size: 0.75rem; line-height: 20px; text-align: center; }
+.openError { max-inline-size: 34ch; margin: 0; color: var(--color-gold-2); text-align: center; }
+/* 밤 위의 주 버튼은 크림색 종이 */
+.primaryButton { composes: primary tall from "../ui/button.module.css"; inline-size: min(100%, 300px); background: var(--color-gold-2); border-color: var(--color-gold-2); color: #233c31; }
+.primaryButton:disabled { background: color-mix(in srgb, var(--color-gold-2) 70%, var(--color-night)); border-color: transparent; color: #233c31; }
+@media (hover: hover) { .primaryButton:hover:not(:disabled) { background: #f6e4c0; } }
+.quietButton { composes: secondary compact from "../ui/button.module.css"; }
+
+/* 사진: 열린 봉투에서 폴라로이드가 나온다. 사진 크기는 남은 자리(cq 단위)와 원본 비율로 정해 잘리지 않는다 */
+.photoPaper { block-size: max(var(--card-h, 40rem), 30rem); scroll-margin-block-start: var(--save-bar-clearance, 0px); }
+.photoPaper .heading { padding-block-start: clamp(12px, 3dvh, 48px); }
+.stage { position: relative; flex: 1 1 0; min-block-size: 14rem; margin-block-start: 8px; container-type: size; }
+.stage .envelope { position: absolute; inset-block-end: 0; inset-inline: 0; margin-inline: auto; }
+.stageZone {
+  --peek: clamp(4rem, 32cqh, 10.5rem);
+  position: absolute;
+  inset: 0 -26px;
   display: grid;
-  place-items: center;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  inline-size: 100%;
-  block-size: var(--photo-height);
-  margin-inline: auto;
-  background: var(--color-night);
+  justify-items: center;
+  align-items: end;
+  padding-block-end: var(--peek);
 }
-/* 사진은 종이 가장자리까지 넓힌다(세로 사진은 높이에 맞춰 가운데) */
-.photo { margin-inline: calc(-1 * clamp(var(--space-md), 4vw, var(--space-xl))); }
-/* 설명은 사진 다음에 놓아 확대해도 원본을 가리지 않는다. */
-.caption {
-  padding: var(--space-sm) clamp(var(--space-md), 4vw, var(--space-xl));
-  color: var(--color-ink);
-  line-height: 1.45;
-  white-space: pre-wrap;
+.polaroid {
+  --cap-h: calc(var(--cap-lines, 0) * var(--cap-line, 1.625rem) + 8px);
+  --photo-w: min(84cqw, (100cqh - var(--peek, 0px) - var(--cap-h) - 34px) * var(--ratio));
+  margin: 0;
+  padding: 8px 8px 0;
+  max-inline-size: 100%;
+  border: var(--rule-hair) solid #e6d4b8;
+  background: var(--color-polaroid) url("/post/letter-paper.webp") 0 0 / 240px;
+  box-shadow: 0 6px 11px var(--post-shadow);
+  color: #493125;
+  rotate: -4deg;
 }
-.photoFrame img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
-.photoFrame img[hidden] { display: none; }
-.failedFrame {
-  block-size: auto;
-  min-block-size: var(--photo-height);
-  grid-template-rows: auto;
-  background: var(--color-accent-soft);
-}
-.photoError { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); padding: var(--space-md); text-align: center; }
+.print { display: grid; place-items: center; min-inline-size: min(13rem, 74cqw); }
+.print img { display: block; inline-size: max(5rem, var(--photo-w)); block-size: auto; aspect-ratio: var(--ratio); object-fit: contain; }
+.print img[hidden] { display: none; }
+.caption { box-sizing: border-box; inline-size: 0; min-inline-size: 100%; min-block-size: var(--cap-h); margin: 0; padding: 4px 2px; font-family: var(--font-hand); font-size: 1.5rem; line-height: 1.625rem; text-align: center; white-space: pre-wrap; }
+.polaroid:has(.captionLong) { --cap-line: 1.375rem; }
+.captionLong { font-size: 1.125rem; line-height: 1.375rem; }
+.print:has(+ .captionLong) { min-inline-size: min(17rem, 78cqw); }
+.polaroid:not(:has(.caption)) { padding-block-end: 16px; }
+.failed { rotate: none; }
+.photoError { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-xs); max-inline-size: 17rem; padding: var(--space-md) var(--space-xs); text-align: center; font-size: var(--text-sm); }
 .photoError p { flex-basis: 100%; margin: 0; }
-/* 편지: 이 선물에서 가장 오래 머무는 장면. 명조로, 한 단계 크게, 줄 사이를 넉넉히 */
-.letter { max-inline-size: 30em; margin-inline: auto; padding-block: var(--space-2xs) var(--space-md); color: var(--color-ink); font-family: var(--font-display); font-size: var(--text-lg); line-height: 2; }
-.letterBody { margin: 0; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
-.letterPaper .title { margin-block-end: var(--space-md); }
-.placeholder { color: var(--color-muted-2); }
-.navigation { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); padding-block-start: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule-2); }
+.photoFoot { display: grid; gap: 5px; padding-block: 20px 12px; text-align: center; }
+.photoFoot > p:last-child { margin: 0; font-size: 0.8125rem; line-height: 20px; }
+/* 휴대폰 브라우저의 주소창까지 빼면 높이가 모자라므로, 사진을 크게 보이려고 제목을 한 줄로 줄인다 */
+@media (max-height: 780px) {
+  .photoPaper .heading { gap: 0; }
+  .photoPaper .dateLabel, .photoPaper .sender { display: none; }
+  .photoPaper .title { font-size: 1.375rem; }
+  .photoFoot { padding-block: 12px 4px; }
+  .heading { padding-block-start: 24px; }
+  .sealed { padding-block: 20px; }
+  .actions { padding-block-end: 12px; }
+}
+@media (max-height: 620px) {
+  .heading { padding-block-start: 12px; gap: 4px; }
+  .coverPaper .title { font-size: 1.625rem; }
+  .sealed .envelope { inline-size: 230px; }
+  .sealed { padding-block: 10px; }
+}
 /* 사진 장면의 이전·다음은 키보드·스크린리더용. 포커스를 받을 때만 보인다 */
 .storyKeys button:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-width: 0; min-height: 0; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .storyKeys { display: flex; justify-content: space-between; gap: var(--space-xs); }
-.navigation:has(> :only-child) { justify-content: center; }
-.storyNavigation button { padding-inline: var(--space-md); }
-.footer { padding: var(--space-md); text-align: center; color: var(--color-muted-2); }
-.footer a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: .2em; }
+
+/* 펼쳐진 편지 */
+.letterPaper .heading { padding-block-start: 27px; }
+.letterPaper .title, .endingPaper .title { font-size: clamp(1.5rem, 7.7vw, 1.875rem); line-height: 1.43; }
+.unfolded { display: grid; justify-items: center; margin-inline: -7px; padding-block: 16px 28px; }
+.letterPhoto { --photo-w: min(156px, 180px * var(--ratio)); position: relative; inset-inline-start: 13px; margin-block-end: -4px; padding: 7px 7px 0; rotate: -6deg; }
+.letterPhoto .print { min-inline-size: 110px; }
+.letterPhoto .caption { min-block-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.letter {
+  --line: 1.9375rem;
+  position: relative;
+  inline-size: 100%;
+  padding: 20px 25px 26px 32px;
+  border: var(--rule-hair) solid color-mix(in srgb, #d5be9b 75%, transparent);
+  background: #fff7e8 url("/post/letter-paper.webp") 0 0 / 240px;
+  box-shadow: 0 6px 16px var(--post-shadow);
+  color: #493125;
+  animation: unfold var(--dur-reveal) var(--ease-out) both;
+}
+@keyframes unfold { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+/* 편지지 안쪽 인쇄선과 붉은 세로선 */
+.letter::before { content: ""; position: absolute; inset: 10px; border: var(--rule-hair) solid #b698704f; pointer-events: none; }
+.letter::after { content: ""; position: absolute; inset-block: 17px; inset-inline-start: 20px; inline-size: 1px; background: #bb757073; pointer-events: none; }
+.letterMark { display: flex; align-items: center; justify-content: space-between; margin: 0; color: #8f292d; font-size: 0.625rem; font-weight: 500; letter-spacing: .14em; line-height: 19px; }
+.letterDate { font-family: var(--font-numeral); font-size: 1rem; font-weight: 600; letter-spacing: .06em; }
+.letterTo, .letterFrom { margin: 0; color: #8f292d; font-family: var(--font-hand); line-height: 1.05; }
+.letterTo { padding-block: 16px 10px; font-size: 2.0625rem; }
+.letterFrom { padding-block-start: 32px; font-size: 1.8125rem; }
+.letterBody {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: var(--line);
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  background: repeating-linear-gradient(180deg, transparent 0 calc(var(--line) - 5px), #b89b7657 calc(var(--line) - 5px) calc(var(--line) - 4px), transparent calc(var(--line) - 4px) var(--line));
+}
+.letterPaper .actions { margin-block-start: auto; }
+
+/* 마무리의 글 링크 */
+.endingPaper .heading { padding-block-start: 27px; }
+.links { display: grid; justify-items: center; gap: 6px; margin-block-start: auto; padding-block-end: 12px; }
+.textLink { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-block-size: 44px; padding-inline: 12px; border: 0; background: none; color: inherit; font-family: inherit; font-size: 0.8125rem; font-weight: 500; text-decoration: none; cursor: pointer; }
+.textLink span { text-decoration: underline; text-underline-offset: .22em; }
+.goldLink { color: var(--color-gold-2); }
+
+.footer { margin-block-start: auto; text-align: center; font-size: 0.75rem; }
+.footer a { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--color-night-muted); text-underline-offset: .2em; }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 @media (prefers-reduced-motion: reduce) {
   .renderer *, .renderer *::before, .renderer *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

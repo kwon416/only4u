@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import styles from "../info.module.css";
-import { WinterPage } from "@/components/winter/WinterBand";
+import { PostPage } from "@/components/post/PostPage";
 
 export const metadata: Metadata = { title: "개인정보 안내 | only4u" };
 
 export default function PrivacyPage() {
   return (
-    <WinterPage>
+    <PostPage label="우체국 안내">
       <main className={styles.guide}>
         <h1>개인정보 안내</h1>
         <section aria-labelledby="information">
@@ -65,6 +65,6 @@ export default function PrivacyPage() {
         </section>
         <footer className={styles.footer}><Link href="/report">신고·노출 중지 요청</Link></footer>
       </main>
-    </WinterPage>
+    </PostPage>
   );
 }

@@ -1,7 +1,8 @@
 /* 사진 스토리: 위쪽 진행 막대와 사진 터치 영역 */
-.bars { display: flex; flex: 1 1 100%; gap: 3px; order: 3; }
-.bars i { position: relative; flex: 1 1 0; block-size: 3px; overflow: hidden; border-radius: 2px; background: color-mix(in oklab, var(--color-night-ink) 30%, transparent); }
-.bars i.done { background: var(--color-night-ink); }
+/* 머리말 아래 구분선 자리에 놓인다 */
+.bars { display: flex; gap: 4px; margin-block-start: 9px; }
+.bars i { position: relative; flex: 1 1 0; block-size: 2px; overflow: hidden; border-radius: 2px; background: color-mix(in oklab, var(--color-night-ink) 30%, transparent); }
+.bars i.done { background: var(--color-gold); }
 .bars i.current::after {
   content: "";
   position: absolute;

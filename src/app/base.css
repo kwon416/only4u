@@ -4,7 +4,7 @@ html, body { margin: 0; padding: 0; overflow-x: clip; }
 html { scrollbar-color: var(--color-muted) var(--color-paper); }
 body {
   min-height: 100dvh;
-  background: var(--color-paper);
+  background: var(--color-paper) url("/post/paper.webp") 50% 0 / 240px;
   color: var(--color-ink);
   font-family: var(--font-body);
   line-height: 1.6;
@@ -17,7 +17,7 @@ body {
 ::selection { background: color-mix(in oklab, var(--color-accent) 22%, transparent); color: var(--color-ink); }
 :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 a { color: var(--color-accent); text-underline-offset: 0.16em; }
-h1, h2, h3 { overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h1, h2, h3 { color: var(--color-ink-2); overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
 p { text-wrap: pretty; }
 img, video { max-width: 100%; }
 button, input, select, textarea { font: inherit; }

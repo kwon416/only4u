@@ -1,9 +1,11 @@
 /* 앱 전체 버튼의 정본. 화면 CSS는 composes로 가져다 쓰고, 화면에서는 배치(여백·정렬)만 정한다.
    모양은 세 가지(primary·secondary·danger), 크기는 기본·tall(화면의 주 동작)·compact(카드·막대 안)뿐이다. */
 .button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 9px;
   min-width: var(--control-height);
   max-width: 100%;
   min-height: var(--control-height);
@@ -12,7 +14,7 @@
   border-radius: var(--radius-control);
   font-family: var(--font-body);
   font-size: inherit;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.5;
   text-align: center;
   text-decoration: none;
@@ -22,12 +24,14 @@
 }
 
 .primary { composes: button; background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
-.secondary { composes: button; background: var(--color-paper-2); border-color: var(--color-accent); color: var(--color-accent); }
+.secondary { composes: button; background: var(--color-paper-2); border-color: var(--color-ink-2); color: var(--color-ink-2); }
 .danger { composes: button; background: var(--color-paper-2); border-color: var(--color-error); color: var(--color-error); }
 /* 삭제 확인 단계의 실행 버튼만 채운다 */
 .dangerFilled { composes: button; background: var(--color-error); border-color: var(--color-error); color: var(--color-accent-ink); }
 
-.tall { min-height: var(--control-height-main); }
+/* 화면의 주 동작: 안쪽에 얇은 인쇄 테두리를 한 겹 더 두른다 */
+.tall { min-height: var(--control-height-main); box-shadow: 0 4px 8px var(--post-shadow); }
+.tall::after { content: ""; position: absolute; inset: 3px; border: var(--rule-hair) solid currentColor; border-radius: 2px; opacity: .33; pointer-events: none; }
 .wide { display: flex; width: 100%; }
 .compact { font-size: var(--text-sm); }
 

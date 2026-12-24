@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isUuid } from "@/lib/http/api";
 import { ShareActions } from "./ShareActions";
 import styles from "@/app/my/my.module.css";
-import { Celebrate, WinterPage } from "@/components/winter/WinterBand";
+import { Celebrate, PostPage } from "@/components/post/PostPage";
 import { headers } from "next/headers";
 import { SaveWithGoogle } from "@/components/auth/SaveWithGoogle";
 import { detectInAppBrowser } from "@/lib/auth/in-app-browser";
@@ -47,7 +47,7 @@ export default async function SharePage({ params, searchParams }: PageProps<"/sh
 
   if (!row) {
     return (
-      <WinterPage>
+      <PostPage label="발신 우편">
         <main className={styles.main}>
           <h1 className={styles.title}>보여 줄 링크가 없어요</h1>
           <p>발행 전이거나 지금은 열 수 없는 카드예요.</p>
@@ -55,7 +55,7 @@ export default async function SharePage({ params, searchParams }: PageProps<"/sh
             <Link href="/my">내 카드로 가기</Link>
           </p>
         </main>
-      </WinterPage>
+      </PostPage>
     );
   }
 
@@ -68,7 +68,7 @@ export default async function SharePage({ params, searchParams }: PageProps<"/sh
   const changed = row.draft_revision !== row.published_revision;
 
   return (
-    <WinterPage>
+    <PostPage label="발신 우편">
       <main className={styles.main}>
         <h1 className={justPublished ? `${styles.title} ${styles.celebrate}` : styles.title}>
           {justPublished && <Celebrate />}
@@ -125,6 +125,6 @@ export default async function SharePage({ params, searchParams }: PageProps<"/sh
           </Link>
         </div>
       </main>
-    </WinterPage>
+    </PostPage>
   );
 }
