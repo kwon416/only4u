@@ -585,7 +585,7 @@ export function Editor({ initial, isAnonymous }: Props) {
       {(wide || view === "edit") && (
         <form className={styles.form} onSubmit={(e) => e.preventDefault()} noValidate>
           <div className={styles.intro}>
-            <p className={styles.kicker}>겨울 특별 우편 / 편지 쓰기</p>
+            <p className={styles.kicker}>크리스마스 카드 / 편지 쓰기</p>
             <h1 className={styles.title}>손편지 쓰기</h1>
             <p>올해 꼭 전하고 싶은 이야기를 적어 보세요.</p>
           </div>

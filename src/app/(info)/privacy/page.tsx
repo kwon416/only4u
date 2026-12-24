@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "개인정보 안내 | only4u" };
 
 export default function PrivacyPage() {
   return (
-    <PostPage label="우체국 안내">
+    <PostPage label="이용 안내">
       <main className={styles.guide}>
         <h1>개인정보 안내</h1>
         <section aria-labelledby="information">

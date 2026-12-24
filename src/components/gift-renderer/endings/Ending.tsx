@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import confetti from "canvas-confetti";
 import { motion } from "motion/react";
 import type { WrapId } from "../../../lib/draft/wrap";
+import { FoilHeartArt } from "./FoilHeartArt";
 import styles from "./endings.module.css";
 
 // 마무리 장면: 포장별 연출(3~4초) 뒤에 서명과 "하나 더 전하는 말"이 정지 화면으로 남는다.
@@ -34,7 +35,7 @@ const BURSTS: Record<WrapId, Burst> = {
     return window.setTimeout(() => fire({ particleCount: 60, spread: 80, startVelocity: 32, gravity: 0.8, ticks: 220, origin: { x: 0.5, y: 0.62 },
       shapes: ["circle"], colors: ["#b3283a", "#f2a7b3", "#fffdf7", "#e3be70"], scalar: 0.9 }), 900);
   },
-  // 하트가 완성되면 따뜻한 불티가 흩어진다
+  // 불꽃이 켜지면 따뜻한 불티가 흩어진다
   fireplace: (fire) => {
     return window.setTimeout(() => fire({ particleCount: 50, spread: 360, startVelocity: 14, gravity: 0.4, ticks: 220, origin: { x: 0.5, y: 0.42 },
       shapes: ["circle"], colors: ["#ffd9a8", "#e0793a", "#e3be70"], scalar: 0.8 }), 1500);
@@ -66,7 +67,7 @@ export function Ending({ wrap, sender, message, reducedMotion }: Props) {
       <div className={styles.stage} aria-hidden="true">
         {wrap === "snow-night" && <StarArt still={reducedMotion} />}
         {wrap === "red-ribbon" && <BloomArt still={reducedMotion} />}
-        {wrap === "fireplace" && <SnowHeartArt still={reducedMotion} />}
+        {wrap === "fireplace" && <FoilHeartArt still={reducedMotion} />}
         <canvas ref={canvasRef} className={styles.canvas} />
       </div>
       <motion.div className={styles.words} {...reveal}>
@@ -125,29 +126,6 @@ function BloomArt({ still }: { still: boolean }) {
           initial={{ scaleY: 1 }} animate={{ scaleY: 0 }}
           transition={{ delay: 0.3, duration: 0.3, ease: "easeIn" }} style={{ transformOrigin: "50% 0%" }} />
       )}
-    </svg>
-  );
-}
-
-/** 따뜻한 벽난로: 흩날리던 눈송이가 하트로 모인다 */
-const HEART = Array.from({ length: 22 }, (_, i) => {
-  const t = (i / 22) * Math.PI * 2;
-  return { x: 100 + 3.2 * 16 * Math.sin(t) ** 3, y: 76 - 3.2 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) };
-});
-const SCATTER = HEART.map((_, i) => ({ x: ((i * 73) % 200), y: ((i * 41) % 150) + 5 }));
-
-function SnowHeartArt({ still }: { still: boolean }) {
-  return (
-    <svg className={styles.art} viewBox="0 0 200 160" focusable="false">
-      <motion.path className={styles.heartGlow}
-        d="M100 136 C40 96 44 40 76 36 C90 34 98 44 100 52 C102 44 110 34 124 36 C156 40 160 96 100 136 Z"
-        initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6, duration: 0.8 }} />
-      {HEART.map((p, i) => (
-        <motion.circle key={i} className={styles.flake} r="3.4"
-          initial={still ? false : { cx: SCATTER[i].x, cy: SCATTER[i].y, opacity: 0.4 }}
-          animate={{ cx: p.x, cy: p.y, opacity: 1 }}
-          transition={{ delay: 0.2 + (i % 6) * 0.05, duration: 1.4, ease: [0.16, 1, 0.3, 1] }} />
-      ))}
     </svg>
   );
 }
