@@ -496,17 +496,64 @@ textarea.input {
 /* 선물 포장 고르기(미리보기 위) */
 .wrapPicker { margin: 0 0 var(--space-md); padding: 0; border: 0; min-inline-size: 0; }
 .wrapLegend { margin-block-end: var(--space-xs); padding: 0; font-weight: 700; }
-.wrapOptions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); }
-.wrapOption { position: relative; display: grid; justify-items: center; gap: var(--space-2xs); min-block-size: 44px; padding: var(--space-xs); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-control); background: var(--color-paper-2); font-size: var(--text-sm); text-align: center; cursor: pointer; }
+.wrapOptions { container-type: inline-size; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); }
+.wrapOption {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-2xs);
+  min-block-size: 44px;
+  padding: var(--space-xs) var(--space-3xs);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-control);
+  background: var(--color-paper-2);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+  cursor: pointer;
+}
 .wrapOption input { position: absolute; opacity: 0; pointer-events: none; }
-.wrapOption:has(input:checked) { border: 2px solid var(--color-accent); padding: calc(var(--space-xs) - 1px); font-weight: 700; }
+.wrapOption:has(input:checked) {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 5%, var(--color-paper-2));
+}
+.wrapOption:has(input:checked) > span:last-child {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  text-decoration-color: var(--color-accent);
+}
 .wrapOption:has(input:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 2px; }
-.wrapSwatch { inline-size: 100%; max-inline-size: 6rem; aspect-ratio: 3 / 2; border-radius: var(--radius-control); border: var(--rule-hair) solid var(--color-rule); }
-/* 견본: 종이 색 위의 봉투와 봉인 */
-.wrapSwatch { background: radial-gradient(circle at 50% 54%, #822323 0 9%, transparent 10%), linear-gradient(#ead1a1, #d5b987) 50% 50% / 58% 52% no-repeat, var(--swatch); }
-.wrapOption[data-wrap="snow-night"] { --swatch: #1d382e; }
-.wrapOption[data-wrap="red-ribbon"] { --swatch: #67201f; }
-.wrapOption[data-wrap="fireplace"] { --swatch: #4a2a1b; }
+.wrapSwatch {
+  display: grid;
+  place-items: center;
+  inline-size: min(100% - var(--space-2xs), 6rem);
+  min-inline-size: 0;
+  aspect-ratio: 3 / 2;
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-control);
+  background: var(--swatch);
+}
+.wrapSwatch .wrapEnvelope {
+  inline-size: 72%;
+  block-size: auto;
+  filter: drop-shadow(0 2px 2px rgb(30 15 8 / .45));
+}
+.wrapOption[data-wrap="snow-night"] {
+  --swatch:
+    radial-gradient(circle at 12% 16%, #f7eddb 0 1px, transparent 1.5px),
+    radial-gradient(circle at 86% 22%, #f7eddb 0 1px, transparent 1.5px),
+    radial-gradient(circle at 88% 84%, #f7eddb 0 1px, transparent 1.5px),
+    radial-gradient(circle at 26% 88%, #f7eddb 0 1px, transparent 1.5px),
+    linear-gradient(160deg, #294738, #142a22);
+}
+.wrapOption[data-wrap="red-ribbon"] { --swatch: linear-gradient(150deg, #91343b, #50191f); }
+.wrapOption[data-wrap="fireplace"] {
+  --swatch: radial-gradient(ellipse at 50% 105%, #da8748, #764326 60%, #43261a);
+}
 
 /* 사진을 올리고 정리하는 동안: 사진 칸에 반짝이는 자리 표시 */
 .thumbLoading { position: relative; }
@@ -564,12 +611,37 @@ textarea.input {
 /* 미리보기에 높이를 더 주려고 포장 고르기를 한 줄로 얇게 둔다 */
 .split .wrapPicker { margin-block-end: var(--space-sm); }
 .split .wrapLegend { margin-block-end: var(--space-2xs); font-size: var(--text-sm); }
-.split .wrapOption { grid-template-columns: 2rem auto; justify-content: center; align-items: center; padding-block: var(--space-2xs); }
-.split .wrapOption:has(input:checked) { padding-block: calc(var(--space-2xs) - 1px); }
+.split .wrapOption {
+  grid-template-columns: 2.75rem minmax(0, auto);
+  align-content: center;
+  justify-content: center;
+  align-items: center;
+  padding: var(--space-2xs) var(--space-xs);
+}
+
+/* 글자가 커지면 견본과 이름을 위아래로, 세 칸도 좁아지면 한 줄에 하나씩 둔다. */
+@container (width < 27rem) {
+  .split .wrapOption { grid-template-columns: minmax(0, 1fr); padding-inline: var(--space-3xs); }
+  .split .wrapSwatch { max-inline-size: 3rem; }
+}
+@container (width < 17.5rem) {
+  .wrapOptions .wrapOption {
+    grid-column: 1 / -1;
+    grid-template-columns: 3rem 1fr;
+    align-items: center;
+    align-content: center;
+    padding: var(--space-2xs) var(--space-xs);
+  }
+  .wrapOption > span:last-child { justify-self: start; }
+}
 
 .addPhoto[data-invalid="true"] { border-color: var(--color-error); }
 /* 휴대폰 미리보기는 받는 화면처럼 좌우를 꽉 채우고, 위 막대와 아래 버튼 사이에 한 장이 들어온다 */
-.previewDocked .previewGift { --card-h: calc(100dvh - var(--save-bar-clearance) - var(--preview-dock)); margin-inline: -26px; scroll-margin-block-start: var(--save-bar-clearance); }
+.previewDocked .previewGift {
+  --card-h: calc(100dvh - var(--save-bar-clearance) - var(--preview-dock));
+  margin-inline: calc(-1 * var(--post-padding-start)) calc(-1 * var(--post-padding-end));
+  scroll-margin-block-start: var(--save-bar-clearance);
+}
 .top .publishShortcut { justify-self: end; padding: var(--space-xs) var(--space-md); font-size: var(--text-sm); }
 .top:has(.publishShortcut) .status { grid-column: 2; justify-self: center; }
 .top:has(.publishShortcut) [id="retry-draft-save"] { grid-row: 2; }

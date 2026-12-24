@@ -21,8 +21,16 @@
 /* 카드 디자인은 같은 배치에 종이 색과 내리는 것만 다르다. snow-night가 Figma 원본 색이다. */
 .renderer[data-wrap="red-ribbon"] { --color-night: #67201f; --color-night-2: #3f1114; --wrap-red: #d2505a; --wrap-red-dark: #8d1f2b; }
 .renderer[data-wrap="red-ribbon"] canvas { color: var(--color-gold); }
-.renderer[data-wrap="fireplace"] { --color-night: #4a2a1b; --color-night-2: #25130c; --wrap-glow: #e0793a59; }
-.renderer[data-wrap="fireplace"] canvas { color: #ffd9a8; }
+.renderer[data-wrap="fireplace"] { --color-night: #4a2a1b; --color-night-2: #25130c; --wrap-glow: #e0793a80; }
+/* 불티는 아래에서 올라와 제목에 닿기 전에 사라진다. */
+.renderer[data-wrap="fireplace"] .coverPaper > canvas {
+  color: #ffd9a8;
+  transform: scaleY(-1);
+  mask-image: linear-gradient(black, transparent 72%);
+}
+.renderer[data-wrap="fireplace"] .sealed {
+  background: radial-gradient(ellipse closest-side, var(--wrap-glow), transparent);
+}
 
 .renderer *, .renderer *::before, .renderer *::after { box-sizing: border-box; }
 .renderer button, .renderer a { -webkit-tap-highlight-color: transparent; }
