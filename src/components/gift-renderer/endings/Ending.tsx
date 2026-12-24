@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import confetti from "canvas-confetti";
 import { motion } from "motion/react";
 import type { WrapId } from "../../../lib/draft/wrap";
@@ -82,15 +82,16 @@ const spring = { type: "spring" as const, stiffness: 120, damping: 14 };
 
 /** 눈 내리는 밤: 큰 별이 켜진다 */
 function StarArt({ still }: { still: boolean }) {
+  const glow = useId();
   return (
     <svg className={styles.art} viewBox="0 0 200 160" focusable="false">
       <defs>
-        <radialGradient id="ending-star-glow">
+        <radialGradient id={glow}>
           <stop offset="0" stopColor="var(--color-gold-2)" stopOpacity=".55" />
           <stop offset="1" stopColor="var(--color-gold-2)" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <motion.circle cx="100" cy="80" r="70" fill="url(#ending-star-glow)"
+      <motion.circle cx="100" cy="80" r="70" fill={`url(#${glow})`}
         initial={still ? false : { opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.8, duration: 1.2 }} style={{ transformOrigin: "100px 80px" }} />
       <motion.path className={styles.star}

@@ -1,12 +1,16 @@
 /* 크리스마스 우체국 공통 틀(종이 바탕·머리말·분류 문구). 값은 Figma 디자인 기준, 색은 tokens.css 변수만 쓴다(design.md). */
 
 .page {
+  --post-gutter: 26px;
+  --post-padding-start: max(var(--post-gutter), env(safe-area-inset-left));
+  --post-padding-end: max(var(--post-gutter), env(safe-area-inset-right));
   position: relative;
   isolation: isolate;
   max-inline-size: 33rem;
   min-block-size: 100dvh;
   margin-inline: auto;
-  padding: max(25px, env(safe-area-inset-top)) max(26px, env(safe-area-inset-right)) max(var(--space-xl), env(safe-area-inset-bottom)) max(26px, env(safe-area-inset-left));
+  padding-block: max(25px, env(safe-area-inset-top)) max(var(--space-xl), env(safe-area-inset-bottom));
+  padding-inline: var(--post-padding-start) var(--post-padding-end);
 }
 /* 종이 안쪽 인쇄 테두리 */
 .page::before {
@@ -19,7 +23,7 @@
 }
 .pageWide { max-inline-size: 33rem; }
 @media (min-width: 1024px) { .pageWide { max-inline-size: 76rem; } }
-@media (max-width: 22rem) { .page { padding-inline: 20px; } }
+@media (max-width: 22rem) { .page { --post-gutter: 20px; } }
 
 .header { position: relative; }
 .headerRow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-xs); min-block-size: 44px; }
