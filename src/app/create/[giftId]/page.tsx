@@ -22,7 +22,7 @@ export default async function EditGiftPage({ params }: PageProps<"/create/[giftI
 
   if (draft.isExpired || draft.status !== "active") {
     return (
-      <PostPage label="발신 우편">
+      <PostPage label="보내는 편지">
         <main className={styles.main}>
           <h1 className={styles.title}>{draft.isExpired ? "보관 기간이 끝난 카드예요" : "지금은 수정할 수 없는 카드예요"}</h1>
           <p>
@@ -40,7 +40,7 @@ export default async function EditGiftPage({ params }: PageProps<"/create/[giftI
 
   // 선물이 바뀌면 편집기 상태를 새로 만든다.
   return (
-    <PostPage editing wide label="발신 우편">
+    <PostPage editing wide label="보내는 편지">
       <Editor key={draft.giftId} initial={draft} isAnonymous={user.isAnonymous} />
     </PostPage>
   );

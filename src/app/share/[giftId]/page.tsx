@@ -47,7 +47,7 @@ export default async function SharePage({ params, searchParams }: PageProps<"/sh
 
   if (!row) {
     return (
-      <PostPage label="발신 우편">
+      <PostPage label="보내는 편지">
         <main className={styles.main}>
           <h1 className={styles.title}>보여 줄 링크가 없어요</h1>
           <p>발행 전이거나 지금은 열 수 없는 카드예요.</p>
@@ -68,7 +68,7 @@ export default async function SharePage({ params, searchParams }: PageProps<"/sh
   const changed = row.draft_revision !== row.published_revision;
 
   return (
-    <PostPage label="발신 우편">
+    <PostPage label="보내는 편지">
       <main className={styles.main}>
         <h1 className={justPublished ? `${styles.title} ${styles.celebrate}` : styles.title}>
           {justPublished && <Celebrate />}

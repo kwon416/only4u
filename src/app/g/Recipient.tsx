@@ -101,7 +101,7 @@ export function Recipient() {
   }
 
   return (
-    <PostPage label="수신 우편">
+    <PostPage label="받은 편지">
       <main>
         <div className={styles.panel}>
           {view.kind === "loading" ? (

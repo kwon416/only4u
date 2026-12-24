@@ -19,6 +19,3 @@
 .envelopeFront { fill: var(--wrap-red); }
 .envelopeFold { fill: none; stroke: var(--wrap-red-dark); stroke-width: 2; stroke-linecap: round; }
 .envelopeFlap { fill: var(--wrap-red); stroke: var(--wrap-red-dark); stroke-width: 2; stroke-linejoin: round; }
-
-.heartGlow { fill: color-mix(in oklab, var(--wrap-fire) 35%, transparent); }
-.flake { fill: var(--color-night-ink); }

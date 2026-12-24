@@ -7,9 +7,9 @@ import styles from "./post.module.css";
  * 소개 화면을 뺀 앱 화면 공통 틀: 종이 바탕과 인쇄 테두리, 우체국 머리말.
  * 머리말 왼쪽의 `홈`이 모든 앱 화면에서 같은 자리의 소개 화면 링크다.
  */
-export function PostPage({ children, label = "겨울 특별 우편", editing = false, wide = false }: {
+export function PostPage({ children, label = "크리스마스 카드", editing = false, wide = false }: {
   children: React.ReactNode;
-  /** 머리말 오른쪽의 우편 분류 */
+  /** 머리말 오른쪽의 분류 문구 */
   label?: string;
   /** 작성 중에는 문서 이동으로 beforeunload의 미저장 확인을 거친다. */
   editing?: boolean;

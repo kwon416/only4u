@@ -48,7 +48,7 @@ export default async function MyGiftsPage({ searchParams }: PageProps<"/my">) {
   }));
 
   return (
-    <PostPage label="발신 우편">
+    <PostPage label="보내는 편지">
       <main className={styles.main}>
         <h1 className={styles.title}>내 카드</h1>
 

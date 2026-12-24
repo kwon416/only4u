@@ -281,7 +281,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
     : lastPhoto ? "잠시 후 편지가 펼쳐져요." : "잠시 후 다음 사진이 나와요.";
   const heading = (
     <div className={styles.heading}>
-      {scene.kind !== "ending" && <PostLabel className={styles.dateLabel}>12월 24일 · 특별 배달</PostLabel>}
+      {scene.kind !== "ending" && <PostLabel className={styles.dateLabel}>12월 24일 · 크리스마스이브</PostLabel>}
       <h2 id={titleId} ref={titleRef} tabIndex={-1} className={styles.title}>{title}</h2>
       {scene.kind !== "ending" && (
         <p className={styles.sender}>{sender}{particle} 보낸 {scene.kind === "letter" ? (photoCount > 0 ? "사진과 손편지" : "손편지") : "편지 한 통이 도착했어요."}</p>
@@ -298,7 +298,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
           left={mode === "recipient" && scene.kind === "cover" ? <Link className={styles.homeLink} href="/" prefetch={false}><ArrowLeft />홈</Link> : undefined}
           // 받는 화면의 로고는 소개 화면으로 가는 링크다. 편집 미리보기에서는 작성 중인 화면을 떠나지 않게 글자만 둔다.
           logo={mode === "recipient" ? <Link className={styles.brand} href="/" prefetch={false}>only4u</Link> : undefined}
-          right="수신 우편"
+          right="받은 편지"
           rule={scene.kind === "photo" ? (
             <StoryProgress total={photoCount} current={scene.index} playing={storyPlaying} still={playback === "still"}
               onComplete={() => goTo(scenes[currentIndex + 1], { auto: true })} />
@@ -364,7 +364,7 @@ export function GiftRenderer(props: GiftRendererProps | LazyGiftRendererProps) {
         </nav>}
         {scene.kind === "ending" && <nav className={styles.links} aria-label="카드 장면 이동">
           <button type="button" className={styles.textLink} onClick={() => goTo(nextScene)}><span>다시 열어보기</span><ArrowRight /></button>
-          {mode === "recipient" && <Link className={`${styles.textLink} ${styles.goldLink}`} href="/" prefetch={false}><span>우체국으로 돌아가기</span><ArrowLeft /></Link>}
+          {mode === "recipient" && <Link className={`${styles.textLink} ${styles.goldLink}`} href="/" prefetch={false}><span>홈으로 돌아가기</span><ArrowLeft /></Link>}
         </nav>}
         <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{announcement}</p>
         {mode === "recipient" && reportHref && <footer className={styles.footer}>
